@@ -1,0 +1,340 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "members": {
+      ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager')",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager') && newData.exists()",
+        ".validate": "newData.hasChildren(['username','name','role','active','apps']) && newData.child('username').isString() && newData.child('name').isString() && newData.child('active').isBoolean() && !newData.hasChild('password') && (newData.child('role').val() === 'manager' || newData.child('role').val() === 'supervisor' || newData.child('role').val() === 'tech' || newData.child('role').val() === 'staff' || newData.child('role').val() === 'viewer')",
+        "mustChange": {
+          ".write": "auth != null && auth.uid === $uid && root.child('members').child(auth.uid).child('active').val() === true && data.val() === true && newData.val() === false",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "config": {
+      ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff'))",
+      ".write": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager') && newData.exists()",
+      ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+    },
+    "data": {
+      "workOrders": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('dashboard').val() === true || root.child('members').child(auth.uid).child('apps').child('workorders').val() === true || root.child('members').child(auth.uid).child('apps').child('newreport').val() === true || root.child('members').child(auth.uid).child('apps').child('preventive').val() === true || root.child('members').child(auth.uid).child('apps').child('inspections').val() === true || root.child('members').child(auth.uid).child('apps').child('deferred').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('team').val() === true || root.child('members').child(auth.uid).child('apps').child('assets').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true || root.child('members').child(auth.uid).child('apps').child('rm_tasks').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && root.child('members').child(auth.uid).child('role').val() !== 'staff' && (root.child('members').child(auth.uid).child('apps').child('workorders').val() === true || root.child('members').child(auth.uid).child('apps').child('newreport').val() === true || root.child('members').child(auth.uid).child('apps').child('preventive').val() === true || root.child('members').child(auth.uid).child('apps').child('inspections').val() === true || root.child('members').child(auth.uid).child('apps').child('deferred').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true || root.child('members').child(auth.uid).child('apps').child('rm_tasks').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "invTxns": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('dashboard').val() === true || root.child('members').child(auth.uid).child('apps').child('warehouses').val() === true || root.child('members').child(auth.uid).child('apps').child('movements').val() === true || root.child('members').child(auth.uid).child('apps').child('audit').val() === true || root.child('members').child(auth.uid).child('apps').child('purchases').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('movements').val() === true || root.child('members').child(auth.uid).child('apps').child('purchases').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true || root.child('members').child(auth.uid).child('apps').child('warehouses').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "custodies": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('custody').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('custody').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "suppliers": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('suppliers').val() === true || root.child('members').child(auth.uid).child('apps').child('purchases').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('suppliers').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "followups": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('inspections').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('inspections').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "areaChecks": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('inspections').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('inspections').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "auditCounts": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('audit').val() === true || root.child('members').child(auth.uid).child('apps').child('warehouses').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('audit').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "assets": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('assets').val() === true || root.child('members').child(auth.uid).child('apps').child('qrscan').val() === true || root.child('members').child(auth.uid).child('apps').child('workorders').val() === true || root.child('members').child(auth.uid).child('apps').child('newreport').val() === true || root.child('members').child(auth.uid).child('apps').child('preventive').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('assets').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "lists": {
+        ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff'))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('settings').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "pmSchedules": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('preventive').val() === true || root.child('members').child(auth.uid).child('apps').child('dashboard').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('preventive').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "deferred": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('deferred').val() === true || root.child('members').child(auth.uid).child('apps').child('dashboard').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('deferred').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "assetLogs": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('assets').val() === true || root.child('members').child(auth.uid).child('apps').child('qrscan').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('assets').val() === true || root.child('members').child(auth.uid).child('apps').child('workorders').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "techRatings": {
+        ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && (root.child('members').child(auth.uid).child('apps').child('team').val() === true || root.child('members').child(auth.uid).child('apps').child('reports').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true || root.child('members').child(auth.uid).child('apps').child('rm_tasks').val() === true)))",
+        ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('role').val() !== 'viewer' && (root.child('members').child(auth.uid).child('apps').child('team').val() === true || root.child('members').child(auth.uid).child('apps').child('sync').val() === true))) && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      },
+      "notifications": {
+        ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager')",
+        ".write": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager') && newData.exists()",
+        ".validate": "newData.hasChildren(['rev','json']) && newData.child('rev').isNumber() && newData.child('json').isString() && ((!data.exists() && newData.child('rev').val() === 1) || (data.exists() && newData.child('rev').val() === data.child('rev').val() + 1))"
+      }
+    },
+    "publicInbox": {
+      ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager') || (auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'supervisor')",
+      "$ticket": {
+        ".write": "root.child('publicMeta').child('enabled').val() === true && !data.exists() && newData.exists() && $ticket.matches(/^[a-f0-9]{32}$/)",
+        ".validate": "newData.hasChildren(['req','loc','desc','phone','type','dept','pri','assetId','today','createdAt']) && newData.child('createdAt').isNumber() && (newData.child('pri').val() === 'عادية' || newData.child('pri').val() === 'طوارئ') && newData.child('createdAt').val() <= now + 300000 && newData.child('createdAt').val() >= now - 300000 && newData.child('req').val().length > 0 && newData.child('loc').val().length > 0 && newData.child('desc').val().length > 0",
+        "req": {
+          ".validate": "newData.isString() && newData.val().length <= 150"
+        },
+        "loc": {
+          ".validate": "newData.isString() && newData.val().length <= 250"
+        },
+        "desc": {
+          ".validate": "newData.isString() && newData.val().length <= 2000"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "type": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "dept": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "pri": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "assetId": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "today": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "publicStatus": {
+      "$ticket": {
+        ".read": "$ticket.matches(/^[a-f0-9]{32}$/)",
+        ".write": "((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager') || (auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'supervisor')) && newData.exists() && $ticket.matches(/^[a-f0-9]{32}$/)",
+        ".validate": "newData.hasChildren(['status','updatedAt'])",
+        "status": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "publicMeta": {
+      ".read": true,
+      ".write": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager')"
+    },
+    "notices": {
+      ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && root.child('members').child(auth.uid).child('role').val() === 'manager')",
+      "$target": {
+        ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && ($target === 'all' || $target === root.child('members').child(auth.uid).child('username').val() || ($target === 'admin' && root.child('members').child(auth.uid).child('role').val() === 'manager')))",
+        "$nid": {
+          ".write": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['to','from','fromUid','text','woId','time','createdAt','read']) && newData.child('fromUid').val() === auth.uid && newData.child('to').val() === $target && newData.child('text').isString() && newData.child('text').val().length <= 1000 && newData.child('read').val() === false"
+        }
+      }
+    },
+    "noticeReads": {
+      "$uid": {
+        ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && auth.uid === $uid)",
+        ".write": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true && auth.uid === $uid)",
+        "$nid": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "directory": {
+      ".read": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('canAssignTasks').val() === true))",
+      "$uid": {
+        ".write": "((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && root.child('members').child(auth.uid).child('role').val() === 'manager') && newData.exists()",
+        ".validate": "newData.hasChildren(['username','name','role','techName','active','accessMode','canAssignTasks']) && newData.child('username').isString() && newData.child('name').isString() && newData.child('active').isBoolean() && newData.child('canAssignTasks').isBoolean()",
+        "$other": {
+          ".validate": "false"
+        },
+        "username": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "role": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "techName": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "active": {
+          ".validate": "newData.isBoolean()"
+        },
+        "accessMode": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "canAssignTasks": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "portalRequests": {
+      ".read": "((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('role').val() === 'supervisor'))",
+      "$uid": {
+        ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && auth.uid === $uid",
+        "$ticket": {
+          ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('role').val() === 'supervisor')) && data.exists() && newData.exists()) || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && auth.uid === $uid && ((root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'request_only' || !root.child('members').child(auth.uid).hasChild('accessMode')) || ((root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('accessMode').val() === 'both' || root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || (!root.child('members').child(auth.uid).hasChild('accessMode') && root.child('members').child(auth.uid).child('role').val() !== 'staff')) && root.child('members').child(auth.uid).child('apps').child('newreport').val() === true)) && !data.exists() && newData.exists() && $ticket.matches(/^[a-f0-9]{32}$/) && newData.child('portalUid').val() === auth.uid && newData.child('portalTicket').val() === $ticket && newData.child('createdBy').val() === root.child('members').child(auth.uid).child('username').val() && newData.child('status').val() === 'لم تتم الصيانة' && !newData.hasChild('imported') && !newData.hasChild('assignedName') && !newData.hasChild('doneDate') && !newData.hasChild('opinion') && !newData.hasChild('partsNote') && !newData.hasChild('rejectReason') && newData.child('createdAt').val() >= now - 300000 && newData.child('createdAt').val() <= now + 300000)",
+          ".validate": "newData.hasChildren(['id','portalUid','portalTicket','createdBy','requester','loc','desc','type','dept','pri','reqDate','status','createdAt']) && newData.child('portalUid').val() === $uid && newData.child('portalTicket').val() === $ticket && newData.child('createdAt').isNumber()",
+          "id": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "portalUid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "portalTicket": {
+            ".validate": "newData.isString() && newData.val().length <= 32"
+          },
+          "createdBy": {
+            ".validate": "newData.isString() && newData.val().length <= 150"
+          },
+          "requester": {
+            ".validate": "newData.isString() && newData.val().length <= 150"
+          },
+          "requesterPhone": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "loc": {
+            ".validate": "newData.isString() && newData.val().length <= 250"
+          },
+          "desc": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "type": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "dept": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "pri": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "assetId": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "reqDate": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "status": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "doneDate": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "assignedName": {
+            ".validate": "newData.isString() && newData.val().length <= 150"
+          },
+          "opinion": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "partsNote": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "rejectReason": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "imported": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "taskAssignments": {
+      ".read": "((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('role').val() === 'supervisor'))",
+      ".write": "((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('role').val() === 'supervisor'))",
+      "$key": {
+        ".validate": "$key.matches(/^[a-f0-9]{2,200}$/) && newData.hasChildren(['workOrderId','assignedTo','assignedAt'])",
+        "workOrderId": {
+          ".validate": "newData.isString() && newData.val().length <=100"
+        },
+        "assignedTo": {
+          ".validate": "newData.isString() && newData.val().length <=150"
+        },
+        "assignedAt": {
+          ".validate": "newData.isString() && newData.val().length <=150"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "taskUpdates": {
+      ".read": "((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('role').val() === 'supervisor'))",
+      "$uid": {
+        ".read": "(auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && auth.uid === $uid",
+        "$tid": {
+          ".write": "(((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && (root.child('members').child(auth.uid).child('role').val() === 'manager' || root.child('members').child(auth.uid).child('role').val() === 'supervisor')) && data.exists() && newData.exists()) || ((auth != null && root.child('members').child(auth.uid).child('active').val() === true && root.child('members').child(auth.uid).child('mustChange').val() !== true) && auth.uid === $uid && root.child('members').child(auth.uid).child('role').val() === 'staff' && root.child('members').child(auth.uid).child('apps').child('rm_tasks').val() === true && (root.child('members').child(auth.uid).child('accessMode').val() === 'system_only' || root.child('members').child(auth.uid).child('accessMode').val() === 'both') && !data.exists() && newData.exists() && $tid.matches(/^[a-f0-9]{32}$/) && newData.child('taskKey').isString() && root.child('taskAssignments').child(newData.child('taskKey').val()).child('workOrderId').val() === newData.child('workOrderId').val() && root.child('taskAssignments').child(newData.child('taskKey').val()).child('assignedTo').val() === root.child('members').child(auth.uid).child('username').val() && newData.child('username').val() === root.child('members').child(auth.uid).child('username').val() && root.child('taskAssignments').child(newData.child('taskKey').val()).child('assignedAt').val() === newData.child('assignedAt').val() && !newData.hasChild('processed') && !newData.hasChild('result') && newData.child('createdAt').val() >= now - 300000 && newData.child('createdAt').val() <= now + 300000)",
+          ".validate": "newData.hasChildren(['workOrderId','taskKey','username','assignedAt','status','note','createdAt']) && (newData.child('status').val() === 'تم البدء' || newData.child('status').val() === 'تحت التنفيذ' || newData.child('status').val() === 'تمت الصيانة' || newData.child('status').val() === 'جاري شراء قطع الغيار' || newData.child('status').val() === 'مرفوض' || newData.child('status').val() === 'معلق')",
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "processed": {
+            ".validate": "newData.isBoolean()"
+          },
+          "result": {
+            ".validate": "newData.val() === 'applied' || newData.val() === 'stale'"
+          },
+          "$other": {
+            ".validate": false
+          },
+          "workOrderId": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "taskKey": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "username": {
+            ".validate": "newData.isString() && newData.val().length <= 150"
+          },
+          "assignedAt": {
+            ".validate": "newData.isString() && newData.val().length <= 150"
+          },
+          "status": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          }
+        }
+      }
+    }
+  }
+}
