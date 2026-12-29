@@ -1424,7 +1424,7 @@ function cloudWatchCollection(k){
   });
 }
 function cloudWatch(){
-  if(!['manager','supervisor'].includes(cloudProfile?.role))return;
+  if(!['manager','supervisor'].includes(cloudProfile?.role)||!cloudCan('workOrders',true))return;
   const runTasks=debounce(v=>{if(!taskImportBusy&&safeRefresh())cloudImportTaskUpdates(v);},200);
   const tRef=cloudDB.ref('taskUpdates');
   const tCb=s=>runTasks(s.val()||{});
@@ -1464,11 +1464,13 @@ function onMobileCloudClick(){
 }
 function cloudLoginEmail(username){const u=String(username||'').normalize('NFKC').trim().toLowerCase().replace(/^[\p{M}\s]+/u,'');if(!u)throw Error('اسم المستخدم غير صالح');const alias=/^[a-z0-9][a-z0-9._-]{0,63}$/.test(u)?u:'u-'+Array.from(new TextEncoder().encode(u)).map(x=>x.toString(16).padStart(2,'0')).join('');if(alias.length>64)throw Error('اسم المستخدم طويل');return alias+'@ruya-club-maintenance.firebaseapp.com';}
 function getCloudApps(p){return Object.entries(p?.apps||{}).filter(kv=>kv[1]===true).map(kv=>kv[0]);}
-function cloudCan(k,w=false){if(!cloudProfile||cloudProfile.active!==true)return false;if(!canAccessSystem(cloudProfile))return false;if(k==='notifications')return false;if(cloudProfile.role==='manager')return true;if(w&&cloudProfile.role==='viewer')return false;if(w&&cloudProfile.role==='staff'&&k==='workOrders')return false;if(k==='lists'&&!w)return true;if(k==='notifications')return false;return COLLECTION_PERMISSIONS[k]?.[w?'w':'r'].some(a=>cloudProfile.apps?.[a]===true)||false;}
+function isPrimaryAdmin(u){return !!(u&&u.active!==false&&u.role==='manager'&&String(u.username||'').trim().toLowerCase()==='admin');}
+function canManageSettings(u){if(!u||u.active===false)return false;if(isPrimaryAdmin(u))return true;return u.role==='manager'&&canAccessSystem(u)&&getUserAllowedApps(u).includes('settings');}
+function cloudCan(k,w=false){if(!cloudProfile||cloudProfile.active!==true)return false;if(!canAccessSystem(cloudProfile))return false;if(k==='notifications')return false;if(isPrimaryAdmin(cloudProfile))return true;if(w&&cloudProfile.role==='viewer')return false;if(w&&cloudProfile.role==='staff'&&k==='workOrders')return false;if(k==='lists'&&!w)return true;return COLLECTION_PERMISSIONS[k]?.[w?'w':'r'].some(a=>cloudProfile.apps?.[a]===true)||false;}
 function cloudConfig(){const c={};for(const k of ['clubName','logo','customLogo','bgImage','customBg','whatsapp','roleLabels','roleDefaults','pageControls','stockMinLevels'])c[k]=CFG[k];return c;}
 function cloudReset(){DB=cloudClone(SEED_DB);CFG=cloudClone(DEFAULT_CONFIG);CFG.users=[];CFG.backendMode='firebase';CFG.backendUrl=CLOUD_CONFIG.databaseURL;invalidateStockCache();}
 async function fetchCloudPublicMeta(){if(!cloudDB)return;try{const m=(await cloudDB.ref('publicMeta').once('value')).val();if(!m)return;for(const k of ['types','depts','locations'])if(Array.isArray(m.lists?.[k]))DB.lists[k]=m.lists[k];if(Array.isArray(m.assets))DB.assets=m.assets;if(typeof m.enabled==='boolean')CFG.pageControls.enablePublicFault=m.enabled;applyVisuals();}catch(e){}}
-async function publishCloudPublicMeta(){if(cloudProfile?.role!=='manager')return;const m={enabled:CFG.pageControls.enablePublicFault!==false,lists:Object.fromEntries(['types','depts','locations'].map(k=>[k,Array.isArray(DB.lists[k])?DB.lists[k].map(String):[]])),assets:(DB.assets||[]).map(a=>({id:String(a.id||''),name:String(a.name||'')}))};await cloudDB.ref('publicMeta').set(m);}
+async function publishCloudPublicMeta(){if(!canManageSettings(cloudProfile))return;const m={enabled:CFG.pageControls.enablePublicFault!==false,lists:Object.fromEntries(['types','depts','locations'].map(k=>[k,Array.isArray(DB.lists[k])?DB.lists[k].map(String):[]])),assets:(DB.assets||[]).map(a=>({id:String(a.id||''),name:String(a.name||'')}))};await cloudDB.ref('publicMeta').set(m);}
 function setLoginBusy(busy, msg=''){
  const btn=document.getElementById('l-submit-btn'), err=document.getElementById('l-err');
  if(btn){btn.disabled=busy;btn.textContent=busy?'جارٍ الدخول...':'دخول';}
@@ -1496,7 +1498,7 @@ async function cloudLoadUser(user){
  const allowedCols=Object.keys(COLLECTION_PERMISSIONS).filter(k=>cloudCan(k));
  const configPromise=canSys?cloudDB.ref('config').once('value').then(s=>s.val()):Promise.resolve(null);
  const colsPromise=Promise.all(allowedCols.map(k=>cloudWatchCollection(k)));
- const usersPromise=p.role==='manager'
+ const usersPromise=canManageSettings(cloudProfile)
    ? cloudDB.ref('members').once('value').then(s=>Object.entries(s.val()||{}).map(([uid,x])=>({...x,uid,customApps:getCloudApps(x)})))
    : (canAssignTasks(cloudProfile)
      ? cloudDB.ref('directory').once('value').then(s=>Object.entries(s.val()||{}).map(([uid,x])=>({...x,uid,customApps:[]}))).catch(()=>[cloudProfile])
@@ -1546,7 +1548,7 @@ function saveAll(){
    delta[k]=j;cloudDesired[k]=j;
   }
  }
- if(cloudProfile.role==='manager'){
+ if(canManageSettings(cloudProfile)){
   const cfgObj=cloudConfig(), j=cloudJSON(cfgObj);
   if(j!==cloudConfigDesired){
    try{const lg=auditConfigChange(cloudConfigDesired, cfgObj);if(lg&&lg.length)pendingAuditLogs.push(...lg);}catch(_e){}
@@ -1559,7 +1561,7 @@ function saveAll(){
  if(cloudBlocked)return false;
  for(const [k,json] of Object.entries(delta)){const prev=cloudRev[k]||0;try{await cloudDB.ref('data/'+k).set({rev:prev+1,json});}catch(e){throw Error('لم يتم حفظ '+k+'؛ قد تكون هناك نسخة أحدث أو صلاحيات غير كافية. اسحب التحديثات.');}cloudRev[k]=prev+1;}
  if(cfg){const prev=cloudConfigRev;try{await cloudDB.ref('config').set({rev:prev+1,json:cfg});}catch(e){throw Error('تعارض في الإعدادات أو صلاحيات غير كافية');}cloudConfigRev=prev+1;}
- if(cloudProfile.role==='manager'&&(delta.lists||delta.assets||cfg)){await publishCloudPublicMeta();}
+ if(canManageSettings(cloudProfile)&&(delta.lists||delta.assets||cfg)){await publishCloudPublicMeta();}
  if(delta.workOrders&&['manager','supervisor'].includes(cloudProfile.role)){await syncAssignmentIndex(JSON.parse(delta.workOrders));await mirrorPortalStatuses(JSON.parse(delta.workOrders));const u={};JSON.parse(delta.workOrders).filter(w=>/^[a-f0-9]{32}$/.test(w.publicTicket||'')).forEach(w=>u[w.publicTicket]={status:String(w.status||'قيد المراجعة'),updatedAt:Date.now()});if(Object.keys(u).length)await cloudDB.ref('publicStatus').update(u);}
  if(pendingAuditLogs.length)flushAuditLogs(pendingAuditLogs);
  return true;
@@ -1691,14 +1693,18 @@ function cycleViewMode(){
 }
 
 async function saveUser(idx){
- if(cloudProfile?.role!=='manager')return toast('غير مصرح',false);const old=idx>=0?CFG.users[idx]:null;const username=document.getElementById('us-un').value.trim().toLowerCase(),name=document.getElementById('us-nm').value.trim()||username,role=document.getElementById('us-rl').value,password=document.getElementById('us-pw').value,oldPw=(document.getElementById('us-pw-old')?.value||''),active=document.getElementById('us-ac').checked;
+ if(!canManageSettings(cloudProfile))return toast('⛔ غير مصرح بإدارة المستخدمين والصلاحيات',false);const old=idx>=0?CFG.users[idx]:null;const username=document.getElementById('us-un').value.trim().toLowerCase(),name=document.getElementById('us-nm').value.trim()||username,role=document.getElementById('us-rl').value,password=document.getElementById('us-pw').value,oldPw=(document.getElementById('us-pw-old')?.value||''),active=document.getElementById('us-ac').checked;
  if(!username)return toast('أدخل اسم المستخدم',false);
- if(old?.uid===cloudProfile.uid&&(!active||role!=='manager'))return toast('لا يمكن إلغاء أو تغيير صلاحيات المدير الحالي',false);if(old&&username!==old.username)return toast('اسم الدخول ثابت؛ أضف حسابًا جديدًا',false);
-  const selected=[...document.querySelectorAll('input[name="us-app"]:checked')].map(c=>c.value).filter(x=>x!=='activity_monitor');
-  const accessModePreview=role==='manager'?'both':document.getElementById('us-mode').value;
-  const canViewActivityLog = role==='manager'||(accessModePreview!=='request_only'&&!!document.getElementById('us-view-activity')?.checked);
-  const apps=Object.fromEntries((role==='manager'?ALL_APP_IDS:(canViewActivityLog?[...selected,'activity_monitor']:selected)).map(x=>[x,true]));
+ const isTargetAdmin = username==='admin' || (old && String(old.username||'').trim().toLowerCase()==='admin');
+ if(isTargetAdmin && !isPrimaryAdmin(cloudProfile))return toast('⛔ لا يمكن تعديل حساب الأدمن الرئيسي إلا من خلال حساب الأدمن نفسه',false);
  const isSelf = !!(old && old.uid === cloudProfile.uid);
+ if(isSelf && (!active || role!=='manager'))return toast('لا يمكن إلغاء أو تغيير دور المدير الحالي',false);if(old&&username!==old.username)return toast('اسم الدخول ثابت؛ أضف حسابًا جديدًا',false);
+ const selected=[...document.querySelectorAll('input[name="us-app"]:checked')].map(c=>c.value).filter(x=>x!=='activity_monitor');
+ const accessMode=isTargetAdmin?'both':document.getElementById('us-mode').value;
+ if(isSelf && !isTargetAdmin && (accessMode==='request_only' || !selected.includes('settings')))return toast('لا يمكنك إزالة صلاحية الإعدادات أو النظام عن حسابك الحالي حتى لا يُغلق عليك النظام',false);
+ const canViewActivityLog = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-view-activity')?.checked);
+ const appList = isTargetAdmin ? ALL_APP_IDS : (accessMode==='request_only' ? [] : (canViewActivityLog ? [...selected,'activity_monitor'] : selected));
+ const apps = appList.length ? Object.fromEntries(appList.map(x=>[x,true])) : {_none:false};
  const mustChange = isSelf ? false : !!document.getElementById('us-must')?.checked;
  let secondary=null, pwChanged=false;
  try{
@@ -1727,15 +1733,14 @@ async function saveUser(idx){
     pwChanged=true;
    }
   }
-  const accessMode=role==='manager'?'both':document.getElementById('us-mode').value;
-  const canViewAllTasks = role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-view-all')?.checked);
-  const canExcelExport = role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-excel-exp')?.checked);
-  const canExcelImport = role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-excel-imp')?.checked);
+  const canViewAllTasks = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-view-all')?.checked);
+  const canExcelExport = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-excel-exp')?.checked);
+  const canExcelImport = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-excel-imp')?.checked);
   const canExcelIO = canExcelExport || canExcelImport;
-  const obj={username,name,role,phone:document.getElementById('us-ph').value.trim(),techName:document.getElementById('us-tn').value.trim(),active,apps,accessMode,canAssignTasks:role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-assign')?.checked),canViewAllTasks,canViewActivityLog,canExcelExport,canExcelImport,canExcelIO,mustChange};
-  await cloudDB.ref('members/'+uid).set(obj);await cloudDB.ref('directory/'+uid).set({username,name,role,techName:obj.techName,active,accessMode,canAssignTasks:obj.canAssignTasks});
-  const ui={...obj,uid,customApps:Object.keys(apps)};if(idx>=0)CFG.users[idx]=ui;else CFG.users.push(ui);
-  logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:(old?`عدّل بيانات وصلاحيات المستخدم ${name} (@${username})`:`أضاف مستخدم جديد ${name} (@${username})`), details:`الدور: ${CFG.roleLabels?.[role]||role}${canViewActivityLog?' · صلاحية سجل النشاط: مفعّلة':''}${pwChanged?' · تم تغيير كلمة المرور':''}`, recordId:username});
+  const obj={username,name,role:isTargetAdmin?'manager':role,phone:document.getElementById('us-ph').value.trim(),techName:document.getElementById('us-tn').value.trim(),active:isTargetAdmin?true:active,apps,accessMode,canAssignTasks:isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-assign')?.checked),canViewAllTasks,canViewActivityLog,canExcelExport,canExcelImport,canExcelIO,mustChange};
+  await cloudDB.ref('members/'+uid).set(obj);await cloudDB.ref('directory/'+uid).set({username,name,role:obj.role,techName:obj.techName,active:obj.active,accessMode,canAssignTasks:obj.canAssignTasks});
+  const ui={...obj,uid,customApps:getCloudApps(obj)};if(idx>=0)CFG.users[idx]=ui;else CFG.users.push(ui);
+  logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:(old?`عدّل بيانات وصلاحيات المستخدم ${name} (@${username})`:`أضاف مستخدم جديد ${name} (@${username})`), details:`الدور: ${CFG.roleLabels?.[obj.role]||obj.role} · التطبيقات: ${ui.customApps.length}${canViewActivityLog?' · صلاحية سجل النشاط: مفعّلة':''}${pwChanged?' · تم تغيير كلمة المرور':''}`, recordId:username});
   closeModal();renderSettings();
   toast(pwChanged?'✅ تم حفظ بيانات المستخدم وتغيير كلمة المرور بنجاح':'✅ تم حفظ المستخدم والصلاحيات على Firebase');
  }catch(e){
@@ -1746,9 +1751,9 @@ async function saveUser(idx){
   toast('لم يتم الحفظ: '+msg,false);
  }finally{if(secondary)await secondary.delete();}
 }
-async function disableCloudUser(i){const u=CFG.users[i];if(!u||u.uid===cloudProfile.uid||u.username==='admin')return;if(!confirm('إلغاء هذا الحساب وإخفاؤه من القائمة؟ (لن يتمكن المستخدم من الدخول مرة أخرى)'))return;try{await cloudDB.ref('members/'+u.uid+'/active').set(false);await cloudDB.ref('directory/'+u.uid+'/active').set(false);u.active=false;logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:`ألغى تفعيل حساب ${u.name} (@${u.username})`, recordId:u.username});renderSettings();toast('تم إلغاء الحساب وإخفاؤه');}catch(e){toast(e.message,false);}}
-async function enableCloudUser(i){const u=CFG.users[i];if(!u)return;try{await cloudDB.ref('members/'+u.uid+'/active').set(true);await cloudDB.ref('directory/'+u.uid+'/active').set(true);u.active=true;logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:`أعاد تفعيل حساب ${u.name} (@${u.username})`, recordId:u.username});renderSettings();toast('تم إعادة تفعيل الحساب');}catch(e){toast(e.message,false);}}
-async function cloudImportBackup(file){if(cloudProfile?.role!=='manager'||!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
+async function disableCloudUser(i){if(!canManageSettings(cloudProfile))return toast('⛔ غير مصرح بإدارة المستخدمين',false);const u=CFG.users[i];if(!u||u.uid===cloudProfile.uid||String(u.username||'').trim().toLowerCase()==='admin')return;if(!confirm('إلغاء هذا الحساب وإخفاؤه من القائمة؟ (لن يتمكن المستخدم من الدخول مرة أخرى)'))return;try{await cloudDB.ref('members/'+u.uid+'/active').set(false);await cloudDB.ref('directory/'+u.uid+'/active').set(false);u.active=false;logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:`ألغى تفعيل حساب ${u.name} (@${u.username})`, recordId:u.username});renderSettings();toast('تم إلغاء الحساب وإخفاؤه');}catch(e){toast(e.message,false);}}
+async function enableCloudUser(i){if(!canManageSettings(cloudProfile))return toast('⛔ غير مصرح بإدارة المستخدمين',false);const u=CFG.users[i];if(!u)return;try{await cloudDB.ref('members/'+u.uid+'/active').set(true);await cloudDB.ref('directory/'+u.uid+'/active').set(true);u.active=true;logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:`أعاد تفعيل حساب ${u.name} (@${u.username})`, recordId:u.username});renderSettings();toast('تم إعادة تفعيل الحساب');}catch(e){toast(e.message,false);}}
+async function cloudImportBackup(file){if(!isPrimaryAdmin(cloudProfile)&&!(canManageSettings(cloudProfile)&&canExcelImport(cloudProfile)))return toast('⛔ غير مصرح باستيراد النسخة الاحتياطية',false);if(!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
 
 
 
@@ -1841,7 +1846,7 @@ let _lastNavLogKey = '', _lastNavLogTs = 0, _monUiTicker = null, _monChartSeq = 
 
 function canViewActivityLog(u) {
   if (!u || u.active === false) return false;
-  if (u.role === 'manager' || String(u.username || '').trim().toLowerCase() === 'admin') return true;
+  if (isPrimaryAdmin(u)) return true;
   return canAccessSystem(u) && u.canViewActivityLog === true;
 }
 
@@ -2238,7 +2243,7 @@ function refreshActivityMonitorLive() {
 }
 
 async function purgeExpiredActivityLogs() {
-  if (!CURRENT_USER || CURRENT_USER.role !== 'manager' || !cloudDB) return toast('التنظيف من صلاحية المدير فقط', false);
+  if (!isPrimaryAdmin(CURRENT_USER) || !cloudDB) return toast('التنظيف من صلاحية الأدمن الرئيسي فقط', false);
   const cutoff = Date.now() - ACTIVITY_RETENTION_MS;
   if (!confirm(`حذف سجلات النشاط الأقدم من ${ACTIVITY_RETENTION_DAYS} يوماً فقط؟ (السجلات الأحدث محمية ولا يمكن حذفها)`)) return;
   try {
@@ -2591,7 +2596,7 @@ function fmtWOId(id) {
 }
 function getUserAccessMode(u) {
   if (!u) return 'request_only';
-  if (u.role === 'manager' || (u.username||'').toLowerCase() === 'admin') return 'both';
+  if (isPrimaryAdmin(u)) return 'both';
   if (['both','request_only','system_only'].includes(u.accessMode)) return u.accessMode;
   return u.role === 'staff' ? 'request_only' : 'both';
 }
@@ -2605,23 +2610,23 @@ function canAccessRequestPortal(u) {
 }
 function canAssignTasks(u) {
   if (!u) return false;
-  if ((u.username||'').trim().toLowerCase() === 'admin' || u.role === 'manager') return true;
+  if (isPrimaryAdmin(u)) return true;
   return u.canAssignTasks === true;
 }
 function canViewAllTasks(u) {
   if (!u) return false;
-  if ((u.username||'').trim().toLowerCase() === 'admin' || u.role === 'manager') return true;
+  if (isPrimaryAdmin(u)) return true;
   return u.canViewAllTasks === true;
 }
 function canExcelExport(u) {
   if (!u) return false;
-  if ((u.username||'').trim().toLowerCase() === 'admin' || u.role === 'manager') return true;
+  if (isPrimaryAdmin(u)) return true;
   if (typeof u.canExcelExport === 'boolean') return u.canExcelExport;
   return u.canExcelIO === true;
 }
 function canExcelImport(u) {
   if (!u) return false;
-  if ((u.username||'').trim().toLowerCase() === 'admin' || u.role === 'manager') return true;
+  if (isPrimaryAdmin(u)) return true;
   return u.canExcelImport === true;
 }
 function canExcelIO(u) {
@@ -2824,8 +2829,12 @@ function getAllSupplierPurchases(filters={}) {
 }
 function getUserAllowedApps(u) {
   if (!u || !canAccessSystem(u)) return [];
-  if (u.role === 'manager') return ALL_APP_IDS;
-  let apps = Array.isArray(u.customApps) ? u.customApps.slice() : ((CFG.roleDefaults && CFG.roleDefaults[u.role]) || []).slice();
+  if (isPrimaryAdmin(u)) return ALL_APP_IDS;
+  let apps = Array.isArray(u.customApps)
+    ? u.customApps.slice()
+    : (u.apps && typeof u.apps === 'object'
+      ? getCloudApps(u)
+      : ((CFG.roleDefaults && CFG.roleDefaults[u.role]) || []).slice());
   apps = apps.filter(id => id !== 'activity_monitor');
   if (canViewActivityLog(u)) apps.push('activity_monitor');
   if (apps.includes('reports') && !apps.includes('dashboard')) apps.push('dashboard');
@@ -10159,7 +10168,7 @@ function renderActivityMonitor() {
   document.getElementById('ws-shell').innerHTML = `
     ${shellHdr('📡 لوحة متابعة المستخدمين وسجل العمليات', `
       ${canExp ? `<button class="btn btn-out" onclick="exportActivityLogExcel()">📥 تصدير السجل Excel</button>` : ''}
-      ${CURRENT_USER.role==='manager' ? `<button class="btn btn-out" onclick="purgeExpiredActivityLogs()" title="حذف السجلات الأقدم من ${ACTIVITY_RETENTION_DAYS} يوماً فقط">🧹 تنظيف أقدم من ${ACTIVITY_RETENTION_DAYS} يوم</button>` : ''}
+      ${isPrimaryAdmin(CURRENT_USER) ? `<button class="btn btn-out" onclick="purgeExpiredActivityLogs()" title="حذف السجلات الأقدم من ${ACTIVITY_RETENTION_DAYS} يوماً فقط">🧹 تنظيف أقدم من ${ACTIVITY_RETENTION_DAYS} يوم</button>` : ''}
       <button class="btn btn-teal" onclick="renderActivityMonitor()">🔄 تحديث</button>
     `)}
     ${cloudMonitorPermDenied ? `
@@ -10448,6 +10457,11 @@ function renderActivityMonitor() {
 let setTab = 'users', showInactiveUsers = false;
 
 function renderSettings() {
+  if (!canManageSettings(CURRENT_USER)) {
+    toast('⛔ ليس لديك صلاحية لفتح الإعدادات', false);
+    openHome();
+    return;
+  }
   document.getElementById('ws-shell').innerHTML = `
     ${shellHdr('الإعدادات والتحكم الكامل')}
     <div class="card">
@@ -10492,8 +10506,8 @@ function renderSettings() {
             <td>${mode==='request_only' ? '<span style="font-size:11px;color:var(--muted)">— غير متاح —</span>' : `<span class="badge b-inf">${appsCnt} / ${APPS.length} تطبيق ${Array.isArray(u.customApps)?'(مخصص)':''}</span>`}</td>
             <td><span class="badge ${u.active!==false?'b-ok':'b-urg'}">${u.active!==false?'مفعّل':'ملغى'}</span></td>
             <td style="white-space:nowrap">
-              <button class="btn btn-sm btn-teal" onclick="openUserModal(${i})">تعديل وكلمة المرور</button>
-              ${u.username!=="admin"?(u.active!==false ? `<button class="btn btn-sm btn-red" onclick="disableCloudUser(${i})">إلغاء وإخفاء</button>` : `<button class="btn btn-sm btn-grn" onclick="enableCloudUser(${i})">إعادة تفعيل</button>`):''}
+              ${(String(u.username||'').trim().toLowerCase()!=='admin' || isPrimaryAdmin(CURRENT_USER)) ? `<button class="btn btn-sm btn-teal" onclick="openUserModal(${i})">تعديل وكلمة المرور</button>` : '<span class="badge b-odo">🔒 الأدمن الرئيسي</span>'}
+              ${String(u.username||'').trim().toLowerCase()!=="admin"?(u.active!==false ? `<button class="btn btn-sm btn-red" onclick="disableCloudUser(${i})">إلغاء وإخفاء</button>` : `<button class="btn btn-sm btn-grn" onclick="enableCloudUser(${i})">إعادة تفعيل</button>`):''}
             </td>
           </tr>`;
         }).join('')}
@@ -10606,10 +10620,12 @@ function renderSettings() {
 }
 
 function addListItem(k) {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   const inp = document.getElementById('add-'+k), v = inp.value.trim();
   if (v && !DB.lists[k].includes(v)) { DB.lists[k].push(v); saveAll(); renderSettings(); toast('تمت الإضافة'); }
 }
 function addInspScheduleItem() {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   const day = document.getElementById('si-day').value;
   const area = document.getElementById('si-area').value.trim();
   const checklist = document.getElementById('si-chk').value.trim();
@@ -10619,6 +10635,7 @@ function addInspScheduleItem() {
   saveAll(); renderSettings(); toast('✅ تمت إضافة البند إلى يوم ' + day);
 }
 function editInspScheduleItem(idx) {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   const t = DB.followups[idx];
   if (!t) return;
   showModal(`
@@ -10636,6 +10653,7 @@ function editInspScheduleItem(idx) {
   `);
 }
 function saveInspScheduleEdit(idx) {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   const t = DB.followups[idx]; if (!t) return;
   const area = document.getElementById('ei-area').value.trim(), chk = document.getElementById('ei-chk').value.trim();
   if (!area || !chk) return toast('أدخل المنطقة وبنود الفحص', false);
@@ -10644,17 +10662,22 @@ function saveInspScheduleEdit(idx) {
   saveAll(); closeModal(); renderSettings(); toast('✅ تم تعديل البند');
 }
 function deleteInspScheduleItem(idx) {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   if (!confirm('حذف هذا البند من جدول جولات الفحص؟')) return;
   DB.followups.splice(idx, 1);
   saveAll(); renderSettings(); toast('تم الحذف');
 }
 
 function openUserModal(idx) {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بإدارة المستخدمين والصلاحيات', false);
   const u = idx !== undefined ? CFG.users[idx] : null;
-  const isAdmin = u && u.username === 'admin';
+  const isAdmin = !!(u && String(u.username || '').trim().toLowerCase() === 'admin');
+  if (isAdmin && !isPrimaryAdmin(CURRENT_USER)) return toast('⛔ لا يمكن تعديل حساب الأدمن الرئيسي إلا من خلال حساب الأدمن نفسه', false);
   const isSelf = !!(u && cloudProfile && u.uid === cloudProfile.uid);
   const curMode = u ? getUserAccessMode(u) : 'request_only';
-  const allowed = u ? (Array.isArray(u.customApps) ? u.customApps : (CFG.roleDefaults[u.role] || [])) : (CFG.roleDefaults.staff || []);
+  const allowed = u
+    ? (Array.isArray(u.customApps) ? u.customApps : (u.apps && typeof u.apps === 'object' ? getCloudApps(u) : (CFG.roleDefaults[u.role] || [])))
+    : (CFG.roleDefaults.staff || []);
   const fbAuthUrl = 'https://console.firebase.google.com/project/' + CLOUD_CONFIG.projectId + '/authentication/users';
   showModal(`
     <div class="modal-hd"><h3>${u?'تعديل المستخدم وكلمة المرور والصلاحيات':'إضافة مستخدم جديد'}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
@@ -10773,6 +10796,7 @@ function applyRolePresetsToCheckboxes(role) {
 }
 // Firebase user provisioning is implemented in the bridge.
 function uploadImgSetting(file, key) {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   if (!file) return;
   const r = new FileReader();
   r.onload = e => {
