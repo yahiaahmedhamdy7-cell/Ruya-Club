@@ -1016,6 +1016,68 @@ body.force-mobile .inv-item-row > :first-child,body.force-mobile .qt-item-row > 
 body.force-mobile .inv-item-row .inv-rm-btn,body.force-mobile .qt-item-row .inv-rm-btn{width:100%}
 body.force-mobile .modal-box.modal-wide{max-width:410px}
 
+/* ==================== LIVE PRESENCE & ACTIVITY MONITOR ==================== */
+@keyframes livePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.45}}
+.tb-online-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;
+  background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;font-size:11.5px;font-weight:800;
+  cursor:pointer;transition:.15s;white-space:nowrap;flex-shrink:0;
+}
+.tb-online-pill:hover{background:#d1fae5;border-color:#10b981}
+.live-dot{
+  width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;flex-shrink:0;
+  position:relative;box-shadow:0 0 0 2px rgba(16,185,129,.22);
+}
+.live-dot.pulse::after{
+  content:'';position:absolute;inset:-3px;border-radius:50%;background:rgba(16,185,129,.4);
+  animation:livePulse 1.8s ease-in-out infinite;
+}
+.live-dot.idle{background:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.22)}
+.live-dot.off{background:#94a3b8;box-shadow:none}
+.pres-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:960px){.pres-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.pres-grid{grid-template-columns:1fr}}
+.pres-card{
+  background:#fff;border:1.5px solid var(--bdr);border-radius:14px;padding:13px;
+  transition:.15s;position:relative;display:flex;flex-direction:column;gap:8px;
+}
+.pres-card.is-online{border-color:#6ee7b7;background:linear-gradient(180deg,#f0fdf9 0%,#fff 45%)}
+.pres-card.is-idle{border-color:#fcd34d;background:linear-gradient(180deg,#fffbeb 0%,#fff 45%)}
+.pres-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pres-user{display:flex;align-items:center;gap:9px;min-width:0}
+.pres-av{
+  width:38px;height:38px;border-radius:50%;background:var(--p);color:#fff;font-weight:900;
+  font-size:15px;display:grid;place-items:center;flex-shrink:0;position:relative;
+}
+.pres-av .av-dot{
+  position:absolute;bottom:-1px;left:-1px;width:12px;height:12px;border-radius:50%;
+  border:2px solid #fff;background:#94a3b8;
+}
+.pres-card.is-online .pres-av .av-dot{background:#10b981}
+.pres-card.is-idle .pres-av .av-dot{background:#f59e0b}
+.pres-meta{font-size:11.5px;color:#475569;line-height:1.7;background:#f8faf9;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px}
+.act-item{
+  background:#fff;border:1px solid var(--bdr);border-right:4px solid var(--teal);
+  border-radius:12px;padding:11px 13px;margin-bottom:8px;transition:.15s;
+}
+.act-item.act-add{border-right-color:var(--green)}
+.act-item.act-edit{border-right-color:var(--blue)}
+.act-item.act-delete{border-right-color:var(--red)}
+.act-item.act-login,.act-item.act-logout{border-right-color:var(--amber)}
+.act-item.act-user{border-right-color:var(--pur)}
+.act-item.act-nav{border-right-color:#94a3b8;background:#fafcfb}
+.act-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.act-details{font-size:11.5px;color:#475569;background:#f8faf9;border-radius:8px;padding:5px 9px;margin-top:5px;border:1px dashed #cbd5e1}
+.rec-by-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#0f766e;font-weight:700;margin-top:2px}
+.mon-rules-warn{
+  background:#fffbeb;border:1.5px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:14px;
+  color:#78350f;font-size:12.5px;line-height:1.8;
+}
+@media(max-width:768px){
+  .tb-online-pill{padding:5px 8px;font-size:10.5px;gap:4px}
+}
+body.force-mobile .tb-online-pill{padding:5px 8px;font-size:10.5px;gap:4px}
+
 @media print{
   .top-bar,.sub-hdr,.filter-bar,.btn,.no-print,.club-bg-fixed,.club-bg-tint,.mobile-bottom-nav,.toast{display:none!important}
   body,.ws-shell{background:#fff!important;box-shadow:none!important;padding:0!important;margin:0!important}
@@ -1099,6 +1161,7 @@ body.force-mobile .modal-box.modal-wide{max-width:410px}
       <button class="tb-data-pill" onclick="openApp('sync')" id="tb-data-pill">بيانات 2026 ▾</button>
     </div>
     <button class="tb-cloud-dot" id="tb-cloud-dot" onclick="onMobileCloudClick()" title="حالة الاتصال"><span class="dot"></span><span id="tb-cloud-dot-txt">متصل</span></button>
+    <button class="tb-online-pill hidden" id="tb-online-pill" onclick="toggleOnlinePanel()" title="المتواجدون الآن وحركة الفريق"><span class="live-dot pulse"></span><span id="tb-online-txt">متصل (0)</span></button>
     <button class="tb-icon" id="tb-view-btn" onclick="cycleViewMode()" title="تبديل حجم العرض (تلقائي / موبايل / كمبيوتر)">
       <span id="tb-view-ico" style="font-size:16px;line-height:1">⚙️</span>
     </button>
@@ -1121,6 +1184,7 @@ body.force-mobile .modal-box.modal-wide{max-width:410px}
 </header>
 
 <!-- POPOVERS -->
+<div class="pop-panel hidden" id="online-pop" style="width:360px"></div>
 <div class="pop-panel hidden" id="tasks-pop" style="width:350px"></div>
 <div class="pop-panel hidden" id="notif-pop"></div>
 <div class="pop-panel hidden" id="user-pop" style="width:260px"></div>
@@ -1231,6 +1295,8 @@ const APPS = [
    svg:'<svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="20" rx="4" fill="#059669"/><path d="M9 11l16-4 3 4z" fill="#10b981"/><rect x="24" y="18" width="10" height="7" rx="2" fill="#fbbf24"/><circle cx="28" cy="21.5" r="1.5" fill="#fff"/></svg>'},
   {id:'sync', sec:'الإدارة والمتابعة', name:'مزامنة Excel',
    svg:'<svg viewBox="0 0 40 40"><rect x="12" y="7" width="21" height="26" rx="3" fill="#22c55e"/><rect x="7" y="11" width="16" height="18" rx="2.5" fill="#15803d"/><path d="M12 16l6 8M18 16l-6 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="25" y="13" width="5" height="2.4" rx="1" fill="#dcfce7"/><rect x="25" y="18.5" width="5" height="2.4" rx="1" fill="#dcfce7"/><rect x="25" y="24" width="5" height="2.4" rx="1" fill="#dcfce7"/></svg>'},
+  {id:'activity_monitor', sec:'الإدارة والمتابعة', name:'المتابعة وسجل الحركة',
+   svg:'<svg viewBox="0 0 40 40"><rect x="6" y="7" width="28" height="22" rx="4" fill="#0e7c7b"/><rect x="9" y="10" width="22" height="14" rx="2" fill="#ecfdf5"/><polyline points="11,18 15,18 17.5,13 21,21 24,15 26,18 29,18" stroke="#059669" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="29" width="8" height="3" rx="1" fill="#0b4a3e"/><rect x="12" y="32" width="16" height="2.4" rx="1.2" fill="#0b4a3e"/><circle cx="32" cy="9" r="5" fill="#10b981" stroke="#fff" stroke-width="1.6"/></svg>'},
   {id:'settings', sec:'الإدارة والمتابعة', name:'الإعدادات',
    svg:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#64748b"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M30.6 9.4l-2.8 2.8M12.2 27.8l-2.8 2.8" stroke="#475569" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="20" r="5" fill="#ffffff"/></svg>'}
 ];
@@ -1321,7 +1387,7 @@ let _fbReadyResolve = null;
 const _fbReadyPromise = new Promise(r => { _fbReadyResolve = r; });
 
 const CLOUD_CONFIG = {"apiKey":"AIzaSyB3FWF7I49c0ICAOPPedPitJOjN4ymlZm0","authDomain":"ruya-club-maintenance.firebaseapp.com","projectId":"ruya-club-maintenance","databaseURL":"https://ruya-club-maintenance-default-rtdb.europe-west1.firebasedatabase.app","storageBucket":"ruya-club-maintenance.firebasestorage.app","messagingSenderId":"572100097238","appId":"1:572100097238:web:15233ff1904385893c0577"};
-const COLLECTION_PERMISSIONS = {"workOrders":{"r":["dashboard","workorders","newreport","preventive","inspections","deferred","reports","team","assets","sync","rm_tasks"],"w":["workorders","newreport","preventive","inspections","deferred","sync","rm_tasks"]},"invTxns":{"r":["dashboard","warehouses","movements","audit","purchases","reports","sync"],"w":["movements","purchases","sync","warehouses"]},"custodies":{"r":["custody","reports","sync"],"w":["custody","sync"]},"suppliers":{"r":["suppliers","purchases","reports","sync"],"w":["suppliers","sync"]},"followups":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"areaChecks":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"auditCounts":{"r":["audit","warehouses","reports","sync"],"w":["audit","sync"]},"assets":{"r":["assets","qrscan","workorders","newreport","preventive","reports","sync"],"w":["assets","sync"]},"lists":{"r":[],"w":["settings","sync"]},"pmSchedules":{"r":["preventive","dashboard","reports","sync"],"w":["preventive","sync"]},"deferred":{"r":["deferred","dashboard","reports","sync"],"w":["deferred","sync"]},"assetLogs":{"r":["assets","qrscan","reports","sync"],"w":["assets","workorders","sync"]},"techRatings":{"r":["team","reports","sync","rm_tasks"],"w":["team","sync"]},"notifications":{"r":[],"w":[]}};
+const COLLECTION_PERMISSIONS = {"workOrders":{"r":["dashboard","workorders","newreport","preventive","inspections","deferred","reports","team","assets","qrscan","sync","rm_tasks"],"w":["workorders","newreport","preventive","inspections","deferred","sync","rm_tasks"]},"invTxns":{"r":["dashboard","warehouses","movements","audit","purchases","reports","sync"],"w":["movements","purchases","sync","warehouses"]},"custodies":{"r":["custody","reports","sync"],"w":["custody","sync"]},"suppliers":{"r":["suppliers","purchases","reports","sync"],"w":["suppliers","sync"]},"followups":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"areaChecks":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"auditCounts":{"r":["audit","warehouses","reports","sync"],"w":["audit","sync"]},"assets":{"r":["assets","qrscan","workorders","newreport","preventive","reports","sync"],"w":["assets","sync"]},"lists":{"r":[],"w":["settings","sync"]},"pmSchedules":{"r":["preventive","dashboard","reports","sync"],"w":["preventive","sync"]},"deferred":{"r":["deferred","dashboard","reports","sync"],"w":["deferred","sync"]},"assetLogs":{"r":["assets","qrscan","reports","sync"],"w":["assets","workorders","sync"]},"techRatings":{"r":["team","reports","sync","rm_tasks"],"w":["team","sync"]},"notifications":{"r":[],"w":[]}};
 let cloudApp, cloudAuth, cloudDB, cloudProfile=null, cloudReady=false, cloudQueue=Promise.resolve(), cloudPending=0, cloudBlocked=false;
 let cloudRev={}, cloudDesired={}, cloudConfigRev=0, cloudConfigDesired='', profileRef=null;
 let cloudWatchers=[],cloudInboxBusy=false;function cloudUnwatch(){for(const f of cloudWatchers.splice(0))f();}function safeRefresh(){return !cloudPending&&!cloudBlocked&&document.getElementById('modal-bg').classList.contains('hidden')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);}
@@ -1445,12 +1511,16 @@ async function cloudLoadUser(user){
  cloudNotices().catch(()=>cloudStatus('تعذر تحميل الإشعارات',true));
  document.getElementById('l-pass').value='';setLoginBusy(false,'');
  document.getElementById('entry-screen').classList.add('hidden');document.getElementById('top-bar').classList.remove('hidden');document.getElementById('tb-user-name').textContent=p.name;document.getElementById('tb-avatar').textContent=(p.name||'م').trim().slice(0,1);
- applyVisuals();cloudStatus('Firebase متصل');updateNotifBadge();routeAfterCloudLogin();
- profileRef=cloudDB.ref('members/'+user.uid);profileRef.on('value',s=>{const x=s.val();if(!x||x.active!==true||x.mustChange===true||x.role!==cloudProfile?.role||cloudJSON(x.apps||{})!==cloudJSON(cloudProfile?.apps||{})||getUserAccessMode(x)!==getUserAccessMode(cloudProfile)||!!x.canAssignTasks!==!!cloudProfile?.canAssignTasks||!!x.canViewAllTasks!==!!cloudProfile?.canViewAllTasks||!!x.canExcelIO!==!!cloudProfile?.canExcelIO||!!x.canExcelExport!==!!cloudProfile?.canExcelExport||!!x.canExcelImport!==!!cloudProfile?.canExcelImport){cloudAuth.signOut();}});
+ applyVisuals();cloudStatus('Firebase متصل');updateNotifBadge();
+ startCloudPresence();
+ startCloudMonitorWatch();
+ routeAfterCloudLogin();
+ profileRef=cloudDB.ref('members/'+user.uid);profileRef.on('value',s=>{const x=s.val();if(!x||x.active!==true||x.mustChange===true||x.role!==cloudProfile?.role||cloudJSON(x.apps||{})!==cloudJSON(cloudProfile?.apps||{})||getUserAccessMode(x)!==getUserAccessMode(cloudProfile)||!!x.canAssignTasks!==!!cloudProfile?.canAssignTasks||!!x.canViewAllTasks!==!!cloudProfile?.canViewAllTasks||!!x.canViewActivityLog!==!!cloudProfile?.canViewActivityLog||!!x.canExcelIO!==!!cloudProfile?.canExcelIO||!!x.canExcelExport!==!!cloudProfile?.canExcelExport||!!x.canExcelImport!==!!cloudProfile?.canExcelImport){cloudAuth.signOut();}});
  if(['manager','supervisor'].includes(p.role)){syncAssignmentIndex(DB.workOrders);cloudWatch();}
  watchOwnPortalRequests();
+ logCloudActivity({action:'login', section:'auth', sectionLabel:'تسجيل الدخول', summary:`سجّل الدخول إلى النظام (${getDeviceLabel()})`, details:`الدور: ${CFG.roleLabels?.[p.role]||p.role}`});
 }
-function cloudExitUI(){unwatchNotices();cloudUnwatch();unwatchPortal();if(profileRef)profileRef.off();profileRef=null;cloudReady=false;CURRENT_USER=null;CURRENT_APP='home';cloudProfile=null;cloudReset();destroyCharts();for(const id of ['tasks-pop','notif-pop','user-pop','top-bar','mobile-bottom-nav','portal-choice-screen','home-launcher','workspace'])document.getElementById(id)?.classList.add('hidden');closeModal();document.getElementById('entry-screen').classList.remove('hidden');document.getElementById('l-pass').value='';setLoginBusy(false,'');}
+function cloudExitUI(){stopCloudPresence(false);stopCloudMonitorWatch();unwatchNotices();cloudUnwatch();unwatchPortal();if(profileRef)profileRef.off();profileRef=null;cloudReady=false;CURRENT_USER=null;CURRENT_APP='home';cloudProfile=null;cloudReset();destroyCharts();for(const id of ['online-pop','tb-online-pill','tasks-pop','notif-pop','user-pop','top-bar','mobile-bottom-nav','portal-choice-screen','home-launcher','workspace'])document.getElementById(id)?.classList.add('hidden');closeModal();document.getElementById('entry-screen').classList.remove('hidden');document.getElementById('l-pass').value='';setLoginBusy(false,'');}
 async function doLogin(){
  const btn=document.getElementById('l-submit-btn');
  if(btn&&btn.disabled)return;
@@ -1461,14 +1531,28 @@ async function doLogin(){
   await cloudAuth.signInWithEmailAndPassword(cloudLoginEmail(document.getElementById('l-user').value),document.getElementById('l-pass').value);
  }catch(e){setLoginBusy(false,'تعذر تسجيل الدخول. راجع اسم المستخدم وكلمة المرور أو اتصال الإنترنت.');}
 }
-async function doLogout(){await cloudQueue;if(cloudBlocked&&!confirm('هناك تغييرات لم تحفظ على السيرفر. هل تريد الخروج؟'))return;if(cloudAuth)await cloudAuth.signOut();cloudExitUI();}
+async function doLogout(){await cloudQueue;if(cloudBlocked&&!confirm('هناك تغييرات لم تحفظ على السيرفر. هل تريد الخروج؟'))return;if(CURRENT_USER&&cloudAuth?.currentUser){await logCloudActivity({action:'logout', section:'auth', sectionLabel:'تسجيل الخروج', summary:'سجّل الخروج من النظام'});await stopCloudPresence(true);}if(cloudAuth)await cloudAuth.signOut();cloudExitUI();}
 function saveAll(){
  invalidateStockCache();
  if(typeof updateMyTasksBadge==='function')updateMyTasksBadge();
  if(!cloudReady||!CURRENT_USER||cloudBlocked){cloudStatus('لم يتم الحفظ: سجّل الدخول أو اسحب التحديثات أولاً',true);return Promise.resolve(false);} for(const k of Object.keys(COLLECTION_PERMISSIONS)){if(cloudCan(k)&&!cloudCan(k,true)&&cloudJSON(DB[k])!==cloudDesired[k]){DB[k]=JSON.parse(cloudDesired[k]);cloudStatus('ليس لديك صلاحية تعديل هذه البيانات',true);toast('غير مصرح بتعديل هذه البيانات',false);return Promise.resolve(false);}}
- const delta={};let cfg=null;
- for(const k of Object.keys(COLLECTION_PERMISSIONS)){if(!cloudCan(k,true))continue;const j=cloudJSON(DB[k]);if(j!==cloudDesired[k]){delta[k]=j;cloudDesired[k]=j;}}
- if(cloudProfile.role==='manager'){const j=cloudJSON(cloudConfig());if(j!==cloudConfigDesired){cfg=j;cloudConfigDesired=j;}}
+ const delta={}, pendingAuditLogs=[];let cfg=null;
+ for(const k of Object.keys(COLLECTION_PERMISSIONS)){
+  if(!cloudCan(k,true))continue;
+  const rawJ=cloudJSON(DB[k]);
+  if(rawJ!==cloudDesired[k]){
+   try{const lg=auditAndStampCollectionChange(k, cloudDesired[k], DB[k]);if(lg&&lg.length)pendingAuditLogs.push(...lg);}catch(_e){}
+   const j=cloudJSON(DB[k]);
+   delta[k]=j;cloudDesired[k]=j;
+  }
+ }
+ if(cloudProfile.role==='manager'){
+  const cfgObj=cloudConfig(), j=cloudJSON(cfgObj);
+  if(j!==cloudConfigDesired){
+   try{const lg=auditConfigChange(cloudConfigDesired, cfgObj);if(lg&&lg.length)pendingAuditLogs.push(...lg);}catch(_e){}
+   cfg=j;cloudConfigDesired=j;
+  }
+ }
  if(!Object.keys(delta).length&&!cfg)return cloudQueue;
  cloudPending++;cloudStatus('جارٍ الحفظ على Firebase...');
  cloudQueue=cloudQueue.then(async()=>{
@@ -1477,6 +1561,7 @@ function saveAll(){
  if(cfg){const prev=cloudConfigRev;try{await cloudDB.ref('config').set({rev:prev+1,json:cfg});}catch(e){throw Error('تعارض في الإعدادات أو صلاحيات غير كافية');}cloudConfigRev=prev+1;}
  if(cloudProfile.role==='manager'&&(delta.lists||delta.assets||cfg)){await publishCloudPublicMeta();}
  if(delta.workOrders&&['manager','supervisor'].includes(cloudProfile.role)){await syncAssignmentIndex(JSON.parse(delta.workOrders));await mirrorPortalStatuses(JSON.parse(delta.workOrders));const u={};JSON.parse(delta.workOrders).filter(w=>/^[a-f0-9]{32}$/.test(w.publicTicket||'')).forEach(w=>u[w.publicTicket]={status:String(w.status||'قيد المراجعة'),updatedAt:Date.now()});if(Object.keys(u).length)await cloudDB.ref('publicStatus').update(u);}
+ if(pendingAuditLogs.length)flushAuditLogs(pendingAuditLogs);
  return true;
  }).catch(e=>{cloudBlocked=true;cloudStatus('فشل الحفظ — '+e.message,true);toast('⚠️ لم يكتمل الحفظ: '+e.message,false);return false;}).finally(()=>{cloudPending--;if(!cloudPending&&!cloudBlocked)cloudStatus('Firebase: تم الحفظ');});return cloudQueue;
 }
@@ -1609,7 +1694,10 @@ async function saveUser(idx){
  if(cloudProfile?.role!=='manager')return toast('غير مصرح',false);const old=idx>=0?CFG.users[idx]:null;const username=document.getElementById('us-un').value.trim().toLowerCase(),name=document.getElementById('us-nm').value.trim()||username,role=document.getElementById('us-rl').value,password=document.getElementById('us-pw').value,oldPw=(document.getElementById('us-pw-old')?.value||''),active=document.getElementById('us-ac').checked;
  if(!username)return toast('أدخل اسم المستخدم',false);
  if(old?.uid===cloudProfile.uid&&(!active||role!=='manager'))return toast('لا يمكن إلغاء أو تغيير صلاحيات المدير الحالي',false);if(old&&username!==old.username)return toast('اسم الدخول ثابت؛ أضف حسابًا جديدًا',false);
- const selected=[...document.querySelectorAll('input[name="us-app"]:checked')].map(c=>c.value);const apps=Object.fromEntries((role==='manager'?ALL_APP_IDS:selected).map(x=>[x,true]));
+  const selected=[...document.querySelectorAll('input[name="us-app"]:checked')].map(c=>c.value).filter(x=>x!=='activity_monitor');
+  const accessModePreview=role==='manager'?'both':document.getElementById('us-mode').value;
+  const canViewActivityLog = role==='manager'||(accessModePreview!=='request_only'&&!!document.getElementById('us-view-activity')?.checked);
+  const apps=Object.fromEntries((role==='manager'?ALL_APP_IDS:(canViewActivityLog?[...selected,'activity_monitor']:selected)).map(x=>[x,true]));
  const isSelf = !!(old && old.uid === cloudProfile.uid);
  const mustChange = isSelf ? false : !!document.getElementById('us-must')?.checked;
  let secondary=null, pwChanged=false;
@@ -1644,9 +1732,10 @@ async function saveUser(idx){
   const canExcelExport = role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-excel-exp')?.checked);
   const canExcelImport = role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-excel-imp')?.checked);
   const canExcelIO = canExcelExport || canExcelImport;
-  const obj={username,name,role,phone:document.getElementById('us-ph').value.trim(),techName:document.getElementById('us-tn').value.trim(),active,apps,accessMode,canAssignTasks:role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-assign')?.checked),canViewAllTasks,canExcelExport,canExcelImport,canExcelIO,mustChange};
+  const obj={username,name,role,phone:document.getElementById('us-ph').value.trim(),techName:document.getElementById('us-tn').value.trim(),active,apps,accessMode,canAssignTasks:role==='manager'||(accessMode!=='request_only'&&!!document.getElementById('us-assign')?.checked),canViewAllTasks,canViewActivityLog,canExcelExport,canExcelImport,canExcelIO,mustChange};
   await cloudDB.ref('members/'+uid).set(obj);await cloudDB.ref('directory/'+uid).set({username,name,role,techName:obj.techName,active,accessMode,canAssignTasks:obj.canAssignTasks});
   const ui={...obj,uid,customApps:Object.keys(apps)};if(idx>=0)CFG.users[idx]=ui;else CFG.users.push(ui);
+  logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:(old?`عدّل بيانات وصلاحيات المستخدم ${name} (@${username})`:`أضاف مستخدم جديد ${name} (@${username})`), details:`الدور: ${CFG.roleLabels?.[role]||role}${canViewActivityLog?' · صلاحية سجل النشاط: مفعّلة':''}${pwChanged?' · تم تغيير كلمة المرور':''}`, recordId:username});
   closeModal();renderSettings();
   toast(pwChanged?'✅ تم حفظ بيانات المستخدم وتغيير كلمة المرور بنجاح':'✅ تم حفظ المستخدم والصلاحيات على Firebase');
  }catch(e){
@@ -1657,9 +1746,9 @@ async function saveUser(idx){
   toast('لم يتم الحفظ: '+msg,false);
  }finally{if(secondary)await secondary.delete();}
 }
-async function disableCloudUser(i){const u=CFG.users[i];if(!u||u.uid===cloudProfile.uid||u.username==='admin')return;if(!confirm('إلغاء هذا الحساب وإخفاؤه من القائمة؟ (لن يتمكن المستخدم من الدخول مرة أخرى)'))return;try{await cloudDB.ref('members/'+u.uid+'/active').set(false);await cloudDB.ref('directory/'+u.uid+'/active').set(false);u.active=false;renderSettings();toast('تم إلغاء الحساب وإخفاؤه');}catch(e){toast(e.message,false);}}
-async function enableCloudUser(i){const u=CFG.users[i];if(!u)return;try{await cloudDB.ref('members/'+u.uid+'/active').set(true);await cloudDB.ref('directory/'+u.uid+'/active').set(true);u.active=true;renderSettings();toast('تم إعادة تفعيل الحساب');}catch(e){toast(e.message,false);}}
-async function cloudImportBackup(file){if(cloudProfile?.role!=='manager'||!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];await saveAll();if(cloudBlocked)throw Error('لم يكتمل الحفظ');applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
+async function disableCloudUser(i){const u=CFG.users[i];if(!u||u.uid===cloudProfile.uid||u.username==='admin')return;if(!confirm('إلغاء هذا الحساب وإخفاؤه من القائمة؟ (لن يتمكن المستخدم من الدخول مرة أخرى)'))return;try{await cloudDB.ref('members/'+u.uid+'/active').set(false);await cloudDB.ref('directory/'+u.uid+'/active').set(false);u.active=false;logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:`ألغى تفعيل حساب ${u.name} (@${u.username})`, recordId:u.username});renderSettings();toast('تم إلغاء الحساب وإخفاؤه');}catch(e){toast(e.message,false);}}
+async function enableCloudUser(i){const u=CFG.users[i];if(!u)return;try{await cloudDB.ref('members/'+u.uid+'/active').set(true);await cloudDB.ref('directory/'+u.uid+'/active').set(true);u.active=true;logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:`أعاد تفعيل حساب ${u.name} (@${u.username})`, recordId:u.username});renderSettings();toast('تم إعادة تفعيل الحساب');}catch(e){toast(e.message,false);}}
+async function cloudImportBackup(file){if(cloudProfile?.role!=='manager'||!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
 
 
 
@@ -1700,6 +1789,7 @@ async function submitFaultPortal(today){
  const item={id,portalUid:uid,portalTicket:ticket,createdBy:CURRENT_USER.username,requester:req,requesterPhone:val('pub-ph'),loc,desc,type:val('pub-type')||'عامة',dept:val('pub-dept')||'الصيانة',pri,assetId:val('pub-ast'),reqDate:today,status:'لم تتم الصيانة',createdAt:Date.now()};
  try{
   await cloudDB.ref('portalRequests/'+uid+'/'+ticket).set(item);
+  logCloudActivity({action:'portal', section:'portalRequests', sectionLabel:'بوابة البلاغات', summary:`قدّم بلاغ عطل جديد (${id}) — ${loc}`, details:`${item.type} · ${item.pri} · ${desc.slice(0,140)}`, recordId:id});
   await loadOwnPortalRequests();faultPreAsset='';renderFaultPortal();
   const waOn = CFG.pageControls?.showWhatsApp !== false;
   const waAdminUrl = waOn ? buildWAFaultUrl(CFG.whatsapp, item, false) : '';
@@ -1729,11 +1819,723 @@ function taskKey(id){return Array.from(new TextEncoder().encode(String(id))).map
 function assignmentIndex(rows){const out={};for(const w of rows||[]){const owner=String(w.assignedTo||'').trim().toLowerCase();if(!owner||!w.id)continue;out[taskKey(w.id)]={workOrderId:String(w.id),assignedTo:owner,assignedAt:String(w.assignedAt||'')};}return out;}
 function mayImportTasks(){return cloudReady&&!cloudBlocked&&['manager','supervisor'].includes(CURRENT_USER?.role)&&cloudCan('workOrders',true);}
 async function syncAssignmentIndex(rows){if(!mayImportTasks())return;try{await cloudDB.ref('taskAssignments').set(assignmentIndex(rows));}catch(e){cloudStatus('تم حفظ البيانات، وتعذر تحديث دليل المهام',true);}}
-async function queueOwnTaskUpdate(id,status,note=''){const w=DB.workOrders.find(x=>String(x.id)===String(id)),u=CURRENT_USER;const un=String(u?.username||'').trim().toLowerCase();if(!w||!u||u.role!=='staff'||!canAccess('rm_tasks')||String(w.assignedTo||'').trim().toLowerCase()!==un||!TASK_STATUS_ALLOWED.includes(status))return toast('التعديل متاح للموظف على المهمة المسندة إليه فقط',false);if(String(note).length>2000)return toast('الملاحظة أطول من الحد المسموح',false);const tid=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');const payload={workOrderId:String(id),taskKey:taskKey(id),username:un,assignedAt:String(w.assignedAt||''),status,note:String(note),createdAt:Date.now()};try{await cloudDB.ref('taskUpdates/'+cloudAuth.currentUser.uid+'/'+tid).set(payload);toast('تم تسجيل تحديث المهمة للمزامنة مع الإدارة');}catch(e){toast('لم يتم تسجيل التحديث؛ اسحب أحدث التكليفات أو راجع المدير',false);}}
+async function queueOwnTaskUpdate(id,status,note=''){const w=DB.workOrders.find(x=>String(x.id)===String(id)),u=CURRENT_USER;const un=String(u?.username||'').trim().toLowerCase();if(!w||!u||u.role!=='staff'||!canAccess('rm_tasks')||String(w.assignedTo||'').trim().toLowerCase()!==un||!TASK_STATUS_ALLOWED.includes(status))return toast('التعديل متاح للموظف على المهمة المسندة إليه فقط',false);if(String(note).length>2000)return toast('الملاحظة أطول من الحد المسموح',false);const tid=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');const payload={workOrderId:String(id),taskKey:taskKey(id),username:un,assignedAt:String(w.assignedAt||''),status,note:String(note),createdAt:Date.now()};try{await cloudDB.ref('taskUpdates/'+cloudAuth.currentUser.uid+'/'+tid).set(payload);logCloudActivity({action:'task', section:'workOrders', sectionLabel:'طلبات RM والمهام', summary:`حدّث حالة مهمته (${id}) إلى: ${status}`, details:note?String(note).slice(0,200):'', recordId:String(id)});toast('تم تسجيل تحديث المهمة للمزامنة مع الإدارة');}catch(e){toast('لم يتم تسجيل التحديث؛ اسحب أحدث التكليفات أو راجع المدير',false);}}
 function applyQueuedTaskUpdate(w,v,tid){if(!w||!TASK_STATUS_ALLOWED.includes(v.status)||String(w.assignedTo||'').trim().toLowerCase()!==v.username||String(w.assignedAt||'')!==v.assignedAt)return false;w.appliedStaffUpdates=w.appliedStaffUpdates||[];if(w.appliedStaffUpdates.includes(tid))return true;w.status=v.status;const now=new Date(v.createdAt||Date.now());if(v.status==='تم البدء'&&!w.startedAt)w.startedAt=now.toLocaleString('ar-EG');if(v.status==='تمت الصيانة'){if(!w.doneDate)w.doneDate=now.toISOString().slice(0,10);if(v.note)w.opinion=v.note;}if(v.status==='جاري شراء قطع الغيار'&&v.note)w.partsNote=v.note;if(v.status==='مرفوض'){w.rejectReason=v.note;w.opinion='مرفوض: '+v.note;}if(v.status==='معلق'&&v.note)w.opinion=v.note;w.statusHistory=w.statusHistory||[];w.statusHistory.unshift({status:v.status,note:v.note||'',by:w.assignedName||v.username,username:v.username,time:now.toLocaleString('ar-EG')});w.appliedStaffUpdates.push(tid);return true;}
 async function cloudImportTaskUpdates(preVal){if(taskImportBusy||!mayImportTasks()||!safeRefresh())return;taskImportBusy=true;try{const groups=(preVal!==undefined?preVal:(await cloudDB.ref('taskUpdates').once('value')).val())||{},all=[];for(const [uid,entries]of Object.entries(groups))for(const [tid,v]of Object.entries(entries||{})){if(v.processed===true)continue;all.push({uid,tid,v});}all.sort((a,b)=>a.v.createdAt-b.v.createdAt);const results={};let change=false;for(const {uid,tid,v}of all){const w=DB.workOrders.find(x=>String(x.id)===String(v.workOrderId));const applied=applyQueuedTaskUpdate(w,v,tid);if(applied)change=true;results[uid+'/'+tid+'/processed']=true;results[uid+'/'+tid+'/result']=applied?'applied':'stale';}if(change){const ok=await saveAll();if(!ok||cloudBlocked)return;}if(Object.keys(results).length)await cloudDB.ref('taskUpdates').update(results);if(change){scheduleCloudRefresh();toast('تمت مزامنة تحديثات المهام');}}catch(e){cloudStatus('تعذر مزامنة تحديثات المهام',true);}finally{taskImportBusy=false;}}
 
 async function mirrorPortalStatuses(records){if(!['manager','supervisor'].includes(cloudProfile?.role))return;const updates={};for(const w of records){if(!w.portalUid||!w.portalTicket)continue;const x=w.portalUid+'/'+w.portalTicket;updates[x+'/id']=String(w.id);updates[x+'/status']=String(w.status||'لم تتم الصيانة');updates[x+'/doneDate']=String(w.doneDate||'');updates[x+'/assignedName']=String(w.assignedName||w.tech||'');updates[x+'/opinion']=String(w.opinion||'');updates[x+'/partsNote']=String(w.partsNote||'');updates[x+'/rejectReason']=String(w.rejectReason||'');updates[x+'/imported']=true;}if(Object.keys(updates).length)await cloudDB.ref('portalRequests').update(updates);}
+
+// =========================================================================
+// LIVE MULTI-SESSION PRESENCE & AUTOMATIC ACTIVITY / DATA AUDIT LOG ENGINE
+// =========================================================================
+const ACTIVITY_RETENTION_DAYS = 90;
+const ACTIVITY_RETENTION_MS = ACTIVITY_RETENTION_DAYS * 86400000;
+const CLOUD_SESSION_ID = 's_' + Array.from((window.crypto || { getRandomValues: a => a.map(() => Math.floor(Math.random()*256)) }).getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
+let cloudPresenceMap = {};
+let cloudActivityList = [];
+let cloudMonitorPermDenied = false;
+let cloudPresCleanups = [];
+let cloudMonitorCleanups = [];
+let _presHeartbeat = null, _presIdleTimer = null, _presIsIdle = false, _presLoginTs = 0, _presLastAction = 'متصل بالنظام';
+let _lastNavLogKey = '', _lastNavLogTs = 0, _monUiTicker = null, _monChartSeq = 0;
+
+function canViewActivityLog(u) {
+  if (!u || u.active === false) return false;
+  if (u.role === 'manager' || String(u.username || '').trim().toLowerCase() === 'admin') return true;
+  return canAccessSystem(u) && u.canViewActivityLog === true;
+}
+
+function canMonitorActivity(u) {
+  return canViewActivityLog(u);
+}
+
+function getDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  const mob = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || window.innerWidth <= 768;
+  return mob ? '📱 موبايل' : '🖥️ كمبيوتر';
+}
+
+function getAppDisplayLabel(appId) {
+  const fixed = {
+    home: 'الشاشة الرئيسية',
+    choice: 'شاشة الاختيار',
+    fault_portal: 'بوابة تقديم البلاغات',
+    activity_monitor: 'المتابعة وسجل النشاط',
+    reports: 'التقارير',
+    movements: 'المخزون (الحركات)',
+    backup: 'النسخ الاحتياطي'
+  };
+  if (fixed[appId]) return fixed[appId];
+  const m = APPS.find(a => a.id === appId);
+  return m ? m.name : (appId || 'النظام');
+}
+
+function resolveUserDisplay(username, fallback='') {
+  const un = String(username || '').trim().toLowerCase();
+  if (!un) return fallback || '';
+  const u = (CFG?.users || []).find(x => String(x.username || '').trim().toLowerCase() === un);
+  if (u && u.name) return u.name;
+  for (const p of Object.values(cloudPresenceMap || {})) {
+    const m = p?.meta || p;
+    if (String(m?.username || '').trim().toLowerCase() === un && m.name) return m.name;
+  }
+  return fallback || username;
+}
+
+function fmtRelTime(ts) {
+  const t = Number(ts) || 0;
+  if (!t) return '—';
+  const diff = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (diff < 25) return 'الآن';
+  if (diff < 60) return `منذ ${diff} ث`;
+  const m = Math.floor(diff / 60);
+  if (m < 60) return `منذ ${m} د`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `منذ ${h} س`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? 'منذ يوم' : `منذ ${d} أيام`;
+}
+
+function fmtFullDateTime(ts) {
+  const t = Number(ts) || 0;
+  if (!t) return '—';
+  try {
+    return new Date(t).toLocaleString('ar-EG', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+  } catch (e) {
+    return new Date(t).toLocaleString();
+  }
+}
+
+function summarizeUserPresenceNode(p, nowMs = Date.now()) {
+  if (!p || typeof p !== 'object') {
+    return { liveState:'offline', sessionsCount:0, activeSessions:[], app:'', appLabel:'', lastAction:'', device:'', devicesSummary:'', openTabs:[], lastSeen:0, loginAt:0 };
+  }
+  const activeSessions = [];
+  if (p.sessions && typeof p.sessions === 'object') {
+    for (const [sid, s] of Object.entries(p.sessions)) {
+      if (!s || typeof s !== 'object' || s.online !== true) continue;
+      const age = nowMs - (Number(s.lastSeen) || 0);
+      if (age > 4 * 60 * 1000) continue;
+      const st = (s.state === 'idle' || age > 2.5 * 60 * 1000) ? 'idle' : 'active';
+      activeSessions.push({ ...s, sid, sessionState: st });
+    }
+  } else if (p.online === true) {
+    // Legacy flat presence compatibility
+    const age = nowMs - (Number(p.lastSeen) || 0);
+    if (age <= 4 * 60 * 1000) {
+      const st = (p.state === 'idle' || age > 2.5 * 60 * 1000) ? 'idle' : 'active';
+      activeSessions.push({ ...p, sid: 'legacy', sessionState: st });
+    }
+  }
+  activeSessions.sort((a, b) => (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0));
+  const meta = (p.meta && typeof p.meta === 'object') ? p.meta : p;
+
+  if (activeSessions.length > 0) {
+    const primary = activeSessions[0];
+    const hasActive = activeSessions.some(s => s.sessionState === 'active');
+    const devCounts = {};
+    activeSessions.forEach(s => { const d = s.device || '🖥️ كمبيوتر'; devCounts[d] = (devCounts[d] || 0) + 1; });
+    const devicesSummary = Object.entries(devCounts).map(([d, c]) => c > 1 ? `${d} (×${c})` : d).join(' + ');
+    const openTabs = [...new Set(activeSessions.map(s => s.appLabel || getAppDisplayLabel(s.app)).filter(Boolean))];
+    return {
+      liveState: hasActive ? 'active' : 'idle',
+      sessionsCount: activeSessions.length,
+      activeSessions,
+      app: primary.app || '',
+      appLabel: primary.appLabel || getAppDisplayLabel(primary.app),
+      lastAction: primary.lastAction || meta.lastAction || '',
+      device: primary.device || meta.device || '',
+      devicesSummary,
+      openTabs,
+      lastSeen: Number(primary.lastSeen) || Number(meta.lastSeen) || 0,
+      loginAt: Number(primary.loginAt) || 0
+    };
+  }
+  return {
+    liveState: 'offline',
+    sessionsCount: 0,
+    activeSessions: [],
+    app: meta.lastApp || meta.app || '',
+    appLabel: meta.lastAppLabel || meta.appLabel || '',
+    lastAction: meta.lastAction || '',
+    device: meta.device || '',
+    devicesSummary: meta.device || '',
+    openTabs: [],
+    lastSeen: Number(meta.lastSeen) || 0,
+    loginAt: 0
+  };
+}
+
+function getPresenceState(p) {
+  return summarizeUserPresenceNode(p).liveState;
+}
+
+function getOnlineUsersStats() {
+  let users = 0, sessions = 0;
+  for (const p of Object.values(cloudPresenceMap || {})) {
+    const s = summarizeUserPresenceNode(p);
+    if (s.liveState !== 'offline') {
+      users++;
+      sessions += Math.max(1, s.sessionsCount);
+    }
+  }
+  return { users, sessions };
+}
+
+function getOnlineUsersCount() {
+  return getOnlineUsersStats().users;
+}
+
+function updateOnlineBadge() {
+  const pill = document.getElementById('tb-online-pill');
+  const txt = document.getElementById('tb-online-txt');
+  if (!pill || !txt) return;
+  if (!CURRENT_USER || !canViewActivityLog(CURRENT_USER)) {
+    pill.classList.add('hidden');
+    return;
+  }
+  pill.classList.remove('hidden');
+  const st = getOnlineUsersStats();
+  txt.textContent = `متصل (${st.users})`;
+  pill.title = `المتواجدون الآن: ${st.users} مستخدم (${st.sessions} جلسة نشطة) — اضغط للمتابعة وسجل النشاط`;
+  const dot = pill.querySelector('.live-dot');
+  if (dot) dot.classList.toggle('pulse', st.users > 0);
+}
+
+function buildSessionPayload(overrides={}) {
+  const uid = cloudAuth?.currentUser?.uid || CURRENT_USER?.uid || '';
+  const appId = overrides.app || CURRENT_APP || 'home';
+  if (overrides.lastAction) _presLastAction = String(overrides.lastAction).slice(0, 300);
+  return {
+    sid: CLOUD_SESSION_ID,
+    uid: String(uid),
+    username: String(CURRENT_USER?.username || ''),
+    name: String(CURRENT_USER?.name || CURRENT_USER?.username || ''),
+    role: String(CURRENT_USER?.role || 'staff'),
+    online: true,
+    state: String(overrides.state || (_presIsIdle ? 'idle' : 'active')).slice(0, 30),
+    app: String(appId).slice(0, 80),
+    appLabel: String(overrides.appLabel || getAppDisplayLabel(appId)).slice(0, 120),
+    lastAction: String(_presLastAction || 'متصل بالنظام').slice(0, 300),
+    device: getDeviceLabel().slice(0, 60),
+    loginAt: _presLoginTs || Date.now(),
+    lastSeen: firebase.database.ServerValue.TIMESTAMP
+  };
+}
+
+function buildPresenceMetaPayload(overrides={}) {
+  const uid = cloudAuth?.currentUser?.uid || CURRENT_USER?.uid || '';
+  const appId = overrides.app || CURRENT_APP || 'home';
+  if (overrides.lastAction) _presLastAction = String(overrides.lastAction).slice(0, 300);
+  return {
+    uid: String(uid),
+    username: String(CURRENT_USER?.username || ''),
+    name: String(CURRENT_USER?.name || CURRENT_USER?.username || ''),
+    role: String(CURRENT_USER?.role || 'staff'),
+    lastApp: String(appId).slice(0, 80),
+    lastAppLabel: String(overrides.appLabel || getAppDisplayLabel(appId)).slice(0, 120),
+    lastAction: String(_presLastAction || 'متصل بالنظام').slice(0, 300),
+    device: getDeviceLabel().slice(0, 60),
+    lastSeen: firebase.database.ServerValue.TIMESTAMP
+  };
+}
+
+function updateCloudPresence(overrides={}) {
+  if (!cloudDB || !cloudAuth?.currentUser || !CURRENT_USER || !cloudReady) return Promise.resolve();
+  const uid = cloudAuth.currentUser.uid;
+  const p1 = cloudDB.ref('presence/' + uid + '/sessions/' + CLOUD_SESSION_ID).set(buildSessionPayload(overrides)).catch(() => {});
+  const p2 = cloudDB.ref('presence/' + uid + '/meta').set(buildPresenceMetaPayload(overrides)).catch(() => {});
+  return Promise.all([p1, p2]);
+}
+
+function startCloudPresence() {
+  stopCloudPresence(false);
+  if (!cloudDB || !cloudAuth?.currentUser || !CURRENT_USER) return;
+  const uid = cloudAuth.currentUser.uid;
+  const sessRef = cloudDB.ref('presence/' + uid + '/sessions/' + CLOUD_SESSION_ID);
+  const metaRef = cloudDB.ref('presence/' + uid + '/meta');
+  const connRef = cloudDB.ref('.info/connected');
+  _presLoginTs = Date.now();
+  _presIsIdle = false;
+  _presLastAction = 'سجّل الدخول إلى النظام';
+
+  const connCb = snap => {
+    if (!snap.val() || !CURRENT_USER || !cloudAuth?.currentUser) return;
+    try {
+      sessRef.onDisconnect().remove().catch(() => {});
+      metaRef.onDisconnect().update({ lastSeen: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+      const st = document.hidden ? 'idle' : 'active';
+      sessRef.set(buildSessionPayload({ state: st })).catch(() => {});
+      metaRef.set(buildPresenceMetaPayload({})).catch(() => {});
+    } catch (_e) {}
+  };
+  connRef.on('value', connCb);
+  cloudPresCleanups.push(() => connRef.off('value', connCb));
+
+  const resetIdle = () => {
+    const wasIdle = _presIsIdle;
+    _presIsIdle = false;
+    clearTimeout(_presIdleTimer);
+    if (wasIdle) updateCloudPresence({ state: 'active' });
+    _presIdleTimer = setTimeout(() => {
+      _presIsIdle = true;
+      updateCloudPresence({ state: 'idle' });
+    }, 3 * 60 * 1000);
+  };
+  const visCb = () => {
+    if (document.hidden) {
+      _presIsIdle = true;
+      updateCloudPresence({ state: 'idle' });
+    } else {
+      resetIdle();
+      updateCloudPresence({ state: 'active' });
+    }
+  };
+  const unloadCb = () => {
+    try { sessRef.remove(); } catch (_e) {}
+  };
+  const throttledReset = debounce(resetIdle, 4000);
+  document.addEventListener('visibilitychange', visCb);
+  window.addEventListener('pointerdown', throttledReset, { passive: true });
+  window.addEventListener('keydown', throttledReset, { passive: true });
+  window.addEventListener('pagehide', unloadCb);
+  cloudPresCleanups.push(() => {
+    document.removeEventListener('visibilitychange', visCb);
+    window.removeEventListener('pointerdown', throttledReset);
+    window.removeEventListener('keydown', throttledReset);
+    window.removeEventListener('pagehide', unloadCb);
+  });
+  resetIdle();
+  _presHeartbeat = setInterval(() => {
+    if (!CURRENT_USER || !cloudReady) return;
+    updateCloudPresence({ state: (document.hidden || _presIsIdle) ? 'idle' : 'active' });
+  }, 45 * 1000);
+}
+
+function stopCloudPresence(markLogout=false) {
+  clearInterval(_presHeartbeat); _presHeartbeat = null;
+  clearTimeout(_presIdleTimer); _presIdleTimer = null;
+  for (const fn of cloudPresCleanups.splice(0)) { try { fn(); } catch (_e) {} }
+  if (markLogout && cloudDB && cloudAuth?.currentUser && CURRENT_USER) {
+    const uid = cloudAuth.currentUser.uid;
+    const p1 = cloudDB.ref('presence/' + uid + '/sessions/' + CLOUD_SESSION_ID).remove().catch(() => {});
+    const p2 = cloudDB.ref('presence/' + uid + '/meta').set(buildPresenceMetaPayload({ lastAction: 'سجّل الخروج' })).catch(() => {});
+    return Promise.all([p1, p2]);
+  }
+  return Promise.resolve();
+}
+
+function logCloudActivity(entry={}) {
+  if (!cloudDB || !cloudAuth?.currentUser || !CURRENT_USER) return Promise.resolve();
+  const uid = cloudAuth.currentUser.uid;
+  const allowedActions = ['add','edit','delete','approve','login','logout','nav','portal','task','user','export','import'];
+  const act = allowedActions.includes(entry.action) ? entry.action : 'edit';
+  const summary = String(entry.summary || '').trim().slice(0, 390);
+  if (!summary) return Promise.resolve();
+  const payload = {
+    uid: String(uid),
+    username: String(CURRENT_USER.username || '').slice(0, 150),
+    name: String(CURRENT_USER.name || CURRENT_USER.username || '').slice(0, 150),
+    role: String(CURRENT_USER.role || 'staff').slice(0, 50),
+    action: act,
+    section: String(entry.section || CURRENT_APP || 'system').slice(0, 80),
+    sectionLabel: String(entry.sectionLabel || getAppDisplayLabel(entry.section || CURRENT_APP || 'home')).slice(0, 120),
+    summary,
+    details: String(entry.details || '').slice(0, 990),
+    recordId: String(entry.recordId || '').slice(0, 120),
+    app: String(entry.app || CURRENT_APP || 'home').slice(0, 80),
+    device: getDeviceLabel().slice(0, 60),
+    ts: firebase.database.ServerValue.TIMESTAMP
+  };
+  if (act !== 'logout') {
+    updateCloudPresence({ lastAction: summary, app: payload.app });
+  }
+  return cloudDB.ref('activityLog').push(payload).catch(() => {});
+}
+
+function flushAuditLogs(logs) {
+  if (!Array.isArray(logs) || !logs.length) return;
+  logs.forEach(item => { logCloudActivity(item); });
+}
+
+function trackScreenNavigation(appId) {
+  if (!CURRENT_USER || !cloudReady) return;
+  const lbl = getAppDisplayLabel(appId);
+  updateCloudPresence({ app: appId, appLabel: lbl, lastAction: `يتصفح: ${lbl}` });
+  const now = Date.now();
+  if (_lastNavLogKey === appId && (now - _lastNavLogTs) < 25000) return;
+  _lastNavLogKey = appId;
+  _lastNavLogTs = now;
+  if (appId !== 'home' && appId !== 'choice') {
+    logCloudActivity({ action: 'nav', section: appId, sectionLabel: lbl, summary: `فتح قسم: ${lbl}`, app: appId });
+  }
+}
+
+function startCloudMonitorWatch() {
+  stopCloudMonitorWatch();
+  cloudMonitorPermDenied = false;
+  if (!cloudDB || !CURRENT_USER || !canViewActivityLog(CURRENT_USER)) {
+    updateOnlineBadge();
+    return;
+  }
+  const presRef = cloudDB.ref('presence');
+  const presCb = snap => {
+    cloudPresenceMap = snap.val() || {};
+    cloudMonitorPermDenied = false;
+    updateOnlineBadge();
+    if (CURRENT_APP === 'home') renderHomeApps();
+    if (CURRENT_APP === 'activity_monitor') refreshActivityMonitorLive();
+    const pop = document.getElementById('online-pop');
+    if (pop && !pop.classList.contains('hidden')) renderOnlinePopoverBody();
+  };
+  const errCb = err => {
+    if (err && /permission/i.test(String(err.code || err.message || ''))) {
+      cloudMonitorPermDenied = true;
+      if (CURRENT_APP === 'activity_monitor') renderActivityMonitor();
+    }
+  };
+  presRef.on('value', presCb, errCb);
+  cloudMonitorCleanups.push(() => presRef.off('value', presCb));
+
+  const logRef = cloudDB.ref('activityLog').orderByChild('ts').limitToLast(500);
+  const logCb = snap => {
+    const raw = snap.val() || {};
+    cloudActivityList = Object.entries(raw)
+      .map(([id, v]) => ({ ...v, _eid: id }))
+      .sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+    cloudMonitorPermDenied = false;
+    if (CURRENT_APP === 'activity_monitor') refreshActivityMonitorLive();
+    const pop = document.getElementById('online-pop');
+    if (pop && !pop.classList.contains('hidden')) renderOnlinePopoverBody();
+  };
+  logRef.on('value', logCb, errCb);
+  cloudMonitorCleanups.push(() => logRef.off('value', logCb));
+
+  _monUiTicker = setInterval(() => {
+    updateOnlineBadge();
+    const pop = document.getElementById('online-pop');
+    if (pop && !pop.classList.contains('hidden')) renderOnlinePopoverBody();
+    else if (CURRENT_APP === 'activity_monitor') refreshActivityMonitorLive();
+  }, 30000);
+}
+
+function stopCloudMonitorWatch() {
+  clearInterval(_monUiTicker); _monUiTicker = null;
+  for (const fn of cloudMonitorCleanups.splice(0)) { try { fn(); } catch (_e) {} }
+  cloudPresenceMap = {};
+  cloudActivityList = [];
+  cloudMonitorPermDenied = false;
+}
+
+function refreshActivityMonitorLive() {
+  if (CURRENT_APP !== 'activity_monitor') return;
+  const activeTag = document.activeElement?.tagName;
+  if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA') {
+    if (monTab === 'log') drawActivityLogList();
+    return;
+  }
+  renderActivityMonitor();
+}
+
+async function purgeExpiredActivityLogs() {
+  if (!CURRENT_USER || CURRENT_USER.role !== 'manager' || !cloudDB) return toast('التنظيف من صلاحية المدير فقط', false);
+  const cutoff = Date.now() - ACTIVITY_RETENTION_MS;
+  if (!confirm(`حذف سجلات النشاط الأقدم من ${ACTIVITY_RETENTION_DAYS} يوماً فقط؟ (السجلات الأحدث محمية ولا يمكن حذفها)`)) return;
+  try {
+    const snap = await cloudDB.ref('activityLog').orderByChild('ts').endAt(cutoff).once('value');
+    const oldEntries = snap.val() || {};
+    const keys = Object.keys(oldEntries);
+    if (!keys.length) return toast(`لا توجد سجلات أقدم من ${ACTIVITY_RETENTION_DAYS} يوماً`);
+    const updates = {};
+    keys.forEach(k => { updates[k] = null; });
+    await cloudDB.ref('activityLog').update(updates);
+    toast(`✅ تم تنظيف ${keys.length} سجل أقدم من ${ACTIVITY_RETENTION_DAYS} يوماً`);
+  } catch (e) {
+    toast('تعذر التنظيف: تأكد من نشر قواعد Firebase المحدّثة', false);
+  }
+}
+
+// --- Automatic Diff & Record Author Stamping ---
+const AUDIT_COL_META = {
+  workOrders:  { label: 'طلبات الصيانة',     singular: 'طلب صيانة' },
+  invTxns:     { label: 'المخزون والمشتريات', singular: 'حركة مخزون' },
+  custodies:   { label: 'العُهد المالية',     singular: 'عهدة مالية' },
+  suppliers:   { label: 'الموردون',          singular: 'مورد' },
+  followups:   { label: 'جولات الفحص والمهام', singular: 'بند متابعة' },
+  areaChecks:  { label: 'فحص المناطق',        singular: 'فحص منطقة' },
+  assets:      { label: 'المعدات والأصول',    singular: 'معدة / أصل' },
+  assetLogs:   { label: 'سجل صيانة المعدات',  singular: 'سجل صيانة معدة' },
+  pmSchedules: { label: 'الصيانة الوقائية',   singular: 'جدول صيانة وقائية' },
+  deferred:    { label: 'الأعمال المؤجلة',    singular: 'عمل مؤجل' },
+  techRatings: { label: 'تقييم الفنيين',      singular: 'تقييم فني' },
+  auditCounts: { label: 'الجرد الفعلي',       singular: 'جرد' },
+  lists:       { label: 'القوائم المنسدلة',   singular: 'قائمة' }
+};
+
+function stripAuditMetaObj(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+  const out = {};
+  for (const k of Object.keys(item)) {
+    if (k === '_createdBy' || k === '_createdByName' || k === '_createdAt' || k === '_updatedBy' || k === '_updatedByName' || k === '_updatedAt') continue;
+    out[k] = item[k];
+  }
+  return out;
+}
+
+function getAuditItemKey(col, item, occMap) {
+  if (!item || typeof item !== 'object') return '';
+  let base = '';
+  if (item.id !== undefined && item.id !== null && String(item.id).trim() !== '') {
+    base = 'id:' + String(item.id).trim();
+  } else if (col === 'followups') {
+    base = 'tpl:' + String(item.day || '') + '|' + String(item.area || '') + '|' + String(item.checklist || '');
+  } else {
+    return '';
+  }
+  const n = (occMap[base] || 0) + 1;
+  occMap[base] = n;
+  return n === 1 ? base : (base + '#' + n);
+}
+
+function describeAuditRecord(col, item) {
+  if (!item || typeof item !== 'object') return { sec: col, secLbl: AUDIT_COL_META[col]?.label || col, recId: '', title: '' };
+  const id = item.id !== undefined && item.id !== null ? String(item.id) : '';
+  if (col === 'workOrders') {
+    const t = [id, item.type, item.loc, item.desc ? String(item.desc).slice(0, 65) : ''].filter(Boolean).join(' — ');
+    return { sec: 'workOrders', secLbl: 'طلبات الصيانة', recId: id, title: t || 'طلب صيانة' };
+  }
+  if (col === 'invTxns') {
+    const mv = item.movType === 'صرف فوري' ? 'إضافة وصرف' : (item.movType || 'حركة');
+    const qty = item.qty ? `${item.qty} ${item.unit || ''}`.trim() : '';
+    const cost = Number(item.cost) > 0 ? ` (${fmtMoney(item.cost)})` : '';
+    const t = `${mv}: ${item.item || 'صنف'} ${qty ? '× ' + qty : ''}${item.store ? ' — ' + item.store : ''}${cost}`;
+    return { sec: 'invTxns', secLbl: 'المخزون والمشتريات', recId: id, title: t.trim() };
+  }
+  if (col === 'custodies') {
+    const t = `${item.holder || 'عهدة'} — ${fmtMoney(item.amount)}${item.reason ? ' (' + String(item.reason).slice(0, 50) + ')' : ''}`;
+    return { sec: 'custodies', secLbl: 'العُهد المالية', recId: id, title: t };
+  }
+  if (col === 'suppliers') {
+    return { sec: 'suppliers', secLbl: 'الموردون', recId: id, title: `${item.name || 'مورد'}${item.eqType ? ' (' + item.eqType + ')' : ''}` };
+  }
+  if (col === 'followups') {
+    if (item._kind === 'gtask') return { sec: 'general_tasks', secLbl: 'المهام والتكليفات', recId: id, title: `${item.title || 'مهمة'}${item.assignedName ? ' → ' + item.assignedName : ''}` };
+    if (item._kind === 'run') return { sec: 'inspections', secLbl: 'جولات الفحص', recId: id, title: `${item.area || 'منطقة'}: ${String(item.checklist || '').slice(0, 60)}` };
+    return { sec: 'inspections', secLbl: 'جدول جولات الفحص', recId: '', title: `${item.day || ''} — ${item.area || ''}: ${String(item.checklist || '').slice(0, 55)}` };
+  }
+  if (col === 'assets') {
+    return { sec: 'assets', secLbl: 'المعدات والأصول', recId: id, title: `${id ? id + ' — ' : ''}${item.name || 'معدة'}${item.loc ? ' (' + item.loc + ')' : ''}` };
+  }
+  if (col === 'assetLogs') {
+    return { sec: 'assetLogs', secLbl: 'سجل صيانة المعدات', recId: item.assetId || id, title: `${item.assetId || ''}: ${String(item.desc || item.type || '').slice(0, 65)}` };
+  }
+  if (col === 'pmSchedules') {
+    return { sec: 'pmSchedules', secLbl: 'الصيانة الوقائية', recId: id, title: `${item.title || 'جدول صيانة'}${item.freq ? ' (' + item.freq + ')' : ''}` };
+  }
+  if (col === 'deferred') {
+    return { sec: 'deferred', secLbl: 'الأعمال المؤجلة', recId: id, title: `${item.title || 'عمل مؤجل'}${item.loc ? ' — ' + item.loc : ''}` };
+  }
+  if (col === 'techRatings') {
+    return { sec: 'techRatings', secLbl: 'تقييم الفنيين', recId: item.woId || id, title: `${item.tech || 'فني'} (${item.rating || 0} ⭐)` };
+  }
+  return { sec: col, secLbl: AUDIT_COL_META[col]?.label || col, recId: id, title: String(item.title || item.name || item.desc || id || 'سجل').slice(0, 80) };
+}
+
+function summarizeRecordFieldChanges(col, oldIt, newIt) {
+  const fieldLabels = {
+    status: 'الحالة', assignedName: 'المكلف', assignedTo: 'حساب المكلف', tech: 'الفني',
+    pri: 'الأولوية', loc: 'المكان', dept: 'الإدارة', type: 'النوع', desc: 'الوصف',
+    totalCost: 'التكلفة', labor: 'المصنعية', matCost: 'الخامات', invoiceNo: 'الفاتورة',
+    supplier: 'المورد', doneDate: 'تاريخ الإتمام', opinion: 'الرأي الفني', partsNote: 'قطع الغيار',
+    rejectReason: 'سبب الرفض', rating: 'التقييم', amount: 'القيمة', settledAmt: 'التسوية',
+    paidStatus: 'حالة السداد', qty: 'الكمية', cost: 'المبلغ', movType: 'نوع الحركة',
+    name: 'الاسم', title: 'العنوان', estCost: 'التكلفة التقديرية', whatDone: 'ما تم تنفيذه',
+    partsNeeded: 'القطع المطلوبة', partsPurchased: 'تم شراء القطع', purchasePrice: 'سعر الشراء', purchaseDate: 'تاريخ الشراء'
+  };
+  const diffs = [];
+  for (const [f, lbl] of Object.entries(fieldLabels)) {
+    const a = oldIt?.[f], b = newIt?.[f];
+    if (String(a ?? '') !== String(b ?? '')) {
+      const av = String(a ?? '—').slice(0, 45) || '—';
+      const bv = String(b ?? '—').slice(0, 45) || '—';
+      diffs.push(`${lbl}: ${av} ← ${bv}`);
+    }
+    if (diffs.length >= 4) break;
+  }
+  if ((newIt?.comments?.length || 0) > (oldIt?.comments?.length || 0)) {
+    const lastC = newIt.comments[newIt.comments.length - 1];
+    diffs.push(`تعليق جديد: ${String(lastC?.text || '').slice(0, 60)}`);
+  }
+  if ((newIt?.purchaseInvoices?.length || 0) !== (oldIt?.purchaseInvoices?.length || 0)) {
+    diffs.push(`فواتير الطلب: ${oldIt?.purchaseInvoices?.length || 0} ← ${newIt?.purchaseInvoices?.length || 0}`);
+  }
+  return diffs.join(' · ');
+}
+
+function auditAndStampCollectionChange(col, prevJson, nextVal) {
+  if (!CURRENT_USER) return [];
+  const logs = [];
+  let prevVal;
+  try { prevVal = prevJson ? JSON.parse(prevJson) : null; } catch (_e) { prevVal = null; }
+  const nowTs = Date.now();
+  const meUser = String(CURRENT_USER.username || '');
+  const meName = String(CURRENT_USER.name || meUser);
+
+  if (Array.isArray(nextVal)) {
+    const prevArr = Array.isArray(prevVal) ? prevVal : [];
+    const prevOcc = {}, nextOcc = {};
+    const prevMap = new Map(), prevNoId = [];
+    prevArr.forEach(item => {
+      const key = getAuditItemKey(col, item, prevOcc);
+      if (key) prevMap.set(key, item);
+      else prevNoId.push(cloudJSON(stripAuditMetaObj(item)));
+    });
+
+    const seenKeys = new Set();
+    const added = [], edited = [], deleted = [];
+
+    nextVal.forEach(item => {
+      if (!item || typeof item !== 'object') return;
+      const key = getAuditItemKey(col, item, nextOcc);
+      if (key) {
+        seenKeys.add(key);
+        if (!prevMap.has(key)) {
+          // Newly added item — stamp creator (preserve original portal/public reporter if imported)
+          if (!item._createdByName) {
+            if (col === 'workOrders' && item.publicTicket) {
+              item._createdBy = 'public';
+              item._createdByName = (item.requester ? item.requester + ' (بلاغ عام)' : 'بلاغ عام');
+            } else if (col === 'workOrders' && item.portalTicket && item.createdBy) {
+              item._createdBy = item.createdBy;
+              item._createdByName = resolveUserDisplay(item.createdBy, item.requester || item.createdBy);
+            } else {
+              item._createdBy = meUser;
+              item._createdByName = meName;
+            }
+          }
+          if (!item._createdAt) item._createdAt = nowTs;
+          added.push(item);
+        } else {
+          const oldIt = prevMap.get(key);
+          if (cloudJSON(stripAuditMetaObj(oldIt)) !== cloudJSON(stripAuditMetaObj(item))) {
+            item._updatedBy = meUser;
+            item._updatedByName = meName;
+            item._updatedAt = nowTs;
+            edited.push({ oldIt, newIt: item });
+          }
+        }
+      } else {
+        const sig = cloudJSON(stripAuditMetaObj(item));
+        const pIdx = prevNoId.indexOf(sig);
+        if (pIdx >= 0) prevNoId.splice(pIdx, 1);
+        else {
+          if (!item._createdByName) { item._createdBy = meUser; item._createdByName = meName; }
+          if (!item._createdAt) item._createdAt = nowTs;
+          added.push(item);
+        }
+      }
+    });
+
+    for (const [k, oldIt] of prevMap.entries()) {
+      if (!seenKeys.has(k)) deleted.push(oldIt);
+    }
+
+    const colLbl = AUDIT_COL_META[col]?.label || col;
+    if (added.length > 5) {
+      const sample = added.slice(0, 3).map(x => describeAuditRecord(col, x).title).join(' | ');
+      logs.push({ action: 'add', section: col, sectionLabel: colLbl, summary: `أضاف ${added.length} سجل دفعة واحدة في ${colLbl}`, details: sample });
+    } else {
+      added.forEach(it => {
+        const info = describeAuditRecord(col, it);
+        const isImportTicket = col === 'workOrders' && (it.portalTicket || it.publicTicket);
+        const prefix = isImportTicket ? 'استلم وأدرج ' : 'أضاف ';
+        const extra = isImportTicket && it.requester ? `مقدم البلاغ: ${it.requester}` : '';
+        logs.push({ action: 'add', section: info.sec, sectionLabel: info.secLbl, summary: `${prefix}${info.title}`, details: extra, recordId: info.recId });
+      });
+    }
+
+    if (edited.length > 5) {
+      logs.push({ action: 'edit', section: col, sectionLabel: colLbl, summary: `عدّل ${edited.length} سجل دفعة واحدة في ${colLbl}`, details: '' });
+    } else {
+      edited.forEach(({ oldIt, newIt }) => {
+        const info = describeAuditRecord(col, newIt);
+        const diffTxt = summarizeRecordFieldChanges(col, oldIt, newIt);
+        logs.push({ action: 'edit', section: info.sec, sectionLabel: info.secLbl, summary: `عدّل ${info.title}`, details: diffTxt, recordId: info.recId });
+      });
+    }
+
+    if (deleted.length > 5) {
+      logs.push({ action: 'delete', section: col, sectionLabel: colLbl, summary: `حذف ${deleted.length} سجل دفعة واحدة من ${colLbl}`, details: '' });
+    } else {
+      deleted.forEach(it => {
+        const info = describeAuditRecord(col, it);
+        logs.push({ action: 'delete', section: info.sec, sectionLabel: info.secLbl, summary: `حذف ${info.title}`, details: '', recordId: info.recId });
+      });
+    }
+    return logs;
+  }
+
+  // Object collections: lists, auditCounts
+  if (col === 'lists' && nextVal && typeof nextVal === 'object') {
+    const prev = (prevVal && typeof prevVal === 'object') ? prevVal : {};
+    const listNames = { types:'أنواع الصيانة', depts:'الإدارات', cats2:'التصنيف الرئيسي', stores:'المخازن', invCats:'تصنيفات المخزن', units:'الوحدات', techs:'فريق الفنيين', locations:'الأماكن والمواقع' };
+    const notes = [];
+    for (const lk of Object.keys(nextVal)) {
+      const a = Array.isArray(prev[lk]) ? prev[lk] : [], b = Array.isArray(nextVal[lk]) ? nextVal[lk] : [];
+      const addL = b.filter(x => !a.includes(x)), delL = a.filter(x => !b.includes(x));
+      if (addL.length) notes.push(`إضافة في ${listNames[lk]||lk}: ${addL.slice(0,3).join('، ')}`);
+      if (delL.length) notes.push(`حذف من ${listNames[lk]||lk}: ${delL.slice(0,3).join('، ')}`);
+    }
+    if (notes.length) logs.push({ action: 'edit', section: 'lists', sectionLabel: 'القوائم المنسدلة', summary: 'حدّث القوائم المنسدلة للنظام', details: notes.join(' · ') });
+    return logs;
+  }
+
+  if (col === 'auditCounts' && nextVal && typeof nextVal === 'object') {
+    const prev = (prevVal && typeof prevVal === 'object') ? prevVal : {};
+    const changedKeys = [];
+    const allKeys = new Set([...Object.keys(prev), ...Object.keys(nextVal)]);
+    for (const ak of allKeys) {
+      if (prev[ak] !== nextVal[ak]) changedKeys.push(ak.split('||').pop());
+    }
+    if (changedKeys.length) {
+      logs.push({ action: 'edit', section: 'auditCounts', sectionLabel: 'الجرد الفعلي', summary: `حدّث أرصدة الجرد لـ ${changedKeys.length} صنف`, details: changedKeys.slice(0, 5).join('، ') });
+    }
+    return logs;
+  }
+
+  return logs;
+}
+
+function auditConfigChange(prevJson, nextCfg) {
+  let prev = {};
+  try { prev = prevJson ? JSON.parse(prevJson) : {}; } catch (_e) {}
+  const parts = [];
+  if (prev.clubName !== nextCfg.clubName) parts.push(`اسم النظام ← ${nextCfg.clubName}`);
+  if (prev.whatsapp !== nextCfg.whatsapp) parts.push(`واتساب ← ${nextCfg.whatsapp}`);
+  if (cloudJSON(prev.pageControls) !== cloudJSON(nextCfg.pageControls)) parts.push('إعدادات التحكم في الصفحات');
+  if (cloudJSON(prev.stockMinLevels) !== cloudJSON(nextCfg.stockMinLevels)) parts.push('حدود التنبيه للمخزون');
+  if (prev.logo !== nextCfg.logo) parts.push('تغيير اللوجو');
+  if (prev.bgImage !== nextCfg.bgImage) parts.push('تغيير الخلفية');
+  if (!parts.length) parts.push('تحديث إعدادات النظام');
+  return [{ action: 'edit', section: 'settings', sectionLabel: 'الإعدادات', summary: 'عدّل إعدادات النظام', details: parts.join(' · ') }];
+}
+
+function renderRecordAuthorTag(rec, detailed=false) {
+  if (!rec || typeof rec !== 'object') return '';
+  const cName = rec._createdByName || (rec.createdBy ? resolveUserDisplay(rec.createdBy, rec.createdBy) : '');
+  const uName = rec._updatedByName || '';
+  if (!cName && !uName) return '';
+  if (detailed) {
+    const parts = [];
+    if (cName) parts.push(`✍️ سجّلها: <b>${esc(cName)}</b>${rec._createdAt ? ` <span style="color:var(--muted)">(${esc(fmtFullDateTime(rec._createdAt))})</span>` : ''}`);
+    if (uName && (uName !== cName || rec._updatedAt)) parts.push(`✏️ آخر تعديل: <b>${esc(uName)}</b>${rec._updatedAt ? ` <span style="color:var(--muted)">(${esc(fmtFullDateTime(rec._updatedAt))})</span>` : ''}`);
+    return `<div style="margin-top:4px;padding-top:5px;border-top:1px dashed var(--bdr);font-size:11.5px;color:#0f766e">${parts.join(' · ')}</div>`;
+  }
+  const txt = cName
+    ? `✍️ ${esc(cName)}${uName && uName !== cName ? ` · ✏️ ${esc(uName)}` : ''}`
+    : `✏️ ${esc(uName)}`;
+  return `<div class="rec-by-tag">${txt}</div>`;
+}
 
 
 function applyVisuals() {
@@ -2024,6 +2826,8 @@ function getUserAllowedApps(u) {
   if (!u || !canAccessSystem(u)) return [];
   if (u.role === 'manager') return ALL_APP_IDS;
   let apps = Array.isArray(u.customApps) ? u.customApps.slice() : ((CFG.roleDefaults && CFG.roleDefaults[u.role]) || []).slice();
+  apps = apps.filter(id => id !== 'activity_monitor');
+  if (canViewActivityLog(u)) apps.push('activity_monitor');
   if (apps.includes('reports') && !apps.includes('dashboard')) apps.push('dashboard');
   if (apps.includes('movements') && !apps.includes('warehouses')) apps.push('warehouses');
   return apps;
@@ -2231,6 +3035,7 @@ function updateMyTasksBadge() {
 }
 
 function toggleMyTasksPanel() {
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('notif-pop')?.classList.add('hidden');
   document.getElementById('user-pop')?.classList.add('hidden');
   const pop = document.getElementById('tasks-pop');
@@ -2358,7 +3163,9 @@ function decideDelayExcuse(kind, id, approve) {
   if (targetUn) {
     pushNotif(targetUn, approve ? `✅ قبل المدير عذر التأخير الخاص بك — لن يؤثر على تقييمك` : `❌ رفض المدير عذر التأخير — سيُحسب التأخير في التقييم`, id);
   }
-  saveAll();
+  saveAll().then(ok => {
+    if (ok) logCloudActivity({ action:'approve', section: kind==='gtask'?'general_tasks':(kind==='insp'?'inspections':'workOrders'), sectionLabel: kind==='gtask'?'المهام والتكليفات':(kind==='insp'?'جولات الفحص':'طلبات الصيانة'), summary: (approve ? 'اعتمد وقبل عذر تأخير للطلب/المهمة ' : 'رفض عذر تأخير للطلب/المهمة ') + id, recordId: String(id) });
+  });
   toast(approve ? '✅ تم قبول العذر — سيأخذ الموظف تقييمه الكامل كأنه لم يتأخر' : '❌ تم رفض العذر — سيُحسب التأخير في تقييم الإنتاجية');
   if (CURRENT_APP === 'dashboard') renderDashboard();
   else if (CURRENT_APP === 'general_tasks') renderGeneralTasks();
@@ -2485,6 +3292,7 @@ function configureTopBarForView(view) {
 
   dataPill.classList.toggle('hidden', !canAccess('sync') || !canExcelIO(CURRENT_USER));
   if (typeof updateMyTasksBadge === 'function') updateMyTasksBadge();
+  if (typeof updateOnlineBadge === 'function') updateOnlineBadge();
   searchBtn.classList.toggle('hidden', !sysOk);
 
   if (view === 'choice') {
@@ -2709,6 +3517,7 @@ function openPortalChoice() {
     return;
   }
   CURRENT_APP = 'choice'; destroyCharts();
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('notif-pop').classList.add('hidden');
   document.getElementById('user-pop').classList.add('hidden');
   document.getElementById('home-launcher').classList.add('hidden');
@@ -2723,6 +3532,7 @@ function openPortalChoice() {
     ? `سجّل عطل جديد أو تابع طلباتك (${mine.length} إجمالي · ${mineOpen} جاري)`
     : 'سجّل بلاغ عطل جديد وتابع حالة جميع طلباتك الجارية والمنتهية';
   configureTopBarForView('choice');
+  trackScreenNavigation('choice');
 }
 
 function onBrandClick() {
@@ -2778,12 +3588,14 @@ function openFaultPortal(tab='new', preAssetId='') {
   CURRENT_APP = 'fault_portal'; destroyCharts();
   faultPortalTab = tab || 'new';
   faultPreAsset = preAssetId || '';
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('notif-pop').classList.add('hidden');
   document.getElementById('user-pop').classList.add('hidden');
   document.getElementById('portal-choice-screen').classList.add('hidden');
   document.getElementById('home-launcher').classList.add('hidden');
   document.getElementById('workspace').classList.remove('hidden');
   configureTopBarForView('fault_portal');
+  trackScreenNavigation('fault_portal');
   renderFaultPortal();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -2977,6 +3789,7 @@ function runPortalTrack() {
 // 6. HOME LAUNCHER & POPOVERS
 // =========================================================================
 function toggleNotifPanel() {
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('tasks-pop')?.classList.add('hidden');
   document.getElementById('user-pop').classList.add('hidden');
   const pop = document.getElementById('notif-pop');
@@ -2993,6 +3806,7 @@ function toggleNotifPanel() {
 }
 
 function toggleUserMenu() {
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('tasks-pop')?.classList.add('hidden');
   document.getElementById('notif-pop').classList.add('hidden');
   const pop = document.getElementById('user-pop');
@@ -3012,6 +3826,7 @@ function toggleUserMenu() {
     ${getUserAccessMode(CURRENT_USER)==='both' ? `<button class="btn btn-out" style="width:100%;justify-content:center;margin-bottom:6px" onclick="document.getElementById('user-pop').classList.add('hidden');openPortalChoice()">⇄ شاشة الاختيار الرئيسية</button>` : ''}
     ${canAccessRequestPortal(CURRENT_USER) ? `<button class="btn btn-out" style="width:100%;justify-content:center;margin-bottom:6px" onclick="document.getElementById('user-pop').classList.add('hidden');openFaultPortal('mine')">📂 طلباتي وحالة الطلبات</button>` : ''}
     ${canAccess('sync') && canExcelIO(CURRENT_USER) ? `<button class="btn btn-out" style="width:100%;justify-content:center;margin-bottom:6px" onclick="document.getElementById('user-pop').classList.add('hidden');openApp('sync')">🔄 مزامنة Excel وFirebase</button>` : ''}
+    ${canMonitorActivity(CURRENT_USER) ? `<button class="btn btn-out" style="width:100%;justify-content:center;margin-bottom:6px" onclick="document.getElementById('user-pop').classList.add('hidden');openApp('activity_monitor')">📡 المتابعة وسجل الحركة (${getOnlineUsersCount()})</button>` : ''}
     ${canAccess('settings') ? `<button class="btn btn-out" style="width:100%;justify-content:center;margin-bottom:6px" onclick="document.getElementById('user-pop').classList.add('hidden');openApp('settings')">⚙️ الإعدادات والصلاحيات</button>` : ''}
     <button class="btn btn-red" style="width:100%;justify-content:center" onclick="doLogout()">🚪 تسجيل الخروج</button>
   `;
@@ -3028,12 +3843,14 @@ function openHome() {
   if (!CURRENT_USER) return;
   if (!canAccessSystem(CURRENT_USER)) { openFaultPortal('new'); return; }
   CURRENT_APP = 'home'; destroyCharts();
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('notif-pop').classList.add('hidden');
   document.getElementById('user-pop').classList.add('hidden');
   document.getElementById('portal-choice-screen').classList.add('hidden');
   document.getElementById('workspace').classList.add('hidden');
   document.getElementById('home-launcher').classList.remove('hidden');
   configureTopBarForView('home');
+  trackScreenNavigation('home');
   renderHomeApps();
 }
 
@@ -3047,7 +3864,7 @@ function renderHomeApps() {
   const pendingPurReqs = typeof getAllPurchaseRequests === 'function' ? getAllPurchaseRequests().filter(x => !x.purchased).length : 0;
   const openGTasks = typeof getGeneralTasks === 'function' ? getGeneralTasks().filter(t => !isGTaskClosed(t) && (canAssignTasks(CURRENT_USER) || isGTaskMine(t))).length : 0;
   const openInspCarry = typeof getInspectionRuns === 'function' ? getInspectionRuns().filter(r => isInspRunOpen(r)).length : 0;
-  const badges = {rm_tasks: openRM, workorders: openWO, preventive: duePM, warehouses: lowStock, purchase_reqs: pendingPurReqs, general_tasks: openGTasks, inspections: openInspCarry};
+  const badges = {rm_tasks: openRM, workorders: openWO, preventive: duePM, warehouses: lowStock, purchase_reqs: pendingPurReqs, general_tasks: openGTasks, inspections: openInspCarry, activity_monitor: canMonitorActivity(CURRENT_USER) ? getOnlineUsersCount() : 0};
 
   const sections = ['إدارة الصيانة', 'الأصول والمخازن', 'الإدارة والمتابعة'];
   let html = '';
@@ -3084,6 +3901,7 @@ function openApp(appId) {
   }
   CURRENT_APP = appId; destroyCharts();
   if (appId === 'sync' && !ensureExcelIOAllowed()) return;
+  document.getElementById('online-pop')?.classList.add('hidden');
   document.getElementById('tasks-pop')?.classList.add('hidden');
   document.getElementById('notif-pop').classList.add('hidden');
   document.getElementById('user-pop').classList.add('hidden');
@@ -3095,6 +3913,7 @@ function openApp(appId) {
   document.getElementById('home-launcher').classList.add('hidden');
   document.getElementById('workspace').classList.remove('hidden');
   configureTopBarForView('app');
+  trackScreenNavigation(appId);
 
   const routes = {
     dashboard: renderDashboard, rm_tasks: renderRMTasks, workorders: renderWorkOrders, newreport: renderNewReport,
@@ -3102,7 +3921,7 @@ function openApp(appId) {
     assets: renderAssets, qrscan: renderQRScan, warehouses: renderWarehouses,
     movements: renderMovements, audit: renderAudit, purchases: renderPurchases, purchase_reqs: renderPurchaseRequests,
     suppliers: renderSuppliers, team: renderTeam, custody: renderCustody,
-    reports: renderDashboard, sync: renderSyncHub, settings: renderSettings
+    reports: renderDashboard, sync: renderSyncHub, activity_monitor: renderActivityMonitor, settings: renderSettings
   };
   if (routes[appId]) routes[appId]();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -3190,7 +4009,7 @@ function renderDashboard() {
   document.getElementById('ws-shell').innerHTML = `
     ${shellHdr('📊 التقارير والتحليلات الشاملة', `
       <button class="btn btn-teal" onclick="exportSyncExcel(true)">تصدير Excel</button>
-      <button class="btn btn-blu" onclick="window.print()">طباعة / PDF</button>
+      <button class="btn btn-blu" onclick="exportDashboardPDF()">طباعة / PDF</button>
     `)}
     <div class="card no-print" style="padding:13px 15px;margin-bottom:14px">
       <div class="filter-bar" style="margin-bottom:0">
@@ -3737,10 +4556,9 @@ function renderDashboard() {
     const badA = assets.filter(a=>a.status==='bad').length;
     const readyPct = assets.length ? Math.round(okA / assets.length * 100) : 100;
     const rows = assets.map(a => {
-      const logs = (DB.assetLogs||[]).filter(l=>l.assetId===a.id && matchesReportDate(l.date));
-      const linkedWOs = wos.filter(w=>w.assetId===a.id);
-      const maintCost = logs.reduce((s,l)=>s+(Number(l.cost)||0),0) + linkedWOs.reduce((s,w)=>s+(Number(w.totalCost)||0),0);
-      const maintCnt = logs.length + linkedWOs.length;
+      const sum = getAssetMaintenanceRecords(a.id, { matchDateFn: (d, id) => matchesReportDate(d, id) });
+      const maintCost = sum.totalCost;
+      const maintCnt = sum.count;
       const ratio = a.purchasePrice ? Math.round(maintCost / a.purchasePrice * 100) : 0;
       return {a, maintCost, maintCnt, ratio};
     });
@@ -3762,12 +4580,12 @@ function renderDashboard() {
       <div class="card" style="margin-top:8px">
         <div class="card-hd">بيان تفصيلي بجميع المعدات وحالتها (${rows.length})</div>
         <div class="tbl-wrap"><table><thead><tr>
-          <th>الكود</th><th>اسم المعدة</th><th>الموقع</th><th>التخصص</th><th>الحالة</th><th>سعر الشراء</th><th>عدد الصيانات</th><th>تكلفة الصيانات</th><th>النسبة من السعر</th>
+          <th>الكود</th><th>اسم المعدة</th><th>الموقع</th><th>التخصص</th><th>الحالة</th><th>سعر الشراء</th><th>تاريخ الشراء</th><th>عدد الصيانات</th><th>تكلفة الصيانات</th><th>النسبة من السعر</th>
         </tr></thead><tbody>
           ${rows.map(({a, maintCost, maintCnt, ratio})=>{
             const stB = a.status==='bad' ? '<span class="badge b-urg">🔴 واقف / متوقف</span>' : (a.status==='warn' ? '<span class="badge b-warn">⚠️ تحت المتابعة</span>' : '<span class="badge b-ok">✅ شغال</span>');
-            return `<tr><td><b>${esc(a.id)}</b></td><td><b>${esc(a.name)}</b></td><td>${esc(a.loc)}</td><td><span class="badge b-odo">${esc(a.cat)}</span></td><td>${stB}</td><td>${fmtMoney(a.purchasePrice)}</td><td><b>${maintCnt}</b></td><td><b>${fmtMoney(maintCost)}</b></td><td><span class="badge ${ratio>=50?'b-urg':(ratio>=25?'b-warn':'b-ok')}">${ratio}%</span></td></tr>`;
-          }).join('') || '<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">لا توجد معدات مسجلة</td></tr>'}
+            return `<tr><td><b>${esc(a.id)}</b></td><td><b>${esc(a.name)}</b></td><td>${esc(a.loc)}</td><td><span class="badge b-odo">${esc(a.cat)}</span></td><td>${stB}</td><td>${fmtMoney(a.purchasePrice)}</td><td style="white-space:nowrap">${esc(a.purchaseDate||'—')}</td><td><b>${maintCnt}</b></td><td><b>${fmtMoney(maintCost)}</b></td><td><span class="badge ${ratio>=50?'b-urg':(ratio>=25?'b-warn':'b-ok')}">${ratio}%</span></td></tr>`;
+          }).join('') || '<tr><td colspan="10" style="text-align:center;padding:18px;color:var(--muted)">لا توجد معدات مسجلة</td></tr>'}
         </tbody></table></div>
       </div>
     `;
@@ -4287,7 +5105,7 @@ function confirmRMStatusModal(woId, targetStatus) {
     if (labEl && matEl) {
       w.labor = Number(labEl.value)||0;
       w.matCost = Number(matEl.value)||0;
-      w.totalCost = Math.round((w.labor + w.matCost)*100)/100;
+      w.totalCost = Math.round((w.labor + w.matCost + (Number(w.otherCost)||0))*100)/100;
     }
   }
   closeModal();
@@ -4386,6 +5204,7 @@ function drawWOList() {
         </div>
         <div style="font-weight:800;font-size:13.5px;margin-bottom:4px">${esc(w.desc)}</div>
         <div style="font-size:11.5px;color:var(--muted)">📍 ${esc(w.loc)} (${esc(w.dept)}) · 👷 ${esc(w.assignedName||w.tech||'غير محدد')} · 📅 ${esc(w.reqDate||'—')} ${CFG.pageControls.showCosts?`· 💰 <b>${fmtMoney(w.totalCost)}</b>`:''}</div>
+        ${renderRecordAuthorTag(w)}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
           <button class="btn btn-sm btn-teal" onclick="openWODetailModal('${esc(w.id)}')">التفاصيل (${(w.comments||[]).length})</button>
           <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}')">تعديل</button>
@@ -4402,7 +5221,7 @@ function drawWOList() {
       ${sl.map(w=>`<tr>
         <td><b>${fmtWOId(w.id)}</b></td>
         <td><span class="badge b-odo">${esc(w.type)}</span><div style="margin-top:3px"><span class="badge ${w.cat2==='الصيانة العامة'?'b-pur':'b-inf'}" style="font-size:10px">${esc(w.cat2||'الصيانة')}</span></div></td>
-        <td style="max-width:240px"><b>${esc(w.desc)}</b>${w.opinion?`<div style="font-size:11px;color:var(--muted)">${esc(w.opinion)}</div>`:''}</td>
+        <td style="max-width:240px"><b>${esc(w.desc)}</b>${w.opinion?`<div style="font-size:11px;color:var(--muted)">${esc(w.opinion)}</div>`:''}${renderRecordAuthorTag(w)}</td>
         <td>${esc(w.loc)}<div style="font-size:10.5px;color:var(--muted)">${esc(w.dept)}</div></td>
         <td>${esc(w.assignedName||w.tech||'—')}</td>
         <td>${esc(w.reqDate||'—')}</td>
@@ -4442,6 +5261,7 @@ function openWODetailModal(id) {
         ${w.partsNote?`<div style="color:var(--pur);font-weight:700">قطع الغيار: ${esc(w.partsNote)}</div>`:''}
         ${w.rejectReason?`<div style="color:var(--red);font-weight:800">سبب الرفض: ${esc(w.rejectReason)}</div>`:''}
         ${w.opinion?`<div>الرأي الفني: <b>${esc(w.opinion)}</b></div>`:''}
+        ${renderRecordAuthorTag(w, true)}
       </div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
@@ -4625,20 +5445,37 @@ function buildA5Footer(sigLabels=['توقيع المسؤول / مدير الصي
   `;
 }
 
+function exportDashboardPDF() {
+  let logged = false;
+  const done = () => {
+    if (logged) return; logged = true;
+    logCloudActivity({ action:'export', section:'dashboard', sectionLabel:'التقارير', summary:'طباعة / تصدير تقرير PDF من لوحة التقارير' });
+  };
+  window.addEventListener('afterprint', done, { once: true });
+  window.print();
+  setTimeout(done, 1200);
+}
+
 function triggerA5Print() {
   document.body.classList.add('printing-a5');
   let st = document.getElementById('dyn-a5-page');
   if (!st) { st = document.createElement('style'); st.id = 'dyn-a5-page'; document.head.appendChild(st); }
   st.textContent = '@page { size: A5 portrait; margin: 6mm; }';
+  let logged = false;
   const cleanup = () => {
     document.body.classList.remove('printing-a5');
     if (st) st.textContent = '';
+    if (!logged) {
+      logged = true;
+      logCloudActivity({ action:'export', section:CURRENT_APP, sectionLabel:getAppDisplayLabel(CURRENT_APP), summary:'طباعة / تصدير PDF (A5): ' + (window._lastPrintTitle || getAppDisplayLabel(CURRENT_APP)) });
+    }
   };
   window.addEventListener('afterprint', cleanup, {once:true});
   setTimeout(() => { window.print(); setTimeout(cleanup, 1500); }, 60);
 }
 
 function openA5PrintModal(title, sheetHtml) {
+  window._lastPrintTitle = title;
   showModal(`
     <div class="modal-hd no-print">
       <h3>🖨️ معاينة الطباعة (ورق A5) — ${esc(title)}</h3>
@@ -4729,10 +5566,11 @@ function openWOModal(id, startStep=1) {
         <div><label>تكليف لمستخدم ${canAssignTasks(CURRENT_USER)?'(اختياري)':'(من صلاحية المكلفين فقط)'}</label><select id="wo-asg" ${canAssignTasks(CURRENT_USER)?'':'disabled'}><option value="">— غير محدد —</option>${(CFG.users||[]).filter(u=>u.active!==false).map(u=>`<option value="${esc(u.username)}" ${w&&(w.assignedTo||'').toLowerCase()===u.username.toLowerCase()?'selected':''}>${esc(u.name)} (@${esc(u.username)})</option>`).join('')}</select></div>
         <div><label>سبب الرفض (إن وُجد)</label><input id="wo-rej" value="${esc(w?w.rejectReason||'':'')}" placeholder="يُكتب في حالة رفض الطلب"></div>
       </div>
-      <div class="g3">
+      <div class="g4">
         <div><label>تاريخ الإتمام</label><input type="date" id="wo-ddate" value="${esc(w?w.doneDate:'')}"></div>
-        <div><label>مصنعية (ج)</label><input type="number" id="wo-labor" value="${w?w.labor:0}" oninput="updateWOStep2Summary()"></div>
-        <div><label>خامات (ج) ${invCount?`<span style="color:var(--teal);font-size:10.5px">(من الفواتير: ${fmtMoney(invTot)})</span>`:''}</label><input type="number" id="wo-mat" value="${w?w.matCost:0}"></div>
+        <div><label>مصنعية (ج)</label><input type="number" id="wo-labor" value="${w?Number(w.labor)||0:0}" oninput="updateWOStep2Summary()"></div>
+        <div><label>قطع غيار وخامات (ج) ${invCount?`<span style="color:var(--teal);font-size:10.5px">(فواتير: ${fmtMoney(invTot)})</span>`:''}</label><input type="number" id="wo-mat" value="${w?Number(w.matCost)||0:0}"></div>
+        <div><label>تكاليف أخرى (ج)</label><input type="number" id="wo-other" value="${w?Number(w.otherCost)||0:0}" oninput="updateWOStep2Summary()"></div>
       </div>
       <div class="g3">
         <div><label>رقم الفاتورة ${CFG.pageControls.requireInvoiceOnCost?'*':''}</label><input id="wo-inv" value="${esc(w?w.invoiceNo:'')}" placeholder="يُملأ تلقائياً من الخطوة 2"></div>
@@ -4885,6 +5723,7 @@ function updateWOStep2Summary() {
   const sumEl = document.getElementById('wo-inv-summary');
   if (!sumEl) return;
   const labor = Number(document.getElementById('wo-labor')?.value)||0;
+  const otherCost = Number(document.getElementById('wo-other')?.value)||0;
   let itemsCnt = 0, matSum = 0;
   const sups = new Set();
   _woInvoices.forEach(inv => {
@@ -4897,11 +5736,12 @@ function updateWOStep2Summary() {
     });
   });
   matSum = Math.round(matSum*100)/100;
-  const grand = Math.round((labor + matSum)*100)/100;
+  const grand = Math.round((labor + matSum + otherCost)*100)/100;
   sumEl.innerHTML = `
     <span>📦 البنود: <b>${itemsCnt}</b> (${_woInvoices.length} فاتورة${sups.size?` / ${sups.size} مورد`:''})</span>
     <span>🛠️ مصنعية: <b>${fmtMoney(labor)}</b></span>
     <span>🧾 خامات: <b>${fmtMoney(matSum)}</b></span>
+    ${otherCost>0?`<span>➕ أخرى: <b>${fmtMoney(otherCost)}</b></span>`:''}
     <span style="background:rgba(255,255,255,.18);padding:4px 10px;border-radius:8px">💰 الإجمالي الكلي: <b>${fmtMoney(grand)}</b></span>
   `;
   const t2 = document.getElementById('wo-tab-2');
@@ -5034,7 +5874,8 @@ function saveWO(existingId, includeInvoices=true) {
     if (invs.length) invoiceNo = invs.join('، ');
   }
 
-  const totalCost = Math.round((labor+matCost)*100)/100;
+  const otherCost = Math.max(0, Number(document.getElementById('wo-other')?.value)||0);
+  const totalCost = Math.round((labor + matCost + otherCost)*100)/100;
   if (CFG.pageControls.requireInvoiceOnCost && totalCost > 0 && !invoiceNo) return toast('رقم الفاتورة مطلوب عند تسجيل تكلفة', false);
 
   const woId = document.getElementById('wo-id').value.trim()||nextWOId(reqDate);
@@ -5084,7 +5925,7 @@ function saveWO(existingId, includeInvoices=true) {
     desc, tech, opinion:document.getElementById('wo-op').value.trim(),
     dept:document.getElementById('wo-dept').value, loc,
     assetId:document.getElementById('wo-ast').value, reqDate, pri, dueDate:calcDueDate(reqDate,pri),
-    status, doneDate, labor, matCost, totalCost, invoiceNo, supplier,
+    status, doneDate, labor, matCost, otherCost, totalCost, invoiceNo, supplier,
     requester:document.getElementById('wo-req').value.trim(),
     assignedTo: asgUser ? asgUser.username : '',
     assignedName: asgUser ? asgUser.name : '',
@@ -5879,7 +6720,10 @@ function decideInspDefer(runId, approve) {
   if (r.assignedTo) {
     pushNotif(r.assignedTo, approve ? `✅ وافق المدير على تأجيل فحص (${r.area})` : `❌ رفض المدير تأجيل فحص (${r.area}) — يُرجى استكمال التنفيذ`, r.id);
   }
-  saveAll(); renderInspections();
+  saveAll().then(ok => {
+    if (ok) logCloudActivity({ action:'approve', section:'inspections', sectionLabel:'جولات الفحص', summary: (approve ? 'وافق على تأجيل فحص: ' : 'رفض تأجيل فحص: ') + (r.area || runId), recordId: String(runId) });
+  });
+  renderInspections();
   toast(approve ? '✅ تمت الموافقة على التأجيل' : '↩️ تم رفض التأجيل وإرجاع البند للتنفيذ');
 }
 
@@ -6547,7 +7391,10 @@ function approveGTask(taskId, ok) {
   t.approvedBy = CURRENT_USER.name;
   t.approvedAt = new Date().toLocaleString('ar-EG');
   if (t.assignedTo) pushNotif(t.assignedTo, ok ? `✅ اعتمد المدير إنهاء المهمة «${t.title}»` : `↩️ أعاد المدير المهمة «${t.title}» للمراجعة واستكمال التنفيذ`, t.id);
-  saveAll(); renderGeneralTasks();
+  saveAll().then(saved => {
+    if (saved) logCloudActivity({ action:'approve', section:'general_tasks', sectionLabel:'المهام والتكليفات', summary: (ok ? 'اعتمد وأغلق المهمة: ' : 'أعاد المهمة للمراجعة: ') + (t.title || taskId), recordId: String(taskId) });
+  });
+  renderGeneralTasks();
   toast(ok ? '✅ تم اعتماد وإغلاق المهمة' : '↩️ تم إرجاع المهمة للموظف');
 }
 function decideGTaskDefer(taskId, approve) {
@@ -6557,7 +7404,10 @@ function decideGTaskDefer(taskId, approve) {
   t.deferStatus = approve ? 'approved' : 'rejected';
   t.status = approve ? 'مؤجل' : 'تحت التنفيذ';
   if (t.assignedTo) pushNotif(t.assignedTo, approve ? `✅ وافق المدير على تأجيل المهمة «${t.title}»` : `❌ رفض المدير تأجيل المهمة «${t.title}»`, t.id);
-  saveAll(); renderGeneralTasks();
+  saveAll().then(saved => {
+    if (saved) logCloudActivity({ action:'approve', section:'general_tasks', sectionLabel:'المهام والتكليفات', summary: (approve ? 'وافق على تأجيل المهمة: ' : 'رفض تأجيل المهمة: ') + (t.title || taskId), recordId: String(taskId) });
+  });
+  renderGeneralTasks();
   toast(approve ? '✅ تمت الموافقة على التأجيل' : '↩️ تم رفض التأجيل وإرجاع المهمة للتنفيذ');
 }
 function convertCheckToWO(area, desc, type) {
@@ -6585,7 +7435,7 @@ function renderDeferred() {
           <span class="badge ${d.status==='منفذة'?'b-ok':(d.status==='ملغية'?'b-urg':'b-pur')}">${esc(d.status)}</span>
         </div>
         <p style="font-size:12.5px;margin-bottom:6px">${esc(d.desc||'')}</p>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">📍 ${esc(d.loc)} · 💰 ${fmtMoney(d.estCost)} · 📅 ${esc(d.targetDate||'—')}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">📍 ${esc(d.loc)} · 💰 ${fmtMoney(d.estCost)} · 📅 ${esc(d.targetDate||'—')}${renderRecordAuthorTag(d)}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           ${d.status==='معلقة'?`<button class="btn btn-sm btn-grn" onclick="executeDeferred(${i})">تنفيذ الآن (تحويل لطلب)</button>`:''}
           <button class="btn btn-sm btn-out" onclick="openDeferredModal(${i})">تعديل</button>
@@ -6623,8 +7473,156 @@ function executeDeferred(idx) {
 }
 
 // =========================================================================
-// 11. APP 7 & 8: المعدات والأصول | مسح QR
+// 11. APP 7 & 8: المعدات والأصول (الربط التلقائي بطلبات الصيانة) | مسح QR
 // =========================================================================
+let assetPeriodF = { preset: 'all', from: '', to: '' };
+let assetHistF = { assetId: '', preset: 'all', from: '', to: '', source: 'all' };
+
+function normAssetIdKey(id) {
+  return String(id == null ? '' : id).trim().toLowerCase();
+}
+
+function getWOCostBreakdown(w) {
+  const labor = Math.max(0, Number(w?.labor) || 0);
+  const matCost = Math.max(0, Number(w?.matCost) || 0);
+  const explicitOther = Math.max(0, Number(w?.otherCost) || 0);
+  const hasRawTotal = w && w.totalCost !== undefined && w.totalCost !== null && w.totalCost !== '';
+  const rawTotal = hasRawTotal ? (Number(w.totalCost) || 0) : (labor + matCost + explicitOther);
+  const computedSum = Math.round((labor + matCost + explicitOther) * 100) / 100;
+  const total = Math.round((rawTotal > 0 ? rawTotal : computedSum) * 100) / 100;
+  const otherCost = Math.max(0, Math.round((total - labor - matCost) * 100) / 100);
+  return { labor, matCost, otherCost, total };
+}
+
+function getPeriodBoundsFromPreset(preset, customFrom='', customTo='') {
+  const now = new Date();
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if (preset === 'this_month') {
+    return { from: fmt(new Date(now.getFullYear(), now.getMonth(), 1)), to: fmt(now) };
+  }
+  if (preset === 'last_3m') {
+    const s = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+    return { from: fmt(s), to: fmt(now) };
+  }
+  if (preset === 'last_6m') {
+    const s = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+    return { from: fmt(s), to: fmt(now) };
+  }
+  if (preset === 'this_year') {
+    return { from: `${now.getFullYear()}-01-01`, to: fmt(now) };
+  }
+  if (preset === 'custom') {
+    return { from: customFrom || '', to: customTo || '' };
+  }
+  return { from: '', to: '' };
+}
+
+function isDateInPeriod(dateStr, fromISO='', toISO='') {
+  if (!fromISO && !toISO) return true;
+  const d = parseAnyDate(dateStr);
+  if (!d) return false;
+  const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if (fromISO && iso < fromISO) return false;
+  if (toISO && iso > toISO) return false;
+  return true;
+}
+
+function getAssetMaintenanceRecords(assetId, opts={}) {
+  const key = normAssetIdKey(assetId);
+  if (!key) return { records: [], openWOs: [], count: 0, woCount: 0, manualCount: 0, totalCost: 0, totalLabor: 0, totalMat: 0, totalOther: 0 };
+  const fromISO = opts.from || '';
+  const toISO = opts.to || '';
+  const sourceFilter = opts.source || 'all';
+  const matchDateFn = typeof opts.matchDateFn === 'function' ? opts.matchDateFn : (d => isDateInPeriod(d, fromISO, toISO));
+
+  const seenWoIds = new Set();
+  const records = [];
+  const openWOs = [];
+
+  // 1) Completed Work Orders linked strictly by unique assetId (never by name)
+  (DB.workOrders || []).forEach(w => {
+    if (!w || normAssetIdKey(w.assetId) !== key) return;
+    if (isWORejected(w)) return;
+    if (!isWODone(w)) {
+      openWOs.push(w);
+      return;
+    }
+    const woKey = String(w.id || '').trim().toLowerCase();
+    if (woKey && seenWoIds.has(woKey)) return;
+    if (woKey) seenWoIds.add(woKey);
+
+    const refDate = w.doneDate || w.reqDate || '';
+    if (!matchDateFn(refDate, w.id)) return;
+    if (sourceFilter === 'manual') return;
+
+    const cb = getWOCostBreakdown(w);
+    records.push({
+      source: 'wo',
+      id: String(w.id || ''),
+      woId: String(w.id || ''),
+      type: w.type || 'صيانة',
+      workType: w.workType || 'تفاعلية',
+      desc: w.desc || '—',
+      opinion: w.opinion || '',
+      reqDate: w.reqDate || '',
+      doneDate: w.doneDate || '',
+      sortDate: w.doneDate || w.reqDate || '',
+      tech: w.assignedName || w.tech || '—',
+      status: w.status || 'تمت الصيانة',
+      labor: cb.labor,
+      matCost: cb.matCost,
+      otherCost: cb.otherCost,
+      totalCost: cb.total,
+      invoiceNo: w.invoiceNo || '',
+      supplier: w.supplier || '',
+      raw: w
+    });
+  });
+
+  // 2) Manual Asset Logs (preserved without duplication; skip if referencing an already-counted WO)
+  (DB.assetLogs || []).forEach(l => {
+    if (!l || normAssetIdKey(l.assetId) !== key) return;
+    if (l.woId && seenWoIds.has(String(l.woId).trim().toLowerCase())) return;
+    if (!matchDateFn(l.date || '')) return;
+    if (sourceFilter === 'wo') return;
+    const cost = Math.round((Number(l.cost) || 0) * 100) / 100;
+    const labor = Math.round((Number(l.labor) || 0) * 100) / 100;
+    const matCost = Math.round((Number(l.matCost) || 0) * 100) / 100;
+    const otherCost = (labor > 0 || matCost > 0) ? Math.max(0, Math.round((cost - labor - matCost) * 100) / 100) : cost;
+    records.push({
+      source: 'manual',
+      id: String(l.id || ''),
+      woId: '',
+      type: 'سجل يدوي',
+      workType: 'يدوية',
+      desc: l.type || l.desc || 'صيانة يدوية',
+      opinion: l.notes || '',
+      reqDate: l.date || '',
+      doneDate: l.date || '',
+      sortDate: l.date || '',
+      tech: l.tech || '—',
+      status: 'سجل يدوي',
+      labor,
+      matCost,
+      otherCost,
+      totalCost: cost,
+      invoiceNo: l.invoiceNo || '',
+      supplier: l.supplier || '',
+      raw: l
+    });
+  });
+
+  records.sort((a, b) => String(b.sortDate || '').localeCompare(String(a.sortDate || '')));
+  const woCount = records.filter(r => r.source === 'wo').length;
+  const manualCount = records.filter(r => r.source === 'manual').length;
+  const totalLabor = Math.round(records.reduce((s, r) => s + r.labor, 0) * 100) / 100;
+  const totalMat = Math.round(records.reduce((s, r) => s + r.matCost, 0) * 100) / 100;
+  const totalOther = Math.round(records.reduce((s, r) => s + r.otherCost, 0) * 100) / 100;
+  const totalCost = Math.round(records.reduce((s, r) => s + r.totalCost, 0) * 100) / 100;
+
+  return { records, openWOs, count: records.length, woCount, manualCount, totalCost, totalLabor, totalMat, totalOther };
+}
+
 function autoAssetCode(cat) {
   const m = {'تكييف':'AC','تبريد':'FRZ','كهرباء':'ELC','سباكة':'PLM','مضخات':'PMP','مولدات':'GEN','كاميرات':'CAM','معدات':'EQP','حاسبات':'IT'};
   const p = m[cat] || 'AST';
@@ -6632,13 +7630,46 @@ function autoAssetCode(cat) {
 }
 function renderAssets() {
   const all = DB.assets || [];
+  const bounds = getPeriodBoundsFromPreset(assetPeriodF.preset, assetPeriodF.from, assetPeriodF.to);
+  let totPurchase = 0, totMaintAll = 0, totOpsAll = 0;
+  const cardsData = all.map((a, i) => {
+    const sum = getAssetMaintenanceRecords(a.id, bounds);
+    totPurchase += Number(a.purchasePrice) || 0;
+    totMaintAll += sum.totalCost;
+    totOpsAll += sum.count;
+    return { a, i, sum };
+  });
+
   document.getElementById('ws-shell').innerHTML = `
     ${shellHdr('المعدات والأصول', `<button class="btn btn-grn" onclick="openAssetModal()">+ إضافة معدة</button><button class="btn btn-out" onclick="downloadTemplateExcel('assets')">📥 فورمة Excel</button><button class="btn btn-blu" onclick="openImportModal('assets')">📤 استيراد Excel</button><button class="btn btn-teal" onclick="openApp('qrscan')">مسح QR</button>`)}
+    <div class="kpi-strip">
+      <div class="kpi-box"><small>إجمالي المعدات</small><b>${all.length}</b></div>
+      <div class="kpi-box k-blu"><small>إجمالي عمليات الصيانة</small><b>${totOpsAll}</b></div>
+      ${CFG.pageControls.showCosts ? `<div class="kpi-box k-amb"><small>إجمالي تكاليف الصيانة</small><b style="font-size:15px">${fmtMoney(totMaintAll)}</b></div>` : ''}
+      ${CFG.pageControls.showCosts ? `<div class="kpi-box k-teal"><small>إجمالي أسعار شراء المعدات</small><b style="font-size:15px">${fmtMoney(totPurchase)}</b></div>` : ''}
+    </div>
+    <div class="card" style="padding:12px 15px">
+      <div class="filter-bar" style="margin:0">
+        <span style="font-size:12px;font-weight:800;color:var(--p)">📅 فترة حساب الصيانات والتكاليف:</span>
+        <select style="width:auto;min-width:150px;margin:0" onchange="assetPeriodF.preset=this.value;renderAssets()">
+          <option value="all" ${assetPeriodF.preset==='all'?'selected':''}>كل الفترات</option>
+          <option value="this_month" ${assetPeriodF.preset==='this_month'?'selected':''}>هذا الشهر</option>
+          <option value="last_3m" ${assetPeriodF.preset==='last_3m'?'selected':''}>آخر 3 شهور</option>
+          <option value="last_6m" ${assetPeriodF.preset==='last_6m'?'selected':''}>آخر 6 شهور</option>
+          <option value="this_year" ${assetPeriodF.preset==='this_year'?'selected':''}>هذه السنة</option>
+          <option value="custom" ${assetPeriodF.preset==='custom'?'selected':''}>فترة مخصصة (من – إلى)</option>
+        </select>
+        ${assetPeriodF.preset==='custom' ? `
+          <input type="date" style="width:auto;margin:0" value="${esc(assetPeriodF.from)}" onchange="assetPeriodF.from=this.value;renderAssets()" title="من تاريخ">
+          <input type="date" style="width:auto;margin:0" value="${esc(assetPeriodF.to)}" onchange="assetPeriodF.to=this.value;renderAssets()" title="إلى تاريخ">
+        ` : ''}
+        ${assetPeriodF.preset!=='all' ? `<button class="btn btn-sm btn-out" onclick="assetPeriodF={preset:'all',from:'',to:''};renderAssets()">✕ الكل</button>` : ''}
+      </div>
+    </div>
     <div class="g3">
-      ${all.map((a,i)=>{
-        const logs = (DB.assetLogs||[]).filter(l=>l.assetId===a.id);
-        const mc = logs.reduce((s,l)=>s+(Number(l.cost)||0),0);
-        const ratio = a.purchasePrice ? Math.round(mc/a.purchasePrice*100) : 0;
+      ${cardsData.map(({a, i, sum})=>{
+        const mc = sum.totalCost;
+        const ratio = a.purchasePrice ? Math.round(mc / a.purchasePrice * 100) : 0;
         const stM = {ok:['b-ok','يعمل'], warn:['b-warn','متابعة'], bad:['b-urg','متوقف']}[a.status]||['b-ok','يعمل'];
         return `<div class="card" style="margin:0">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
@@ -6646,13 +7677,15 @@ function renderAssets() {
             <span class="badge ${stM[0]}">${stM[1]}</span>
           </div>
           <div style="font-size:12px;color:var(--muted);line-height:1.9;margin-bottom:10px">
-            <div>📍 ${esc(a.loc)} · 🔧 ${esc(a.cat)}</div>
-            <div>سعر الشراء: <b>${fmtMoney(a.purchasePrice)}</b> · تكلفة الصيانات: <b>${fmtMoney(mc)}</b> (${ratio}%)</div>
+            <div>📍 ${esc(a.loc)} · 🔧 ${esc(a.cat)}${a.purchaseDate ? ` · 📅 شراء: <b>${esc(a.purchaseDate)}</b>` : ''}</div>
+            ${CFG.pageControls.showCosts ? `<div>سعر الشراء: <b>${fmtMoney(a.purchasePrice)}</b> · تكلفة الصيانات: <b style="color:${ratio>=50?'var(--red)':'var(--p)'}">${fmtMoney(mc)}</b> (${ratio}%)</div>` : ''}
+            <div>عمليات الصيانة المكتملة: <b>${sum.count}</b> <span style="font-size:11px">(${sum.woCount} طلب صيانة + ${sum.manualCount} يدوي)</span>${sum.openWOs.length ? ` · <span class="badge b-warn" style="font-size:10px">${sum.openWOs.length} جاري</span>` : ''}</div>
             ${a.notes?`<div>${esc(a.notes)}</div>`:''}
+            ${renderRecordAuthorTag(a)}
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn btn-sm btn-grn" onclick="openAssetMaintModal('${esc(a.id)}','${esc(a.name)}')">تسجيل صيانة</button>
-            <button class="btn btn-sm btn-blu" onclick="openAssetHistModal('${esc(a.id)}','${esc(a.name)}')">السجل (${logs.length})</button>
+            <button class="btn btn-sm btn-grn" onclick="openAssetMaintModal('${esc(a.id)}','${esc(a.name)}')">تسجيل صيانة يدوية</button>
+            <button class="btn btn-sm btn-blu" onclick="openAssetHistModal('${esc(a.id)}','${esc(a.name)}')">السجل (${sum.count})</button>
             ${CFG.pageControls.showQRCodes?`<button class="btn btn-sm btn-pur" onclick="showAssetQR('${esc(a.id)}','${esc(a.name)}')">QR</button>`:''}
             <button class="btn btn-sm btn-out" onclick="openAssetModal(${i})">تعديل</button>
           </div>
@@ -6667,10 +7700,11 @@ function openAssetModal(idx) {
     <div class="modal-hd"><h3>${a?'تعديل معدة':'إضافة معدة / أصل جديد'}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
     <div class="g2">
       <div><label>التخصص</label><select id="as-cat" onchange="if(${idx===undefined})document.getElementById('as-id').value=autoAssetCode(this.value)">${DB.lists.types.map(t=>`<option ${a&&a.cat===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
-      <div><label>الكود</label><input id="as-id" value="${esc(a?a.id:autoAssetCode(DB.lists.types[0]))}"></div>
+      <div><label>الكود الفريد *</label><input id="as-id" value="${esc(a?a.id:autoAssetCode(DB.lists.types[0]))}" ${a?'readonly title="معرّف المعدة الفريد ثابت لضمان دقة الربط مع طلبات الصيانة"':''}></div>
       <div><label>اسم المعدة *</label><input id="as-nm" value="${esc(a?a.name:'')}"></div>
       <div><label>الموقع</label><input id="as-loc" value="${esc(a?a.loc:'')}"></div>
       <div><label>سعر الشراء (ج)</label><input type="number" id="as-pr" value="${a?a.purchasePrice:0}"></div>
+      <div><label>تاريخ الشراء</label><input type="date" id="as-pdt" value="${esc(a?a.purchaseDate||'':'')}"></div>
       <div><label>الحالة</label><select id="as-st"><option value="ok" ${!a||a.status==='ok'?'selected':''}>يعمل</option><option value="warn" ${a&&a.status==='warn'?'selected':''}>متابعة</option><option value="bad" ${a&&a.status==='bad'?'selected':''}>متوقف</option></select></div>
     </div>
     <label>ملاحظات</label><textarea id="as-nt">${esc(a?a.notes:'')}</textarea>
@@ -6678,25 +7712,101 @@ function openAssetModal(idx) {
   `);
 }
 function saveAsset(idx) {
-  const name = document.getElementById('as-nm').value.trim(); if (!name) return toast('أدخل الاسم', false);
-  const obj = {id:document.getElementById('as-id').value.trim(), name, loc:document.getElementById('as-loc').value.trim(), cat:document.getElementById('as-cat').value, purchasePrice:Number(document.getElementById('as-pr').value)||0, status:document.getElementById('as-st').value, notes:document.getElementById('as-nt').value.trim()};
-  if (idx>=0) DB.assets[idx]=obj; else DB.assets.push(obj);
+  const id = document.getElementById('as-id').value.trim();
+  const name = document.getElementById('as-nm').value.trim();
+  if (!id || !name) return toast('أدخل الكود الفريد واسم المعدة', false);
+  const dup = (DB.assets || []).some((x, i) => i !== idx && normAssetIdKey(x.id) === normAssetIdKey(id));
+  if (dup) return toast('كود المعدة مستخدم بالفعل لمعدة أخرى؛ اختر كوداً فريداً', false);
+  const obj = {id, name, loc:document.getElementById('as-loc').value.trim(), cat:document.getElementById('as-cat').value, purchasePrice:Number(document.getElementById('as-pr').value)||0, purchaseDate:document.getElementById('as-pdt').value.trim(), status:document.getElementById('as-st').value, notes:document.getElementById('as-nt').value.trim()};
+  if (idx>=0) DB.assets[idx]=Object.assign(DB.assets[idx], obj); else DB.assets.push(obj);
   saveAll(); closeModal(); renderAssets(); toast('تم الحفظ');
 }
 function openAssetMaintModal(assetId, name) {
   showModal(`
-    <div class="modal-hd"><h3>تسجيل صيانة للمعدة: ${esc(name)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
+    <div class="modal-hd"><h3>تسجيل صيانة يدوية للمعدة: ${esc(name)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
+    <div style="font-size:11.5px;color:var(--muted);background:var(--pl);padding:8px 10px;border-radius:10px;margin-bottom:10px">💡 ملاحظة: طلبات الصيانة المكتملة والمربوطة بكود المعدة (<b>${esc(assetId)}</b>) تظهر تلقائياً في سجل المعدة بدون الحاجة لإعادة تسجيلها يدوياً هنا.</div>
     <div class="g2"><div><label>التاريخ</label><input type="date" id="am-dt" value="${new Date().toISOString().slice(0,10)}"></div><div><label>التكلفة (ج)</label><input type="number" id="am-c" value="0"></div><div><label>الفني</label><input id="am-t" list="dl-amt"><datalist id="dl-amt">${DB.lists.techs.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div><div><label>رقم الفاتورة</label><input id="am-i"></div></div>
     <label>الوصف *</label><input id="am-tp"><label>ملاحظات</label><textarea id="am-n"></textarea>
     <button class="btn btn-grn" onclick="if(!document.getElementById('am-tp').value.trim())return toast('أدخل الوصف',false);DB.assetLogs.push({id:'AL-'+Date.now(),assetId:'${esc(assetId)}',date:document.getElementById('am-dt').value,cost:Number(document.getElementById('am-c').value)||0,tech:document.getElementById('am-t').value,invoiceNo:document.getElementById('am-i').value,type:document.getElementById('am-tp').value.trim(),notes:document.getElementById('am-n').value.trim()});saveAll();closeModal();renderAssets();toast('تم الحفظ')">حفظ السجل</button>
   `);
 }
-function openAssetHistModal(assetId, name) {
-  const logs = (DB.assetLogs||[]).filter(l=>l.assetId===assetId).reverse();
+function openAssetHistModal(assetId, name, preserveFilter=false) {
+  const asset = (DB.assets || []).find(a => normAssetIdKey(a.id) === normAssetIdKey(assetId));
+  const titleName = asset ? asset.name : (name || assetId);
+  if (!preserveFilter || normAssetIdKey(assetHistF.assetId) !== normAssetIdKey(assetId)) {
+    assetHistF = { assetId, preset: assetPeriodF.preset || 'all', from: assetPeriodF.from || '', to: assetPeriodF.to || '', source: 'all' };
+  }
+  const bounds = getPeriodBoundsFromPreset(assetHistF.preset, assetHistF.from, assetHistF.to);
+  const sum = getAssetMaintenanceRecords(assetId, { from: bounds.from, to: bounds.to, source: assetHistF.source });
+  const purchasePrice = Number(asset?.purchasePrice) || 0;
+  const ratio = purchasePrice ? Math.round((sum.totalCost / purchasePrice) * 100) : 0;
+
   showModal(`
-    <div class="modal-hd"><h3>سجل صيانة: ${esc(name)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
-    ${logs.map(l=>`<div class="cmt-box"><b>${esc(l.type)}</b> <span style="float:left;color:var(--amber);font-weight:900">${fmtMoney(l.cost)}</span><div style="font-size:11px;color:var(--muted)">${esc(l.date)} · ${esc(l.tech||'—')} ${l.invoiceNo?`· ${esc(l.invoiceNo)}`:''}</div></div>`).join('') || '<div style="text-align:center;color:var(--muted);padding:16px">لا توجد صيانات مسجلة</div>'}
-  `);
+    <div class="modal-hd">
+      <h3>🔧 سجل صيانة المعدة: ${esc(titleName)} <span class="badge b-odo">${esc(assetId)}</span></h3>
+      <button class="btn btn-sm btn-out" onclick="closeModal()">✕</button>
+    </div>
+    <div class="kpi-strip" style="margin-bottom:12px">
+      ${CFG.pageControls.showCosts ? `<div class="kpi-box k-teal"><small>سعر شراء المعدة</small><b style="font-size:15px">${fmtMoney(purchasePrice)}</b><div style="font-size:10px;color:var(--muted)">تاريخ الشراء: ${esc(asset?.purchaseDate||'—')}</div></div>` : (asset?.purchaseDate ? `<div class="kpi-box k-teal"><small>تاريخ الشراء</small><b style="font-size:14px">${esc(asset.purchaseDate)}</b></div>` : '')}
+      <div class="kpi-box k-blu"><small>عدد عمليات الصيانة</small><b>${sum.count}</b><div style="font-size:10px;color:var(--muted)">${sum.woCount} طلب · ${sum.manualCount} يدوي</div></div>
+      ${CFG.pageControls.showCosts ? `<div class="kpi-box ${ratio>=50?'k-red':'k-amb'}"><small>إجمالي تكاليف الصيانة</small><b style="font-size:15px">${fmtMoney(sum.totalCost)}</b><div style="font-size:10px;color:var(--muted)">${purchasePrice ? ratio + '% من سعر الشراء' : '—'}</div></div>` : ''}
+      ${CFG.pageControls.showCosts ? `<div class="kpi-box"><small>تفصيل التكاليف</small><div style="font-size:11px;line-height:1.5;font-weight:800;color:var(--p)">مصنعية: ${fmtMoney(sum.totalLabor)}<br>قطع غيار: ${fmtMoney(sum.totalMat)}${sum.totalOther>0?`<br>أخرى: ${fmtMoney(sum.totalOther)}`:''}</div></div>` : ''}
+    </div>
+
+    <div class="filter-bar" style="background:#f8faf9;padding:10px;border-radius:10px;border:1px solid var(--bdr);margin-bottom:12px">
+      <select style="width:auto;min-width:135px;margin:0" onchange="assetHistF.preset=this.value;openAssetHistModal('${esc(assetId)}','${esc(titleName)}',true)">
+        <option value="all" ${assetHistF.preset==='all'?'selected':''}>كل الفترات</option>
+        <option value="this_month" ${assetHistF.preset==='this_month'?'selected':''}>هذا الشهر</option>
+        <option value="last_3m" ${assetHistF.preset==='last_3m'?'selected':''}>آخر 3 شهور</option>
+        <option value="last_6m" ${assetHistF.preset==='last_6m'?'selected':''}>آخر 6 شهور</option>
+        <option value="this_year" ${assetHistF.preset==='this_year'?'selected':''}>هذه السنة</option>
+        <option value="custom" ${assetHistF.preset==='custom'?'selected':''}>فترة مخصصة</option>
+      </select>
+      ${assetHistF.preset==='custom' ? `
+        <input type="date" style="width:auto;margin:0" value="${esc(assetHistF.from)}" onchange="assetHistF.from=this.value;openAssetHistModal('${esc(assetId)}','${esc(titleName)}',true)" title="من تاريخ">
+        <input type="date" style="width:auto;margin:0" value="${esc(assetHistF.to)}" onchange="assetHistF.to=this.value;openAssetHistModal('${esc(assetId)}','${esc(titleName)}',true)" title="إلى تاريخ">
+      ` : ''}
+      <select style="width:auto;min-width:140px;margin:0" onchange="assetHistF.source=this.value;openAssetHistModal('${esc(assetId)}','${esc(titleName)}',true)">
+        <option value="all" ${assetHistF.source==='all'?'selected':''}>الكل (الطلبات + اليدوي)</option>
+        <option value="wo" ${assetHistF.source==='wo'?'selected':''}>طلبات الصيانة المكتملة فقط</option>
+        <option value="manual" ${assetHistF.source==='manual'?'selected':''}>السجلات اليدوية فقط</option>
+      </select>
+      <button class="btn btn-sm btn-grn" onclick="openAssetMaintModal('${esc(assetId)}','${esc(titleName)}')">+ صيانة يدوية</button>
+    </div>
+
+    <div class="tbl-wrap" style="max-height:46vh;overflow-y:auto">
+      <table><thead><tr>
+        <th>رقم الطلب / المصدر</th><th>النوع</th><th>وصف الصيانة</th><th>تاريخ الطلب</th><th>تاريخ الإتمام</th><th>الفني</th><th>الحالة</th>
+        ${CFG.pageControls.showCosts ? '<th>المصنعية</th><th>قطع الغيار</th><th>أخرى</th><th>الإجمالي</th>' : ''}
+        <th>تفاصيل</th>
+      </tr></thead><tbody>
+        ${sum.records.map(r => `<tr>
+          <td>${r.source==='wo' ? `<b>${fmtWOId(r.woId)}</b>` : `<span class="badge b-odo">سجل يدوي</span>`}</td>
+          <td><span class="badge ${r.source==='wo'?'b-inf':'b-odo'}">${esc(r.type)}</span></td>
+          <td style="max-width:210px"><b>${esc(r.desc)}</b>${r.opinion?`<div style="font-size:10.5px;color:var(--muted)">${esc(r.opinion)}</div>`:''}${r.invoiceNo?`<div style="font-size:10px;color:var(--teal)">فاتورة: ${esc(r.invoiceNo)}</div>`:''}</td>
+          <td style="white-space:nowrap">${esc(r.reqDate||'—')}</td>
+          <td style="white-space:nowrap">${esc(r.doneDate||'—')}</td>
+          <td>${esc(r.tech||'—')}</td>
+          <td>${r.source==='wo' ? statusBadge(r.status) : '<span class="badge b-ok">مسجّل يدوياً</span>'}</td>
+          ${CFG.pageControls.showCosts ? `
+            <td>${fmtMoney(r.labor)}</td>
+            <td>${fmtMoney(r.matCost)}</td>
+            <td>${r.otherCost>0?fmtMoney(r.otherCost):'—'}</td>
+            <td><b style="color:var(--p)">${fmtMoney(r.totalCost)}</b></td>
+          ` : ''}
+          <td>${r.source==='wo' ? `<button class="btn btn-sm btn-teal" onclick="openWODetailModal('${esc(r.woId)}')">🔍 الطلب</button>` : '<span style="color:var(--muted);font-size:11px">—</span>'}</td>
+        </tr>`).join('') || `<tr><td colspan="${CFG.pageControls.showCosts?12:8}" style="text-align:center;color:var(--muted);padding:20px">لا توجد عمليات صيانة مكتملة مطابقة للفترة المحددة</td></tr>`}
+      </tbody></table>
+    </div>
+    ${sum.openWOs.length ? `
+      <div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:var(--amber-bg);border:1px solid #fcd34d;font-size:11.5px;color:#92400e">
+        <b>⏳ طلبات صيانة مفتوحة / جارية حالياً على هذه المعدة (${sum.openWOs.length})</b> — لا تُحسب ضمن إجمالي التكاليف إلا بعد إتمامها:
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          ${sum.openWOs.map(w => `<button class="btn btn-sm btn-out" onclick="openWODetailModal('${esc(w.id)}')">${esc(w.id)} (${esc(w.status)})</button>`).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `, true);
 }
 async function showAssetQR(id, name) {
   showModal(`
@@ -6749,7 +7859,8 @@ function lookupQRCode() {
   const a = DB.assets.find(x => x.id.toLowerCase() === code.toLowerCase());
   const box = document.getElementById('qr-result');
   if (!a) { box.innerHTML = '<div class="badge b-urg" style="display:block;padding:10px;text-align:center">لم يتم العثور على معدة بهذا الكود</div>'; return; }
-  box.innerHTML = `<div class="wo-card"><b>${esc(a.id)} — ${esc(a.name)}</b><div style="font-size:12px;color:var(--muted);margin:5px 0">📍 ${esc(a.loc)} · 🔧 ${esc(a.cat)}</div><div style="display:flex;gap:6px"><button class="btn btn-sm btn-grn" onclick="openPublicFaultModal('${esc(a.id)}')">تسجيل عطل عليها</button><button class="btn btn-sm btn-blu" onclick="openAssetHistModal('${esc(a.id)}','${esc(a.name)}')">سجل الصيانة</button></div></div>`;
+  const sum = getAssetMaintenanceRecords(a.id);
+  box.innerHTML = `<div class="wo-card"><b>${esc(a.id)} — ${esc(a.name)}</b><div style="font-size:12px;color:var(--muted);margin:5px 0">📍 ${esc(a.loc)} · 🔧 ${esc(a.cat)} · صيانات مكتملة: <b>${sum.count}</b>${CFG.pageControls.showCosts?` (${fmtMoney(sum.totalCost)})`:''}</div><div style="display:flex;gap:6px"><button class="btn btn-sm btn-grn" onclick="openPublicFaultModal('${esc(a.id)}')">تسجيل عطل عليها</button><button class="btn btn-sm btn-blu" onclick="openAssetHistModal('${esc(a.id)}','${esc(a.name)}')">سجل الصيانة (${sum.count})</button></div></div>`;
 }
 
 // =========================================================================
@@ -7193,6 +8304,7 @@ async function exportWarehouseReorderExcel() {
   XLSX.utils.book_append_sheet(wb, ws2, 'ملخص_حسب_المورد');
 
   XLSX.writeFile(wb, `RuyaClub_Warehouse_Reorder_${getTodayISO()}.xlsx`);
+  logCloudActivity({ action:'export', section:'warehouses', sectionLabel:'المخزون والمشتريات', summary:`صدّر شيت طلب شراء نواقص المخزون Excel (${sel.length} صنف)` });
   toast('✅ تم تصدير شيت طلب شراء النواقص بأقل سعر مورد (Excel)');
 }
 
@@ -7229,7 +8341,7 @@ function drawInvTable() {
         ${CFG.pageControls.showCosts?`<td><b>${Number(t.cost)>0?fmtMoney(t.cost):'—'}</b></td>`:''}
         <td>${t.supplier?`<span class="badge b-inf">${esc(t.supplier)}</span>`:'—'}</td>
         <td>${esc(t.store)}</td>
-        <td>${esc(t.reason||'—')}<div style="font-size:10.5px;color:var(--muted)">${esc(t.receiver||'—')}</div></td>
+        <td>${esc(t.reason||'—')}<div style="font-size:10.5px;color:var(--muted)">${esc(t.receiver||'—')}</div>${renderRecordAuthorTag(t)}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted)">لا توجد حركات مطابقة</td></tr>'}
   </tbody></table>`;
@@ -7376,6 +8488,7 @@ async function exportAuditExcel() {
   const dt = new Date().toISOString().slice(0,10);
   const storeTag = audF.store==='all' ? 'All' : audF.store;
   XLSX.writeFile(wb, `RuyaClub_Audit_${storeTag}_${dt}.xlsx`);
+  logCloudActivity({ action:'export', section:'audit', sectionLabel:'الجرد الفعلي', summary:`صدّر شيت الجرد Excel (${bals.length} صنف — ${audF.store==='all'?'كل المخازن':audF.store})` });
   toast(`✅ تم تحميل شيت الجرد (${bals.length} صنف) — اكتب الأرقام في عمود «العدد الفعلي» ثم ارفعه`);
 }
 
@@ -7817,7 +8930,7 @@ function drawSup() {
       const st = supStats.bySupplier[(s.name||'').trim()] || {count:0, totalCost:0};
       return `<tr>
         <td><span class="badge b-odo">${esc(s.eqType)}</span></td>
-        <td><b>${esc(s.name)}</b></td>
+        <td><b>${esc(s.name)}</b>${renderRecordAuthorTag(s)}</td>
         <td>${esc(s.brands||'—')}</td>
         <td>${esc(s.address||'—')}</td>
         <td style="white-space:nowrap">${/\d{7}/.test(ph)?`📞 <a href="tel:${ph}" dir="ltr" style="unicode-bidi:isolate;display:inline-block;color:var(--teal);font-weight:800;text-decoration:none">${esc(s.phone)}</a>`:`<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${esc(s.phone||'—')}</span>`}</td>
@@ -7939,7 +9052,7 @@ function renderCustody() {
       <div class="kpi-box k-red"><small>متبقي / فروقات</small><b>${fmtMoney(tot-set)}</b></div>
     </div>
     <div class="card"><div class="tbl-wrap"><table><thead><tr><th>م</th><th>المستلم</th><th>السبب</th><th>القيمة</th><th>التسوية</th><th>الفرق</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
-      ${DB.custodies.map((c,i)=>{const d=Math.round(((Number(c.settledAmt)||0)-(Number(c.amount)||0))*100)/100; const ok=c.paidStatus.includes('سداد')||c.paidStatus.includes('تسوية'); return `<tr><td>${i+1}</td><td><b>${esc(c.holder)}</b></td><td>${esc(c.reason)}</td><td><b>${fmtMoney(c.amount)}</b></td><td>${fmtMoney(c.settledAmt)}</td><td style="color:${d<0?'var(--red)':'var(--green)'};font-weight:800">${d.toLocaleString('ar-EG')}</td><td><span class="badge ${ok?'b-ok':'b-warn'}">${esc(c.paidStatus)}</span></td><td><button class="btn btn-sm btn-out" onclick="openCustodyModal(${i})">تسوية</button></td></tr>`;}).join('')}
+      ${DB.custodies.map((c,i)=>{const d=Math.round(((Number(c.settledAmt)||0)-(Number(c.amount)||0))*100)/100; const ok=c.paidStatus.includes('سداد')||c.paidStatus.includes('تسوية'); return `<tr><td>${i+1}</td><td><b>${esc(c.holder)}</b>${renderRecordAuthorTag(c)}</td><td>${esc(c.reason)}</td><td><b>${fmtMoney(c.amount)}</b></td><td>${fmtMoney(c.settledAmt)}</td><td style="color:${d<0?'var(--red)':'var(--green)'};font-weight:800">${d.toLocaleString('ar-EG')}</td><td><span class="badge ${ok?'b-ok':'b-warn'}">${esc(c.paidStatus)}</span></td><td><button class="btn btn-sm btn-out" onclick="openCustodyModal(${i})">تسوية</button></td></tr>`;}).join('')}
     </tbody></table></div></div>
   `;
 }
@@ -8043,9 +9156,9 @@ const EXCEL_TEMPLATES = {
   assets: {
     sheet: 'المعدات_والأصول',
     title: 'المعدات والماكينات والأصول',
-    headers: ['كود المعدة','اسم المعدة','الموقع','التخصص','سعر الشراء','الحالة (شغال / تحت المتابعة / واقف)','ملاحظات'],
-    sample: ['AC-RC-001','تكييف مركزي قاعة الاستقبال','المبنى الإداري','تكييف',45000,'شغال','مثال - يمكنك حذفه أو تعديله'],
-    getRows: () => (DB.assets||[]).map(a => [a.id, a.name, a.loc, a.cat, Number(a.purchasePrice)||0, a.status==='bad'?'واقف':(a.status==='warn'?'تحت المتابعة':'شغال'), a.notes||''])
+    headers: ['كود المعدة','اسم المعدة','الموقع','التخصص','سعر الشراء','تاريخ الشراء (YYYY-MM-DD)','الحالة (شغال / تحت المتابعة / واقف)','ملاحظات'],
+    sample: ['AC-RC-001','تكييف مركزي قاعة الاستقبال','المبنى الإداري','تكييف',45000,'2025-01-15','شغال','مثال - يمكنك حذفه أو تعديله'],
+    getRows: () => (DB.assets||[]).map(a => [a.id, a.name, a.loc, a.cat, Number(a.purchasePrice)||0, a.purchaseDate||'', a.status==='bad'?'واقف':(a.status==='warn'?'تحت المتابعة':'شغال'), a.notes||''])
   },
   inventory: {
     sheet: 'المخزون',
@@ -8116,6 +9229,7 @@ async function downloadTemplateExcel(moduleKey, includeData=false) {
   XLSX.utils.book_append_sheet(wb, buildTemplateSheet(def, includeData), def.sheet);
   const fname = `RuyaClub_Template_${moduleKey}${includeData?'_Data':''}.xlsx`;
   XLSX.writeFile(wb, fname);
+  logCloudActivity({ action:'export', section:moduleKey, sectionLabel:def.title, summary:`صدّر ملف Excel (${def.title}${includeData?' — بالبيانات الحالية':' — قالب فارغ'})` });
   toast(`✅ تم تحميل فورمة ${def.title}`);
 }
 
@@ -8129,6 +9243,7 @@ async function downloadAllTemplatesExcel(includeData=false) {
   });
   const fname = includeData ? 'RuyaClub_AllData_Editable.xlsx' : 'RuyaClub_All_Templates.xlsx';
   XLSX.writeFile(wb, fname);
+  logCloudActivity({ action:'export', section:'sync', sectionLabel:'مزامنة Excel', summary: includeData ? 'صدّر كل بيانات النظام إلى Excel (7 شيتات)' : 'حمّل القالب الشامل الفارغ Excel (7 شيتات)' });
   toast(includeData ? '✅ تم تحميل كل بيانات النظام للتعديل وإعادة الرفع' : '✅ تم تحميل القالب الشامل (7 شيتات جاهزة للملء)');
 }
 
@@ -8230,6 +9345,7 @@ async function runTemplateImport(file, scope, mode) {
       const shAssets = findSheet('assets');
       if (shAssets && (scope === 'all' || scope === 'assets')) {
         const rows = XLSX.utils.sheet_to_json(shAssets, {header:1, defval:''});
+        const hasDateCol5 = String(rows[0]?.[5]||'').includes('تاريخ');
         const parsed = [];
         for (let i=1; i<rows.length; i++) {
           const row = rows[i]; if (!row || isExampleRow(row)) continue;
@@ -8241,8 +9357,9 @@ async function runTemplateImport(file, scope, mode) {
             loc: String(row[2]||'').trim(),
             cat: String(row[3]||'عام').trim(),
             purchasePrice: Number(row[4])||0,
-            status: normalizeAssetStatus(row[5]),
-            notes: String(row[6]||'').trim()
+            purchaseDate: hasDateCol5 ? (xlDate(row[5]) || '') : (row[7] ? (xlDate(row[7]) || '') : ''),
+            status: normalizeAssetStatus(hasDateCol5 ? row[6] : row[5]),
+            notes: String((hasDateCol5 ? row[7] : row[6]) || '').trim()
           });
         }
         if (parsed.length) {
@@ -8649,6 +9766,7 @@ async function exportSyncExcel(report = false) {
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(balRows), 'رصيد_المخزن');
 
   if (report) { exportDashboardWorkbook(wb); return; } XLSX.writeFile(wb, 'RuyaClub_Sync_Export.xlsx');
+  logCloudActivity({ action:'export', section:'sync', sectionLabel:'مزامنة Excel', summary:'صدّر ملف مزامنة Excel الشامل (RuyaClub_Sync_Export.xlsx)' });
   toast('تم تحميل ملف RuyaClub_Sync_Export.xlsx');
 }
 async function exportDashboardWorkbook(syncBook) {
@@ -8711,13 +9829,617 @@ if (!cards.length || !charts.length) throw new Error('افتح التقارير 
     const url = URL.createObjectURL(new Blob([buffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     const link = document.createElement('a');
     link.href = url; link.download = 'RuyaClub_Reports.xlsx'; document.body.appendChild(link); link.click(); link.remove();
+    logCloudActivity({ action:'export', section:'dashboard', sectionLabel:'التقارير', summary:'صدّر تقرير لوحة التقارير والرسوم البيانية Excel (RuyaClub_Reports.xlsx)' });
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (err) { console.error(err); alert('تعذر تصدير تقرير Excel: ' + err.message); }
 }
 function downloadJSONBackup() {
+  if (!ensureExcelExportAllowed()) return;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify({db:DB, cfg:CFG}, null, 2)], {type:'application/json'}));
   a.download = 'RuyaClub_Backup_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+  logCloudActivity({ action:'export', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'صدّر نسخة احتياطية JSON لبيانات النظام' });
+}
+
+// =========================================================================
+// 14B. APP: لوحة متابعة المستخدمين وسجل العمليات (Admin & View Activity Log)
+// =========================================================================
+let monTab = 'dashboard';
+let monF = { user:'all', action:'all', section:'all', range:'today', from:'', to:'', q:'' };
+
+function getActivityActionMeta(action) {
+  return ({
+    add:     { cls:'b-ok',   rowCls:'act-add',    lbl:'➕ إضافة بيانات' },
+    edit:    { cls:'b-inf',  rowCls:'act-edit',   lbl:'✏️ تعديل بيانات' },
+    delete:  { cls:'b-urg',  rowCls:'act-delete', lbl:'🗑️ حذف بيانات' },
+    approve: { cls:'b-pur',  rowCls:'act-user',   lbl:'✅ اعتماد / قرار' },
+    login:   { cls:'b-warn', rowCls:'act-login',  lbl:'🔓 تسجيل دخول' },
+    logout:  { cls:'b-odo',  rowCls:'act-logout', lbl:'🚪 تسجيل خروج' },
+    nav:     { cls:'b-odo',  rowCls:'act-nav',    lbl:'🧭 تصفح قسم' },
+    portal:  { cls:'b-ok',   rowCls:'act-add',    lbl:'📝 بلاغ جديد' },
+    task:    { cls:'b-inf',  rowCls:'act-edit',   lbl:'⚡ تحديث مهمة' },
+    user:    { cls:'b-pur',  rowCls:'act-user',   lbl:'👤 إدارة مستخدم' },
+    export:  { cls:'b-inf',  rowCls:'act-edit',   lbl:'📤 تصدير / طباعة' },
+    import:  { cls:'b-warn', rowCls:'act-add',    lbl:'📥 استيراد بيانات' }
+  })[action] || { cls:'b-odo', rowCls:'', lbl:esc(action||'عملية') };
+}
+
+function getMergedTeamPresence(nowMs = Date.now()) {
+  const byKey = new Map();
+  (CFG?.users || []).filter(u => u && u.active !== false).forEach(u => {
+    const k = String(u.uid || u.username || '').toLowerCase();
+    byKey.set(k, {
+      uid: u.uid || '',
+      username: u.username || '',
+      name: u.name || u.username || '',
+      role: u.role || 'staff',
+      ...summarizeUserPresenceNode(null, nowMs)
+    });
+  });
+  for (const [uid, pNode] of Object.entries(cloudPresenceMap || {})) {
+    if (!pNode || typeof pNode !== 'object') continue;
+    const sum = summarizeUserPresenceNode(pNode, nowMs);
+    const meta = (pNode.meta && typeof pNode.meta === 'object') ? pNode.meta : (sum.activeSessions[0] || pNode);
+    const un = String(meta?.username || '').toLowerCase();
+    let targetKey = String(uid).toLowerCase();
+    if (!byKey.has(targetKey) && un) {
+      for (const [k, v] of byKey.entries()) {
+        if (String(v.username || '').toLowerCase() === un) { targetKey = k; break; }
+      }
+    }
+    const base = byKey.get(targetKey) || { uid, username: meta?.username || '', name: meta?.name || meta?.username || '', role: meta?.role || 'staff' };
+    byKey.set(targetKey, { ...base, ...sum, uid: uid || base.uid, name: base.name || meta?.name || meta?.username || '' });
+  }
+  const order = { active: 0, idle: 1, offline: 2 };
+  return [...byKey.values()].sort((a, b) => {
+    const d = (order[a.liveState] ?? 2) - (order[b.liveState] ?? 2);
+    if (d !== 0) return d;
+    return (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0);
+  });
+}
+
+function toggleOnlinePanel() {
+  if (!CURRENT_USER || !canViewActivityLog(CURRENT_USER)) return;
+  document.getElementById('tasks-pop')?.classList.add('hidden');
+  document.getElementById('notif-pop')?.classList.add('hidden');
+  document.getElementById('user-pop')?.classList.add('hidden');
+  const pop = document.getElementById('online-pop');
+  if (!pop) return;
+  if (!pop.classList.contains('hidden')) { pop.classList.add('hidden'); return; }
+  renderOnlinePopoverBody();
+  pop.classList.remove('hidden');
+}
+
+function renderOnlinePopoverBody() {
+  const pop = document.getElementById('online-pop');
+  if (!pop) return;
+  const team = getMergedTeamPresence();
+  const onlineNow = team.filter(u => u.liveState !== 'offline');
+  const totalSess = onlineNow.reduce((s, u) => s + Math.max(1, u.sessionsCount || 0), 0);
+  const recentData = (cloudActivityList || []).filter(a => a.action !== 'nav').slice(0, 6);
+  pop.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--bdr)">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="live-dot ${onlineNow.length?'pulse':'off'}"></span>
+        <b style="font-size:13.5px;color:var(--p)">المتواجدون الآن (${onlineNow.length})</b>
+        ${totalSess > onlineNow.length ? `<span class="badge b-inf" style="font-size:10px">${totalSess} جلسة</span>` : ''}
+      </div>
+      <button class="btn btn-sm btn-out" onclick="document.getElementById('online-pop').classList.add('hidden')">✕</button>
+    </div>
+    ${cloudMonitorPermDenied ? `
+      <div class="mon-rules-warn" style="padding:10px;margin-bottom:8px;font-size:11.5px">
+        ⚠️ يلزم مراجعة ونشر ملف <b>database.rules.json</b> المحدّث في Firebase Console لتفعيل التتبع اللحظي.
+      </div>
+    ` : ''}
+    <div style="max-height:200px;overflow-y:auto;margin-bottom:10px">
+      ${onlineNow.length ? onlineNow.map(u => `
+        <div class="task-pop-item" onclick="document.getElementById('online-pop').classList.add('hidden');openUserActivityLog('${esc(u.username)}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="live-dot ${u.liveState==='active'?'pulse':'idle'}"></span>
+              <b style="color:var(--p)">${esc(u.name)}</b>
+              <span style="font-size:10px;color:var(--muted)">(${esc(CFG.roleLabels?.[u.role]||u.role)})</span>
+            </div>
+            <span style="font-size:10px;color:var(--muted)">${esc(fmtRelTime(u.lastSeen))}</span>
+          </div>
+          <div style="font-size:11px;color:#334155;margin-top:3px">📍 ${esc(u.openTabs.length>1 ? u.openTabs.join(' · ') : (u.appLabel||getAppDisplayLabel(u.app)))} · ${esc(u.devicesSummary||u.device||'')}</div>
+          ${u.lastAction ? `<div style="font-size:10.5px;color:var(--teal);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">⚡ ${esc(u.lastAction)}</div>` : ''}
+        </div>
+      `).join('') : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:12px">لا يوجد مستخدمون نشطون غيرك حالياً</div>'}
+    </div>
+    <div style="border-top:1px solid var(--bdr);padding-top:8px;margin-bottom:8px">
+      <div style="font-size:11.5px;font-weight:900;color:var(--p);margin-bottom:6px">⚡ آخر العمليات المسجلة</div>
+      ${recentData.length ? recentData.map(a => {
+        const m = getActivityActionMeta(a.action);
+        return `<div style="font-size:11px;padding:5px 7px;border-radius:8px;background:#f8faf9;border:1px solid #e2e8f0;margin-bottom:5px;cursor:pointer" onclick="document.getElementById('online-pop').classList.add('hidden');openActivityDetailModal('${esc(a._eid)}')">
+          <div style="display:flex;justify-content:space-between;gap:4px">
+            <b>${esc(a.name||a.username)}</b>
+            <span style="font-size:10px;color:var(--muted)">${esc(fmtRelTime(a.ts))}</span>
+          </div>
+          <div style="color:#334155;margin-top:2px"><span class="badge ${m.cls}" style="font-size:9.5px;padding:1px 6px">${m.lbl}</span> ${esc(a.summary)}</div>
+        </div>`;
+      }).join('') : '<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:8px">لا توجد عمليات مسجلة بعد</div>'}
+    </div>
+    <button class="btn btn-teal" style="width:100%;justify-content:center" onclick="document.getElementById('online-pop').classList.add('hidden');openApp('activity_monitor')">📡 فتح لوحة المتابعة وسجل النشاط الكامل</button>
+  `;
+}
+
+function openUserActivityLog(username) {
+  monF.user = String(username || 'all');
+  monF.range = '90d';
+  monTab = 'log';
+  if (CURRENT_APP !== 'activity_monitor') openApp('activity_monitor');
+  else renderActivityMonitor();
+}
+
+function openActivityDetailModal(eid) {
+  if (!canViewActivityLog(CURRENT_USER)) return toast('⛔ غير مصرح بعرض سجل النشاط', false);
+  const a = (cloudActivityList || []).find(x => String(x._eid) === String(eid));
+  if (!a) return toast('لم يتم العثور على تفاصيل السجل', false);
+  const m = getActivityActionMeta(a.action);
+  const canJump = a.recordId && (a.section === 'workOrders' ? (DB.workOrders || []).some(w => String(w.id) === String(a.recordId)) : ['invTxns','custodies','suppliers','assets','assetLogs','deferred','pmSchedules','general_tasks','inspections','portalRequests'].includes(a.section));
+  showModal(`
+    <div class="modal-hd">
+      <h3>🔍 تفاصيل العملية المسجلة</h3>
+      <button class="btn btn-sm btn-out" onclick="closeModal()">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="badge ${m.cls}">${m.lbl}</span>
+      <span class="badge b-odo">${esc(a.sectionLabel || a.section || 'النظام')}</span>
+      ${a.recordId ? `<span class="badge b-pur" dir="ltr">ID: ${esc(a.recordId)}</span>` : ''}
+    </div>
+    <div class="card" style="background:#f8faf9;padding:12px;margin-bottom:10px;font-size:12.5px;line-height:1.95">
+      <div>👤 <b>المستخدم:</b> ${esc(a.name || a.username)} (<span dir="ltr">@${esc(a.username)}</span>) · <span class="badge b-odo">${esc(CFG.roleLabels?.[a.role] || a.role || '')}</span></div>
+      <div>🆔 <b>معرّف المستخدم (UID):</b> <code dir="ltr" style="font-size:11px">${esc(a.uid || '—')}</code></div>
+      <div>🕒 <b>التاريخ والوقت:</b> ${esc(fmtFullDateTime(a.ts))} (${esc(fmtRelTime(a.ts))})</div>
+      <div>🧭 <b>القسم / التبويب:</b> ${esc(a.sectionLabel || a.section || '—')} · ${esc(getAppDisplayLabel(a.app))}</div>
+      <div>💻 <b>الجهاز:</b> ${esc(a.device || '—')}</div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--bdr)"><b>📝 ملخص التغيير:</b><br>${esc(a.summary)}</div>
+      ${a.details ? `<div class="act-details" style="margin-top:8px"><b>📋 التفاصيل:</b><br>${esc(a.details)}</div>` : ''}
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      ${canJump ? `<button class="btn btn-teal" onclick="closeModal();openRecordFromLog('${esc(a.section)}','${esc(a.recordId)}')">🔗 فتح السجل / القسم الأصلي</button>` : ''}
+      <button class="btn btn-out" onclick="closeModal()">إغلاق</button>
+    </div>
+  `);
+}
+
+function getFilteredActivityLogs() {
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const q = (monF.q || '').trim().toLowerCase();
+  return (cloudActivityList || []).filter(a => {
+    const ts = Number(a.ts) || 0;
+    if (monF.range === 'today' && ts < startToday) return false;
+    if (monF.range === '7d' && ts < (Date.now() - 7 * 86400000)) return false;
+    if (monF.range === '30d' && ts < (Date.now() - 30 * 86400000)) return false;
+    if (monF.range === '90d' && ts < (Date.now() - ACTIVITY_RETENTION_MS)) return false;
+    if (monF.range === 'custom') {
+      if (monF.from) {
+        const fTs = new Date(monF.from + 'T00:00:00').getTime();
+        if (ts < fTs) return false;
+      }
+      if (monF.to) {
+        const tTs = new Date(monF.to + 'T23:59:59').getTime();
+        if (ts > tTs) return false;
+      }
+    }
+    if (monF.user !== 'all' && String(a.username || '').toLowerCase() !== String(monF.user).toLowerCase()) return false;
+    if (monF.action === 'data_only') {
+      if (!['add','edit','delete','approve','portal','task','import','export'].includes(a.action)) return false;
+    } else if (monF.action !== 'all' && a.action !== monF.action) {
+      return false;
+    }
+    if (monF.section !== 'all' && a.section !== monF.section) return false;
+    if (q && !`${a.name||''} ${a.username||''} ${a.uid||''} ${a.summary||''} ${a.details||''} ${a.sectionLabel||''} ${a.recordId||''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function openRecordFromLog(section, recordId) {
+  if (!recordId) return;
+  if (section === 'workOrders') {
+    const w = (DB.workOrders || []).find(x => String(x.id) === String(recordId));
+    if (w) { openWODetailModal(w.id); return; }
+    toast('السجل غير موجود حالياً في طلبات الصيانة', false);
+    return;
+  }
+  const mapApp = { invTxns:'warehouses', custodies:'custody', suppliers:'suppliers', assets:'assets', assetLogs:'assets', deferred:'deferred', pmSchedules:'preventive', general_tasks:'general_tasks', inspections:'inspections', portalRequests:'rm_tasks' };
+  const target = mapApp[section];
+  if (target && canAccess(target)) openApp(target);
+}
+
+async function exportActivityLogExcel() {
+  if (!canViewActivityLog(CURRENT_USER)) return toast('⛔ غير مصرح بتصدير سجل النشاط', false);
+  if (!ensureExcelExportAllowed()) return;
+  try {
+    await ensureXLSX();
+    const rows = getFilteredActivityLogs();
+    if (!rows.length) return toast('لا توجد سجلات مطابقة للتصدير', false);
+    const data = rows.map(a => ({
+      'التاريخ والوقت': fmtFullDateTime(a.ts),
+      'الاسم': a.name || '',
+      'اسم الدخول': a.username || '',
+      'معرف المستخدم (UID)': a.uid || '',
+      'الدور': CFG.roleLabels?.[a.role] || a.role || '',
+      'العملية': getActivityActionMeta(a.action).lbl,
+      'القسم': a.sectionLabel || a.section || '',
+      'البيان / ملخص التغيير': a.summary || '',
+      'تفاصيل التعديل': a.details || '',
+      'معرف السجل': a.recordId || '',
+      'الجهاز': a.device || ''
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: true }] };
+    ws['!views'] = [{ RTL: true }];
+    XLSX.utils.book_append_sheet(wb, ws, 'سجل النشاط');
+    XLSX.writeFile(wb, `RuyaClub_ActivityLog_${new Date().toISOString().slice(0,10)}.xlsx`);
+    logCloudActivity({ action:'export', section:'activity_monitor', sectionLabel:'المتابعة وسجل النشاط', summary:`صدّر سجل النشاط إلى Excel (${rows.length} سجل)` });
+    toast(`✅ تم تصدير ${rows.length} عملية إلى ملف Excel`);
+  } catch (e) {
+    toast('تعذر التصدير: ' + e.message, false);
+  }
+}
+
+const debouncedDrawMonLog = debounce(() => drawActivityLogList(), 150);
+
+function drawActivityLogList() {
+  const box = document.getElementById('mon-log-body');
+  if (!box) return;
+  const rows = getFilteredActivityLogs();
+  const cntEl = document.getElementById('mon-log-cnt');
+  if (cntEl) cntEl.textContent = rows.length;
+
+  box.innerHTML = rows.length ? rows.slice(0, 250).map(a => {
+    const m = getActivityActionMeta(a.action);
+    const canJump = a.recordId && (a.section === 'workOrders' ? (DB.workOrders || []).some(w => String(w.id) === String(a.recordId)) : ['invTxns','custodies','suppliers','assets','assetLogs','deferred','pmSchedules','general_tasks','inspections','portalRequests'].includes(a.section));
+    return `<div class="act-item ${m.rowCls}">
+      <div class="act-hd">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="badge ${m.cls}">${m.lbl}</span>
+          <b style="color:var(--p);font-size:13px">${esc(a.name || a.username)}</b>
+          <span dir="ltr" style="font-size:11px;color:var(--muted)">(@${esc(a.username)})</span>
+          <span class="badge b-odo">${esc(a.sectionLabel || a.section || 'النظام')}</span>
+          ${a.recordId ? `<span class="badge b-pur" style="font-size:10px" dir="ltr">${esc(a.recordId)}</span>` : ''}
+        </div>
+        <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px">
+          <span>${esc(a.device || '')}</span>
+          <span title="${esc(fmtFullDateTime(a.ts))}">🕒 <b>${esc(fmtRelTime(a.ts))}</b> (${esc(fmtFullDateTime(a.ts))})</span>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:var(--txt);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span>${esc(a.summary)}</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-out" onclick="openActivityDetailModal('${esc(a._eid)}')">👁️ التفاصيل</button>
+          ${canJump ? `<button class="btn btn-sm btn-teal" onclick="openRecordFromLog('${esc(a.section)}','${esc(a.recordId)}')">🔍 ${a.section==='workOrders'?'الطلب':'القسم'}</button>` : ''}
+        </div>
+      </div>
+      ${a.details ? `<div class="act-details">${esc(a.details)}</div>` : ''}
+    </div>`;
+  }).join('') : '<div style="text-align:center;color:var(--muted);padding:26px;font-size:13px">لا توجد عمليات مطابقة للفلاتر الحالية</div>';
+}
+
+function renderMonitorCharts(seq, drawFn) {
+  if (window.Chart) { if (seq === _monChartSeq) drawFn(); return; }
+  ensureChartJS().then(() => { if (seq === _monChartSeq && CURRENT_APP === 'activity_monitor') drawFn(); }).catch(() => {});
+}
+
+function renderActivityMonitor() {
+  if (!canViewActivityLog(CURRENT_USER)) {
+    toast('⛔ غير مصرح لك بعرض لوحة المتابعة وسجل النشاط (يتطلب صلاحية View Activity Log من المدير)', false);
+    openHome();
+    return;
+  }
+  destroyCharts();
+  const _seq = ++_monChartSeq;
+  const team = getMergedTeamPresence();
+  const onlineList = team.filter(u => u.liveState !== 'offline');
+  const totalSessions = onlineList.reduce((s, u) => s + Math.max(1, u.sessionsCount || 0), 0);
+  const startToday = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime();
+  const retentionLogs = (cloudActivityList || []).filter(a => (Number(a.ts) || 0) >= (Date.now() - ACTIVITY_RETENTION_MS));
+  const todayLogs = retentionLogs.filter(a => (Number(a.ts) || 0) >= startToday);
+  const todayDataLogs = todayLogs.filter(a => ['add','edit','delete','portal','task','import'].includes(a.action));
+  const todayAppExpLogs = todayLogs.filter(a => ['approve','export'].includes(a.action));
+  const fbRulesUrl = 'https://console.firebase.google.com/project/' + CLOUD_CONFIG.projectId + '/database/' + CLOUD_CONFIG.projectId + '-default-rtdb/rules';
+
+  const userOptsMap = new Map();
+  team.forEach(u => { if (u.username) userOptsMap.set(u.username.toLowerCase(), { username: u.username, name: u.name || u.username }); });
+  retentionLogs.forEach(a => { if (a.username && !userOptsMap.has(a.username.toLowerCase())) userOptsMap.set(a.username.toLowerCase(), { username: a.username, name: a.name || a.username }); });
+  const secOptsMap = new Map();
+  retentionLogs.forEach(a => { if (a.section) secOptsMap.set(a.section, a.sectionLabel || a.section); });
+
+  const todayCountByUser = {};
+  todayLogs.forEach(a => {
+    const k = String(a.username || '').toLowerCase();
+    todayCountByUser[k] = (todayCountByUser[k] || 0) + 1;
+  });
+
+  const canExp = canExcelExport(CURRENT_USER);
+  document.getElementById('ws-shell').innerHTML = `
+    ${shellHdr('📡 لوحة متابعة المستخدمين وسجل العمليات', `
+      ${canExp ? `<button class="btn btn-out" onclick="exportActivityLogExcel()">📥 تصدير السجل Excel</button>` : ''}
+      ${CURRENT_USER.role==='manager' ? `<button class="btn btn-out" onclick="purgeExpiredActivityLogs()" title="حذف السجلات الأقدم من ${ACTIVITY_RETENTION_DAYS} يوماً فقط">🧹 تنظيف أقدم من ${ACTIVITY_RETENTION_DAYS} يوم</button>` : ''}
+      <button class="btn btn-teal" onclick="renderActivityMonitor()">🔄 تحديث</button>
+    `)}
+    ${cloudMonitorPermDenied ? `
+      <div class="mon-rules-warn">
+        <div style="font-weight:900;font-size:14px;margin-bottom:4px">⚠️ خطوة واحدة لتفعيل التتبع اللحظي على Firebase</div>
+        <div>قاعدة بيانات Firebase ما زالت تستخدم القواعد القديمة ولم تُفتح بعد مسارات <code>presence</code> و <code>activityLog</code> وصلاحية <code>canViewActivityLog</code>.</div>
+        <div style="margin-top:6px"><b>الخطوات:</b> بعد مراجعتك لملف <code>database.rules.json</code>، انسخ محتواه إلى <b>Firebase Console ← Realtime Database ← Rules</b> واضغط <b>Publish</b>، ثم أعد تحميل الصفحة.</div>
+        <div style="margin-top:8px"><a class="btn btn-sm btn-amb" href="${fbRulesUrl}" target="_blank" rel="noopener">🔐 فتح قواعد Firebase Console</a></div>
+      </div>
+    ` : ''}
+    <div style="font-size:11.5px;color:#0f4c42;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:11px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <span>🛡️ <b>سياسة الأمان والاحتفاظ:</b> السجل محمي في Firebase ضد التعديل أو الحذف (Append-Only)، ولا يسجّل كلمات المرور أو النشاط خارج الموقع.</span>
+      <span class="badge b-ok">🗓️ مدة الاحتفاظ: ${ACTIVITY_RETENTION_DAYS} يوماً</span>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-box k-grn"><small>🟢 متصلون الآن</small><b>${onlineList.length}</b><div style="font-size:10px;color:var(--muted)">${totalSessions} جلسة مفتوحة</div></div>
+      <div class="kpi-box k-blu"><small>👥 الفريق المفعّل</small><b>${team.length}</b></div>
+      <div class="kpi-box k-teal"><small>⚡ عمليات اليوم</small><b>${todayLogs.length}</b></div>
+      <div class="kpi-box k-pur"><small>📝 إضافات وتعديلات اليوم</small><b>${todayDataLogs.length}</b></div>
+      <div class="kpi-box k-amb"><small>✅ اعتمادات وتصديرات اليوم</small><b>${todayAppExpLogs.length}</b></div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn ${monTab==='dashboard'?'act':''}" onclick="monTab='dashboard';renderActivityMonitor()">📊 لوحة المتابعة (Dashboard)</button>
+        <button class="tab-btn ${monTab==='presence'?'act':''}" onclick="monTab='presence';renderActivityMonitor()">🟢 المتصلون والجلسات (${onlineList.length}/${team.length})</button>
+        <button class="tab-btn ${monTab==='log'?'act':''}" onclick="monTab='log';renderActivityMonitor()">📜 سجل العمليات (${retentionLogs.length})</button>
+        <button class="tab-btn ${monTab==='summary'?'act':''}" onclick="monTab='summary';renderActivityMonitor()">📈 التوزيع حسب الشخص والقسم</button>
+      </div>
+      <div id="mon-body"></div>
+    </div>
+  `;
+
+  const body = document.getElementById('mon-body');
+
+  if (monTab === 'dashboard') {
+    const byUser = {}, bySec = {};
+    retentionLogs.filter(a => a.action !== 'nav').forEach(a => {
+      const uLbl = a.name || a.username || 'غير معروف';
+      byUser[uLbl] = (byUser[uLbl] || 0) + 1;
+      const sLbl = a.sectionLabel || a.section || 'النظام';
+      bySec[sLbl] = (bySec[sLbl] || 0) + 1;
+    });
+    const topUsers = Object.entries(byUser).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const topSecs = Object.entries(bySec).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const latestOps = retentionLogs.filter(a => a.action !== 'nav').slice(0, 8);
+
+    body.innerHTML = `
+      <div class="g2 report-charts" style="margin-bottom:14px">
+        <div class="card" style="margin:0;background:#f8faf9">
+          <div class="card-hd">👥 توزيع العمليات حسب الشخص</div>
+          <div class="chart-wrap"><canvas id="mon-ch-users"></canvas></div>
+        </div>
+        <div class="card" style="margin:0;background:#f8faf9">
+          <div class="card-hd">📂 توزيع العمليات حسب القسم</div>
+          <div class="chart-wrap"><canvas id="mon-ch-secs"></canvas></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card" style="margin:0">
+          <div class="card-hd">
+            <span>🟢 المتواجدون الآن (${onlineList.length})</span>
+            <button class="btn btn-sm btn-out" onclick="monTab='presence';renderActivityMonitor()">عرض كل الفريق ←</button>
+          </div>
+          ${onlineList.length ? onlineList.map(u => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--bdr);border-radius:11px;margin-bottom:7px;background:${u.liveState==='active'?'#f0fdf9':'#fffbeb'}">
+              <div style="min-width:0">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span class="live-dot ${u.liveState==='active'?'pulse':'idle'}"></span>
+                  <b style="color:var(--p)">${esc(u.name)}</b>
+                  <span class="badge b-odo" style="font-size:10px">${esc(CFG.roleLabels?.[u.role]||u.role)}</span>
+                  ${u.sessionsCount > 1 ? `<span class="badge b-inf" style="font-size:10px">${u.sessionsCount} جلسات</span>` : ''}
+                </div>
+                <div style="font-size:11.5px;color:#334155;margin-top:3px">📍 ${esc(u.openTabs.join(' · ') || u.appLabel || '—')} · ${esc(u.devicesSummary || u.device || '')}</div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:1px">⚡ ${esc(u.lastAction || '—')} · 🕒 ${esc(fmtRelTime(u.lastSeen))}</div>
+              </div>
+              <button class="btn btn-sm btn-teal" onclick="openUserActivityLog('${esc(u.username)}')">حركاته</button>
+            </div>
+          `).join('') : '<div style="text-align:center;color:var(--muted);padding:20px">لا يوجد مستخدمون متصلون حالياً</div>'}
+        </div>
+        <div class="card" style="margin:0">
+          <div class="card-hd">
+            <span>⚡ آخر الأنشطة والعمليات</span>
+            <button class="btn btn-sm btn-out" onclick="monTab='log';renderActivityMonitor()">السجل الكامل ←</button>
+          </div>
+          ${latestOps.length ? latestOps.map(a => {
+            const m = getActivityActionMeta(a.action);
+            return `<div class="act-item ${m.rowCls}" style="padding:8px 10px;margin-bottom:7px;cursor:pointer" onclick="openActivityDetailModal('${esc(a._eid)}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                <div><span class="badge ${m.cls}" style="font-size:10px">${m.lbl}</span> <b style="font-size:12px;color:var(--p)">${esc(a.name||a.username)}</b></div>
+                <span style="font-size:10.5px;color:var(--muted)">${esc(fmtRelTime(a.ts))}</span>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:var(--txt);margin-top:3px">${esc(a.summary)}</div>
+            </div>`;
+          }).join('') : '<div style="text-align:center;color:var(--muted);padding:20px">لا توجد عمليات مسجلة بعد</div>'}
+        </div>
+      </div>
+    `;
+
+    renderMonitorCharts(_seq, () => {
+      const c1 = document.getElementById('mon-ch-users');
+      if (c1) ACTIVE_CHARTS.push(new Chart(c1, {
+        type: 'bar',
+        data: { labels: topUsers.length ? topUsers.map(x => x[0]) : ['لا توجد بيانات'], datasets: [{ label: 'عدد العمليات', data: topUsers.length ? topUsers.map(x => x[1]) : [0], backgroundColor: '#0e7c7b', borderRadius: 6 }] },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      }));
+      const c2 = document.getElementById('mon-ch-secs');
+      if (c2) ACTIVE_CHARTS.push(new Chart(c2, {
+        type: 'doughnut',
+        data: { labels: topSecs.length ? topSecs.map(x => x[0]) : ['لا توجد بيانات'], datasets: [{ data: topSecs.length ? topSecs.map(x => x[1]) : [1], backgroundColor: ['#0b4a3e','#2563eb','#f59e0b','#7c3aed','#059669','#ef4444','#0ea5e9','#ea580c'] }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      }));
+    });
+  }
+
+  if (monTab === 'presence') {
+    body.innerHTML = `
+      <div class="pres-grid">
+        ${team.map(u => {
+          const st = u.liveState;
+          const stCls = st === 'active' ? 'is-online' : (st === 'idle' ? 'is-idle' : '');
+          const stBadge = st === 'active'
+            ? '<span class="badge b-ok">🟢 متصل ونشط</span>'
+            : (st === 'idle' ? '<span class="badge b-warn">🟡 فاتح النظام (خامل)</span>' : '<span class="badge b-odo">⚫ غير متصل</span>');
+          const unKey = String(u.username || '').toLowerCase();
+          const tCnt = todayCountByUser[unKey] || 0;
+          return `<div class="pres-card ${stCls}">
+            <div class="pres-card-top">
+              <div class="pres-user">
+                <div class="pres-av">${esc((u.name||'م').trim().slice(0,1))}<span class="av-dot"></span></div>
+                <div style="min-width:0">
+                  <div style="font-weight:900;font-size:13.5px;color:var(--p);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</div>
+                  <div style="font-size:11px;color:var(--muted)"><span dir="ltr">@${esc(u.username)}</span> · ${esc(CFG.roleLabels?.[u.role]||u.role)}</div>
+                </div>
+              </div>
+              ${stBadge}
+            </div>
+            <div class="pres-meta">
+              <div>📍 ${st !== 'offline' ? `التبويب المفتوح الآن: <b>${esc(u.openTabs.join(' · ') || u.appLabel || getAppDisplayLabel(u.app))}</b>` : `آخر تبويب مفتوح: <b>${esc(u.appLabel || '—')}</b>`}</div>
+              <div>⚡ آخر نشاط: <b>${esc(u.lastAction || 'لم يسجّل نشاط بعد')}</b></div>
+              ${u.sessionsCount > 1 ? `<div style="margin-top:3px"><span class="badge b-inf" style="font-size:10px">🖥️ ${u.sessionsCount} جلسات مفتوحة: ${esc(u.devicesSummary)}</span></div>` : ''}
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:3px;color:var(--muted);font-size:11px">
+                <span>${esc(u.devicesSummary || u.device || '')}</span>
+                <span>🕒 ${u.lastSeen ? `${esc(fmtRelTime(u.lastSeen))} (${esc(fmtFullDateTime(u.lastSeen))})` : 'لم يدخل بعد'}</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <span class="badge b-inf">عمليات اليوم: ${tCnt}</span>
+              <button class="btn btn-sm btn-teal" onclick="openUserActivityLog('${esc(u.username)}')">📜 عرض كل حركاته</button>
+            </div>
+          </div>`;
+        }).join('') || '<div style="text-align:center;color:var(--muted);padding:24px">لا يوجد مستخدمون مسجلون</div>'}
+      </div>
+    `;
+  }
+
+  if (monTab === 'log') {
+    body.innerHTML = `
+      <div class="filter-bar">
+        <input id="mon-q" style="flex:1;min-width:190px" placeholder="ابحث بالاسم، المعرّف، رقم الطلب، الصنف، أو تفاصيل التغيير..." value="${esc(monF.q)}" oninput="monF.q=this.value;debouncedDrawMonLog()">
+        <select onchange="monF.user=this.value;drawActivityLogList()">
+          <option value="all">كل المستخدمين</option>
+          ${[...userOptsMap.values()].map(u => `<option value="${esc(u.username)}" ${monF.user.toLowerCase()===u.username.toLowerCase()?'selected':''}>${esc(u.name)} (@${esc(u.username)})</option>`).join('')}
+        </select>
+        <select onchange="monF.action=this.value;drawActivityLogList()">
+          <option value="all" ${monF.action==='all'?'selected':''}>كل العمليات</option>
+          <option value="data_only" ${monF.action==='data_only'?'selected':''}>📝 العمليات الفعلية فقط (بدون التصفح)</option>
+          <option value="add" ${monF.action==='add'?'selected':''}>➕ إضافة بيانات</option>
+          <option value="edit" ${monF.action==='edit'?'selected':''}>✏️ تعديل بيانات</option>
+          <option value="delete" ${monF.action==='delete'?'selected':''}>🗑️ حذف بيانات</option>
+          <option value="approve" ${monF.action==='approve'?'selected':''}>✅ اعتماد / قرار</option>
+          <option value="export" ${monF.action==='export'?'selected':''}>📤 تصدير Excel / PDF</option>
+          <option value="import" ${monF.action==='import'?'selected':''}>📥 استيراد بيانات</option>
+          <option value="portal" ${monF.action==='portal'?'selected':''}>📝 بلاغات الموظفين</option>
+          <option value="task" ${monF.action==='task'?'selected':''}>⚡ تحديثات المهام</option>
+          <option value="user" ${monF.action==='user'?'selected':''}>👤 إدارة المستخدمين</option>
+          <option value="login" ${monF.action==='login'?'selected':''}>🔓 تسجيل الدخول</option>
+          <option value="logout" ${monF.action==='logout'?'selected':''}>🚪 تسجيل الخروج</option>
+          <option value="nav" ${monF.action==='nav'?'selected':''}>🧭 التنقل بين الأقسام</option>
+        </select>
+        <select onchange="monF.section=this.value;drawActivityLogList()">
+          <option value="all">كل الأقسام</option>
+          ${[...secOptsMap.entries()].map(([k, v]) => `<option value="${esc(k)}" ${monF.section===k?'selected':''}>${esc(v)}</option>`).join('')}
+        </select>
+        <select onchange="monF.range=this.value;if(this.value==='custom'){renderActivityMonitor();}else{drawActivityLogList();}">
+          <option value="today" ${monF.range==='today'?'selected':''}>اليوم فقط</option>
+          <option value="7d" ${monF.range==='7d'?'selected':''}>آخر 7 أيام</option>
+          <option value="30d" ${monF.range==='30d'?'selected':''}>آخر 30 يوم</option>
+          <option value="90d" ${monF.range==='90d'?'selected':''}>آخر ${ACTIVITY_RETENTION_DAYS} يوم</option>
+          <option value="custom" ${monF.range==='custom'?'selected':''}>فترة مخصصة (من – إلى)</option>
+          <option value="all" ${monF.range==='all'?'selected':''}>كل السجل المحمّل</option>
+        </select>
+        ${monF.range==='custom' ? `
+          <input type="date" style="width:auto" value="${esc(monF.from)}" onchange="monF.from=this.value;drawActivityLogList()" title="من تاريخ">
+          <input type="date" style="width:auto" value="${esc(monF.to)}" onchange="monF.to=this.value;drawActivityLogList()" title="إلى تاريخ">
+        ` : ''}
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span>إجمالي السجلات المعروضة: <b id="mon-log-cnt">0</b> (تحديث فوري لحظة بلحظة)</span>
+        ${monF.user!=='all'||monF.action!=='all'||monF.section!=='all'||monF.q||monF.range==='custom'?`<button class="btn btn-sm btn-out" onclick="monF={user:'all',action:'all',section:'all',range:'today',from:'',to:'',q:''};renderActivityMonitor()">مسح الفلاتر</button>`:''}
+      </div>
+      <div id="mon-log-body"></div>
+    `;
+    drawActivityLogList();
+  }
+
+  if (monTab === 'summary') {
+    const stats = {}, secStats = {};
+    team.forEach(u => {
+      const k = String(u.username || '').toLowerCase();
+      stats[k] = { u, total:0, adds:0, edits:0, deletes:0, approves:0, exports:0, logins:0, lastTs: u.lastSeen || 0 };
+    });
+    retentionLogs.forEach(a => {
+      const k = String(a.username || '').toLowerCase();
+      if (k) {
+        if (!stats[k]) stats[k] = { u: { username: a.username, name: a.name || a.username, role: a.role || 'staff', liveState: 'offline', appLabel: '' }, total:0, adds:0, edits:0, deletes:0, approves:0, exports:0, logins:0, lastTs:0 };
+        const st = stats[k];
+        st.total++;
+        if (a.action === 'add' || a.action === 'portal' || a.action === 'import') st.adds++;
+        else if (a.action === 'edit' || a.action === 'task') st.edits++;
+        else if (a.action === 'delete') st.deletes++;
+        else if (a.action === 'approve') st.approves++;
+        else if (a.action === 'export') st.exports++;
+        else if (a.action === 'login') st.logins++;
+        if ((Number(a.ts) || 0) > st.lastTs) st.lastTs = Number(a.ts) || 0;
+      }
+      if (a.action !== 'nav') {
+        const sk = a.sectionLabel || a.section || 'النظام';
+        if (!secStats[sk]) secStats[sk] = { label: sk, section: a.section || '', total:0, adds:0, edits:0, deletes:0, approves:0, exports:0 };
+        const ss = secStats[sk];
+        ss.total++;
+        if (a.action === 'add' || a.action === 'portal' || a.action === 'import') ss.adds++;
+        else if (a.action === 'edit' || a.action === 'task') ss.edits++;
+        else if (a.action === 'delete') ss.deletes++;
+        else if (a.action === 'approve') ss.approves++;
+        else if (a.action === 'export') ss.exports++;
+      }
+    });
+    const list = Object.values(stats).sort((a, b) => b.total - a.total);
+    const secList = Object.values(secStats).sort((a, b) => b.total - a.total);
+    body.innerHTML = `
+      <h4 style="color:var(--p);margin-bottom:8px">👥 توزيع العمليات حسب المستخدم</h4>
+      <div class="tbl-wrap" style="margin-bottom:16px"><table><thead><tr>
+        <th>المستخدم</th><th>الحالة الآن</th><th>التبويب المفتوح</th>
+        <th>➕ إضافة</th><th>✏️ تعديل</th><th>🗑️ حذف</th><th>✅ اعتماد</th><th>📤 تصدير</th><th>🔓 دخول</th><th>الإجمالي</th><th>آخر نشاط</th><th>عرض</th>
+      </tr></thead><tbody>
+        ${list.map(x => {
+          const st = x.u.liveState;
+          const badge = st === 'active' ? '<span class="badge b-ok">🟢 نشط</span>' : (st === 'idle' ? '<span class="badge b-warn">🟡 خامل</span>' : '<span class="badge b-odo">⚫ غير متصل</span>');
+          return `<tr>
+            <td><b>${esc(x.u.name)}</b><div style="font-size:10.5px;color:var(--muted)" dir="ltr">@${esc(x.u.username)}</div></td>
+            <td>${badge}</td>
+            <td>${esc(x.u.appLabel || '—')}</td>
+            <td><b style="color:var(--green)">${x.adds}</b></td>
+            <td><b style="color:var(--blue)">${x.edits}</b></td>
+            <td><b style="color:var(--red)">${x.deletes}</b></td>
+            <td><b style="color:var(--pur)">${x.approves}</b></td>
+            <td><b style="color:var(--teal)">${x.exports}</b></td>
+            <td>${x.logins}</td>
+            <td><b>${x.total}</b></td>
+            <td style="font-size:11px;color:var(--muted)">${x.lastTs ? esc(fmtRelTime(x.lastTs)) : '—'}</td>
+            <td><button class="btn btn-sm btn-teal" onclick="openUserActivityLog('${esc(x.u.username)}')">السجل</button></td>
+          </tr>`;
+        }).join('')}
+      </tbody></table></div>
+      <h4 style="color:var(--p);margin-bottom:8px">📂 توزيع العمليات حسب القسم</h4>
+      <div class="tbl-wrap"><table><thead><tr>
+        <th>القسم</th><th>➕ إضافة</th><th>✏️ تعديل</th><th>🗑️ حذف</th><th>✅ اعتماد</th><th>📤 تصدير</th><th>الإجمالي</th>
+      </tr></thead><tbody>
+        ${secList.map(s => `<tr>
+          <td><b>${esc(s.label)}</b></td>
+          <td style="color:var(--green);font-weight:800">${s.adds}</td>
+          <td style="color:var(--blue);font-weight:800">${s.edits}</td>
+          <td style="color:var(--red);font-weight:800">${s.deletes}</td>
+          <td style="color:var(--pur);font-weight:800">${s.approves}</td>
+          <td style="color:var(--teal);font-weight:800">${s.exports}</td>
+          <td><b>${s.total}</b></td>
+        </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:16px">لا توجد عمليات مسجلة بعد</td></tr>'}
+      </tbody></table></div>
+    `;
+  }
 }
 
 // =========================================================================
@@ -8765,6 +10487,7 @@ function renderSettings() {
               ${canViewAllTasks(u) ? '<span class="badge b-inf">👁️ كل المهام</span>' : '<span class="badge b-odo">مهامه فقط</span>'}
               ${canExcelExport(u) ? '<span class="badge b-ok">📤 تصدير</span>' : '<span class="badge b-odo">بدون تصدير</span>'}
               ${canExcelImport(u) ? '<span class="badge b-warn">📥 رفع شيت</span>' : '<span class="badge b-urg">🔒 منع الرفع</span>'}
+              ${canViewActivityLog(u) ? '<span class="badge b-pur">🛡️ سجل النشاط</span>' : ''}
             </td>
             <td>${mode==='request_only' ? '<span style="font-size:11px;color:var(--muted)">— غير متاح —</span>' : `<span class="badge b-inf">${appsCnt} / ${APPS.length} تطبيق ${Array.isArray(u.customApps)?'(مخصص)':''}</span>`}</td>
             <td><span class="badge ${u.active!==false?'b-ok':'b-urg'}">${u.active!==false?'مفعّل':'ملغى'}</span></td>
@@ -9009,13 +10732,17 @@ function openUserModal(idx) {
         <span>📤 صلاحية التصدير Export (سحب وتحميل شيتات وتقارير Excel فقط)</span>
         <input type="checkbox" id="us-excel-exp" style="width:20px;height:20px;margin:0;cursor:pointer" ${(isAdmin || (u && canExcelExport(u)))?'checked':''} ${isAdmin?'disabled':''}>
       </div>
-      <div class="switch-row" style="background:#fef2f2;border-color:#fecaca;margin-bottom:10px">
+      <div class="switch-row" style="background:#fef2f2;border-color:#fecaca;margin-bottom:8px">
         <span>📥 صلاحية الرفع والاستيراد Import (رفع شيتات Excel للنظام — مقفولة افتراضياً لحماية الداتا)</span>
         <input type="checkbox" id="us-excel-imp" style="width:20px;height:20px;margin:0;cursor:pointer" ${(isAdmin || (u && canExcelImport(u)))?'checked':''} ${isAdmin?'disabled':''}>
       </div>
+      <div class="switch-row" style="background:#f5f3ff;border-color:#ddd6fe;margin-bottom:10px">
+        <span>🛡️ صلاحية عرض سجل النشاط ولوحة المتابعة (View Activity Log — للمدير والمخولين فقط)</span>
+        <input type="checkbox" id="us-view-activity" style="width:20px;height:20px;margin:0;cursor:pointer" ${(isAdmin || (u && canViewActivityLog(u)))?'checked':''} ${isAdmin?'disabled':''}>
+      </div>
       <label style="margin-top:4px">التطبيقات والأيقونات التي تُفتح لهذا المستخدم داخل النظام:</label>
       <div class="apps-perm-grid">
-        ${APPS.map(a=>`<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px"><input type="checkbox" name="us-app" value="${a.id}" style="width:auto;margin:0" ${allowed.includes(a.id)||isAdmin?'checked':''} ${isAdmin?'disabled':''}>${a.name}</label>`).join('')}
+        ${APPS.filter(a=>a.id!=='activity_monitor').map(a=>`<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px"><input type="checkbox" name="us-app" value="${a.id}" style="width:auto;margin:0" ${allowed.includes(a.id)||isAdmin?'checked':''} ${isAdmin?'disabled':''}>${a.name}</label>`).join('')}
       </div>
     </div>
     <div id="us-reqonly-note" class="${curMode==='request_only'?'':'hidden'}" style="padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:#92400e;font-size:12px;font-weight:700;margin-bottom:12px">
