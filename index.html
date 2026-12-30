@@ -1078,6 +1078,42 @@ body.force-mobile .modal-box.modal-wide{max-width:410px}
 }
 body.force-mobile .tb-online-pill{padding:5px 8px;font-size:10.5px;gap:4px}
 
+.wo-draft-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:9px 12px;border-radius:11px;background:#eff6ff;border:1.5px solid #93c5fd;color:#1e3a8a;font-size:12px;font-weight:800;margin-bottom:10px}
+.wo-draft-banner.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.mat-q-box{border:1.5px solid var(--bdr);border-radius:12px;padding:11px 12px;margin-bottom:10px;background:#f8faf9}
+.mat-q-box.active{border-color:#0f766e;background:#f0fdfa}
+.mat-q-opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mat-q-btn{flex:1;min-width:140px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--bdr);background:#fff;color:var(--txt);font-weight:800;font-size:12.5px;cursor:pointer;text-align:center;transition:.15s}
+.mat-q-btn.act-yes{border-color:#0b4a3e;background:#0b4a3e;color:#fff}
+.mat-q-btn.act-no{border-color:#64748b;background:#475569;color:#fff}
+.stock-pick-row{display:grid;grid-template-columns:2fr .9fr .9fr .8fr auto;gap:6px;align-items:center;margin-bottom:6px;padding:7px;background:#fff;border:1px solid var(--bdr);border-radius:9px}
+.stock-pick-row input,.stock-pick-row select{margin:0;padding:6px 8px;font-size:12px}
+.pm-quick-card{background:linear-gradient(135deg,#f0fdf4,#f8fafc);border:1.5px solid #bbf7d0;border-radius:14px;padding:14px;margin-bottom:14px}
+.pm-pills-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pm-pill{padding:6px 11px;border-radius:9px;border:1.5px solid var(--bdr);background:#fff;color:var(--txt);font-size:12px;font-weight:800;cursor:pointer;transition:.15s}
+.pm-pill.act{background:var(--p);color:#fff;border-color:var(--p)}
+.pm-pill.preset{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}
+.pm-pill.preset.act{background:#0f766e;color:#fff;border-color:#0f766e}
+.pm-months-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.pm-m-card{padding:10px 8px;border-radius:12px;border:1.5px solid var(--bdr);background:#fff;cursor:pointer;text-align:center;transition:.15s}
+.pm-m-card:hover{border-color:var(--teal);transform:translateY(-1px)}
+.pm-m-card.act{border-color:var(--p);background:#ecfdf5;box-shadow:0 4px 12px rgba(11,74,62,.14)}
+.pm-m-card.cur-month{border-color:#f59e0b}
+.pm-weeks-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pm-week-box{border:1.5px solid var(--bdr);border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.pm-week-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 12px;background:#f8faf9;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.pm-week-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pm-task-item{border:1px solid var(--bdr);border-right:4px solid var(--teal);border-radius:10px;padding:9px 10px;background:#fcfdfd}
+.pm-task-item.done{border-right-color:var(--green);background:#f0fdf4}
+.pm-year-dot{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:6px;font-size:10px;font-weight:900;margin:1px}
+.pm-year-dot.sched{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+.pm-year-dot.done{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+@media(max-width:900px){.pm-months-grid{grid-template-columns:repeat(4,1fr)}.pm-weeks-grid{grid-template-columns:1fr}.stock-pick-row{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pm-months-grid{grid-template-columns:repeat(3,1fr)}}
+body.force-mobile .pm-months-grid{grid-template-columns:repeat(3,1fr)}
+body.force-mobile .pm-weeks-grid{grid-template-columns:1fr}
+body.force-mobile .stock-pick-row{grid-template-columns:1fr}
+
 @media print{
   .top-bar,.sub-hdr,.filter-bar,.btn,.no-print,.club-bg-fixed,.club-bg-tint,.mobile-bottom-nav,.toast{display:none!important}
   body,.ws-shell{background:#fff!important;box-shadow:none!important;padding:0!important;margin:0!important}
@@ -1390,7 +1426,207 @@ const CLOUD_CONFIG = {"apiKey":"AIzaSyB3FWF7I49c0ICAOPPedPitJOjN4ymlZm0","authDo
 const COLLECTION_PERMISSIONS = {"workOrders":{"r":["dashboard","workorders","newreport","preventive","inspections","deferred","reports","team","assets","qrscan","sync","rm_tasks"],"w":["workorders","newreport","preventive","inspections","deferred","sync","rm_tasks"]},"invTxns":{"r":["dashboard","warehouses","movements","audit","purchases","reports","sync"],"w":["movements","purchases","sync","warehouses"]},"custodies":{"r":["custody","reports","sync"],"w":["custody","sync"]},"suppliers":{"r":["suppliers","purchases","reports","sync"],"w":["suppliers","sync"]},"followups":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"areaChecks":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"auditCounts":{"r":["audit","warehouses","reports","sync"],"w":["audit","sync"]},"assets":{"r":["assets","qrscan","workorders","newreport","preventive","reports","sync"],"w":["assets","sync"]},"lists":{"r":[],"w":["settings","sync"]},"pmSchedules":{"r":["preventive","dashboard","reports","sync"],"w":["preventive","sync"]},"deferred":{"r":["deferred","dashboard","reports","sync"],"w":["deferred","sync"]},"assetLogs":{"r":["assets","qrscan","reports","sync"],"w":["assets","workorders","sync"]},"techRatings":{"r":["team","reports","sync","rm_tasks"],"w":["team","sync"]},"notifications":{"r":[],"w":[]}};
 let cloudApp, cloudAuth, cloudDB, cloudProfile=null, cloudReady=false, cloudQueue=Promise.resolve(), cloudPending=0, cloudBlocked=false;
 let cloudRev={}, cloudDesired={}, cloudConfigRev=0, cloudConfigDesired='', profileRef=null;
-let cloudWatchers=[],cloudInboxBusy=false;function cloudUnwatch(){for(const f of cloudWatchers.splice(0))f();}function safeRefresh(){return !cloudPending&&!cloudBlocked&&document.getElementById('modal-bg').classList.contains('hidden')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);}
+let cloudWatchers=[],cloudInboxBusy=false,cloudWODrafts={},cloudCountersCache={},_myDraftLock=null,_woDraftCleanups=[];
+function cloudUnwatch(){for(const f of cloudWatchers.splice(0))f();stopWODraftsWatch();}
+function stopWODraftsWatch(){for(const f of _woDraftCleanups.splice(0))f();cloudWODrafts={};}
+function startWODraftsWatch(){
+  stopWODraftsWatch();
+  if(!cloudDB||!cloudCan('workOrders',true))return;
+  try{
+    const ref=cloudDB.ref('woDrafts');
+    const cb=s=>{cloudWODrafts=s.val()||{};refreshOpenOrderDraftPreview();};
+    ref.on('value',cb,()=>{});
+    _woDraftCleanups.push(()=>ref.off('value',cb));
+  }catch(_e){}
+  try{
+    const yr=String(new Date().getFullYear());
+    ['cmr','rm'].forEach(kind=>{
+      const cRef=cloudDB.ref('counters/'+kind+'_'+yr);
+      const cCb=s=>{const v=Number(s.val());if(Number.isFinite(v)&&v>0){cloudCountersCache[kind+'_'+yr]=v;refreshOpenOrderDraftPreview();}};
+      cRef.on('value',cCb,()=>{});
+      _woDraftCleanups.push(()=>cRef.off('value',cCb));
+    });
+  }catch(_e){}
+}
+function getActiveWODrafts(kind, year){
+  const now=Date.now(), out=[];
+  Object.entries(cloudWODrafts||{}).forEach(([uid, sessMap])=>{
+    if(!sessMap||typeof sessMap!=='object')return;
+    Object.entries(sessMap).forEach(([sid, d])=>{
+      if(!d||d.kind!==kind||String(d.year)!==String(year))return;
+      const ts=Number(d.openedAt)||0;
+      if(ts && (now - ts) > 30*60000)return;
+      out.push({...d, uid, sid, openedAt:ts});
+    });
+  });
+  out.sort((a,b)=>(a.openedAt-b.openedAt)||String(a.sid).localeCompare(String(b.sid)));
+  return out;
+}
+function startWODraftLock(kind, year){
+  stopWODraftLock();
+  if(!cloudDB||!cloudAuth?.currentUser||!cloudCan('workOrders',true))return;
+  const uid=cloudAuth.currentUser.uid, sid=CLOUD_SESSION_ID, yr=String(year||new Date().getFullYear());
+  const openedAt=Date.now();
+  _myDraftLock={kind, year:yr, uid, sid, openedAt};
+  const payload={kind, year:yr, username:String(CURRENT_USER?.username||''), name:String(CURRENT_USER?.name||CURRENT_USER?.username||'مستخدم'), openedAt};
+  try{
+    const ref=cloudDB.ref('woDrafts/'+uid+'/'+sid);
+    try{ref.onDisconnect().remove().catch(()=>{});}catch(_e){}
+    ref.set(payload).catch(()=>{});
+  }catch(_e){}
+  cloudWODrafts[uid]=cloudWODrafts[uid]||{};
+  cloudWODrafts[uid][sid]=payload;
+}
+function stopWODraftLock(){
+  const cur=_myDraftLock;
+  _myDraftLock=null;
+  if(!cur)return;
+  try{if(cloudWODrafts[cur.uid])delete cloudWODrafts[cur.uid][cur.sid];}catch(_e){}
+  if(cloudDB){
+    try{
+      const ref=cloudDB.ref('woDrafts/'+cur.uid+'/'+cur.sid);
+      try{ref.onDisconnect().cancel().catch(()=>{});}catch(_e){}
+      ref.remove().catch(()=>{});
+    }catch(_e){}
+  }
+}
+function getLocalMaxSeq(kind, year){
+  const yr=String(year||new Date().getFullYear());
+  const prefix=kind==='cmr'?'CMR':'RM';
+  const re=new RegExp('^'+prefix+'-(\\d+)\\/'+yr+'$','i');
+  let mx=0;
+  const check=val=>{
+    const m=String(val||'').trim().match(re);
+    if(m){const n=parseInt(m[1],10);if(!isNaN(n)&&n>mx)mx=n;}
+  };
+  (DB.workOrders||[]).forEach(w=>{check(w.id);if(kind==='rm')check(w.reportId);});
+  if(kind==='rm')(ownPortalRequests||[]).forEach(w=>{check(w.id);check(w.reportId);});
+  return mx;
+}
+function getPreviewOrderInfo(kind, reqDate){
+  const yr=(reqDate&&/^\d{4}/.test(String(reqDate)))?String(reqDate).slice(0,4):String(new Date().getFullYear());
+  const prefix=kind==='cmr'?'CMR':'RM';
+  const localMax=getLocalMaxSeq(kind, yr);
+  const cachedMax=Number(cloudCountersCache[kind+'_'+yr])||0;
+  const base=Math.max(localMax, cachedMax);
+  const myUid=cloudAuth?.currentUser?.uid||'';
+  const mySid=CLOUD_SESSION_ID;
+  const allDrafts=getActiveWODrafts(kind, yr);
+  const others=allDrafts.filter(d=>!(d.uid===myUid && d.sid===mySid));
+  const myTs=_myDraftLock?.openedAt || Date.now();
+  const priorOthers=others.filter(d=>d.openedAt < myTs || (d.openedAt === myTs && String(d.sid) < String(mySid)));
+  const seq=base + 1 + priorOthers.length;
+  return {
+    year:yr,
+    baseNextId:`${prefix}-${String(base+1).padStart(4,'0')}/${yr}`,
+    previewId:`${prefix}-${String(seq).padStart(4,'0')}/${yr}`,
+    otherDrafts:others,
+    priorCount:priorOthers.length
+  };
+}
+function refreshOpenOrderDraftPreview(){
+  if(!_myDraftLock)return;
+  const info=getPreviewOrderInfo(_myDraftLock.kind, _myDraftLock.year+'-01-01');
+  const inp=document.getElementById('wo-id');
+  if(inp && !_woWizardExistingId){
+    const curVal=(inp.value||'').trim();
+    if(!curVal || /^(CMR|RM)-\d+\/\d{4}$/i.test(curVal)) inp.value=info.previewId;
+  }
+  const compIdEl=document.getElementById('comp-next-cmr');
+  if(compIdEl) compIdEl.innerHTML=fmtWOId(info.previewId);
+  const banner=document.getElementById('wo-draft-live-banner');
+  if(banner){
+    if(info.otherDrafts.length){
+      const names=[...new Set(info.otherDrafts.map(d=>d.name||d.username))].join('، ');
+      banner.className='wo-draft-banner warn';
+      banner.innerHTML=`<span>👥 يوجد مستخدم آخر فاتح شاشة التسجيل حالياً: <b>${esc(names)}</b> — الرقم المتوقع لك: <b>${esc(info.previewId)}</b> (ولو خرج بدون حفظ ستحصل تلقائياً على <b>${esc(info.baseNextId)}</b> لحظة الحفظ)</span>`;
+    }else{
+      banner.className='wo-draft-banner';
+      banner.innerHTML=`<span>🔢 الترقيم التسلسلي التلقائي نشط — الرقم القادم: <b>${esc(info.previewId)}</b> (يُحجز ويُعتمد نهائياً عند الضغط على حفظ لمنع أي تكرار أو فراغ)</span>`;
+    }
+  }
+}
+async function allocateAtomicOrderId(kind, reqDate){
+  const yr=(reqDate&&/^\d{4}/.test(String(reqDate)))?String(reqDate).slice(0,4):String(new Date().getFullYear());
+  const prefix=kind==='cmr'?'CMR':'RM';
+  let baseMax=Math.max(getLocalMaxSeq(kind, yr), Number(cloudCountersCache[kind+'_'+yr])||0);
+  if(cloudDB && cloudAuth?.currentUser){
+    try{
+      const cRef=cloudDB.ref('counters/'+kind+'_'+yr);
+      const res=await cRef.transaction(cur=>{
+        const curN=Number(cur)||0;
+        const nextN=Math.max(curN, baseMax) + 1;
+        return nextN;
+      });
+      if(res && res.committed && res.snapshot){
+        const val=Number(res.snapshot.val());
+        if(Number.isFinite(val) && val >= 1){
+          cloudCountersCache[kind+'_'+yr]=val;
+          return `${prefix}-${String(val).padStart(4,'0')}/${yr}`;
+        }
+      }
+    }catch(_txErr){
+      try{
+        if(cloudCan('workOrders')){
+          const s=(await cloudDB.ref('data/workOrders').once('value')).val();
+          if(s && typeof s.json==='string'){
+            const arr=JSON.parse(s.json);
+            const re=new RegExp('^'+prefix+'-(\\d+)\\/'+yr+'$','i');
+            (arr||[]).forEach(w=>{
+              const m1=String(w?.id||'').trim().match(re);
+              if(m1){const n=parseInt(m1[1],10);if(!isNaN(n)&&n>baseMax)baseMax=n;}
+              if(kind==='rm'){
+                const m2=String(w?.reportId||'').trim().match(re);
+                if(m2){const n=parseInt(m2[1],10);if(!isNaN(n)&&n>baseMax)baseMax=n;}
+              }
+            });
+          }
+        }
+      }catch(_e2){}
+    }
+  }
+  const nextVal=baseMax+1;
+  cloudCountersCache[kind+'_'+yr]=nextVal;
+  return `${prefix}-${String(nextVal).padStart(4,'0')}/${yr}`;
+}
+function mergeArrayCollection(k, baseArr, localArr, serverArr){
+  const keyOf=(item, idx)=>{
+    if(!item||typeof item!=='object')return '__idx_'+idx;
+    if(item.id!==undefined && item.id!==null && String(item.id).trim()!=='') return 'id:'+String(item.id).trim();
+    return 'raw:'+JSON.stringify(item);
+  };
+  const baseMap=new Map(), localMap=new Map();
+  baseArr.forEach((it,i)=>baseMap.set(keyOf(it,i), it));
+  localArr.forEach((it,i)=>localMap.set(keyOf(it,i), it));
+  const convertedReportIds=new Set();
+  if(k==='workOrders'){
+    localArr.forEach(w=>{
+      if(w && w.reportId && String(w.reportId).trim()!==String(w.id||'').trim()){
+        const rKey='id:'+String(w.reportId).trim();
+        if(baseMap.has(rKey)) convertedReportIds.add(rKey);
+      }
+    });
+  }
+  const deletedKeys=new Set();
+  for(const bk of baseMap.keys()){
+    if(!localMap.has(bk) && !convertedReportIds.has(bk)) deletedKeys.add(bk);
+  }
+  const merged=serverArr.map(x=>cloudClone(x));
+  const findIdxByKey=(arr, key)=>arr.findIndex((it,i)=>keyOf(it,i)===key);
+  for(let i=merged.length-1; i>=0; i--){
+    const mk=keyOf(merged[i], i);
+    if(deletedKeys.has(mk) || convertedReportIds.has(mk)) merged.splice(i, 1);
+  }
+  for(const [lk, lItem] of localMap.entries()){
+    const bItem=baseMap.get(lk);
+    const changed=!bItem || cloudJSON(bItem)!==cloudJSON(lItem);
+    if(!changed) continue;
+    const sIdx=findIdxByKey(merged, lk);
+    if(sIdx>-1) merged[sIdx]=cloudClone(lItem);
+    else merged.push(cloudClone(lItem));
+  }
+  return merged;
+}function safeRefresh(){return !cloudPending&&!cloudBlocked&&document.getElementById('modal-bg').classList.contains('hidden')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName);}
 function cloudWatchCollection(k){
   return new Promise((resolve,reject)=>{
     const ref=cloudDB.ref('data/'+k);
@@ -1516,13 +1752,14 @@ async function cloudLoadUser(user){
  applyVisuals();cloudStatus('Firebase متصل');updateNotifBadge();
  startCloudPresence();
  startCloudMonitorWatch();
+ startWODraftsWatch();
  routeAfterCloudLogin();
  profileRef=cloudDB.ref('members/'+user.uid);profileRef.on('value',s=>{const x=s.val();if(!x||x.active!==true||x.mustChange===true||x.role!==cloudProfile?.role||cloudJSON(x.apps||{})!==cloudJSON(cloudProfile?.apps||{})||getUserAccessMode(x)!==getUserAccessMode(cloudProfile)||!!x.canAssignTasks!==!!cloudProfile?.canAssignTasks||!!x.canViewAllTasks!==!!cloudProfile?.canViewAllTasks||!!x.canViewActivityLog!==!!cloudProfile?.canViewActivityLog||!!x.canExcelIO!==!!cloudProfile?.canExcelIO||!!x.canExcelExport!==!!cloudProfile?.canExcelExport||!!x.canExcelImport!==!!cloudProfile?.canExcelImport){cloudAuth.signOut();}});
  if(['manager','supervisor'].includes(p.role)){syncAssignmentIndex(DB.workOrders);cloudWatch();}
  watchOwnPortalRequests();
  logCloudActivity({action:'login', section:'auth', sectionLabel:'تسجيل الدخول', summary:`سجّل الدخول إلى النظام (${getDeviceLabel()})`, details:`الدور: ${CFG.roleLabels?.[p.role]||p.role}`});
 }
-function cloudExitUI(){stopCloudPresence(false);stopCloudMonitorWatch();unwatchNotices();cloudUnwatch();unwatchPortal();if(profileRef)profileRef.off();profileRef=null;cloudReady=false;CURRENT_USER=null;CURRENT_APP='home';cloudProfile=null;cloudReset();destroyCharts();for(const id of ['online-pop','tb-online-pill','tasks-pop','notif-pop','user-pop','top-bar','mobile-bottom-nav','portal-choice-screen','home-launcher','workspace'])document.getElementById(id)?.classList.add('hidden');closeModal();document.getElementById('entry-screen').classList.remove('hidden');document.getElementById('l-pass').value='';setLoginBusy(false,'');}
+function cloudExitUI(){stopWODraftLock();stopWODraftsWatch();stopCloudPresence(false);stopCloudMonitorWatch();unwatchNotices();cloudUnwatch();unwatchPortal();if(profileRef)profileRef.off();profileRef=null;cloudReady=false;CURRENT_USER=null;CURRENT_APP='home';cloudProfile=null;cloudReset();destroyCharts();for(const id of ['online-pop','tb-online-pill','tasks-pop','notif-pop','user-pop','top-bar','mobile-bottom-nav','portal-choice-screen','home-launcher','workspace'])document.getElementById(id)?.classList.add('hidden');closeModal();document.getElementById('entry-screen').classList.remove('hidden');document.getElementById('l-pass').value='';setLoginBusy(false,'');}
 async function doLogin(){
  const btn=document.getElementById('l-submit-btn');
  if(btn&&btn.disabled)return;
@@ -1538,11 +1775,12 @@ function saveAll(){
  invalidateStockCache();
  if(typeof updateMyTasksBadge==='function')updateMyTasksBadge();
  if(!cloudReady||!CURRENT_USER||cloudBlocked){cloudStatus('لم يتم الحفظ: سجّل الدخول أو اسحب التحديثات أولاً',true);return Promise.resolve(false);} for(const k of Object.keys(COLLECTION_PERMISSIONS)){if(cloudCan(k)&&!cloudCan(k,true)&&cloudJSON(DB[k])!==cloudDesired[k]){DB[k]=JSON.parse(cloudDesired[k]);cloudStatus('ليس لديك صلاحية تعديل هذه البيانات',true);toast('غير مصرح بتعديل هذه البيانات',false);return Promise.resolve(false);}}
- const delta={}, pendingAuditLogs=[];let cfg=null;
+ const delta={}, baseSnapshot={}, pendingAuditLogs=[];let cfg=null;
  for(const k of Object.keys(COLLECTION_PERMISSIONS)){
   if(!cloudCan(k,true))continue;
   const rawJ=cloudJSON(DB[k]);
   if(rawJ!==cloudDesired[k]){
+   baseSnapshot[k]=cloudDesired[k]||'[]';
    try{const lg=auditAndStampCollectionChange(k, cloudDesired[k], DB[k]);if(lg&&lg.length)pendingAuditLogs.push(...lg);}catch(_e){}
    const j=cloudJSON(DB[k]);
    delta[k]=j;cloudDesired[k]=j;
@@ -1559,7 +1797,34 @@ function saveAll(){
  cloudPending++;cloudStatus('جارٍ الحفظ على Firebase...');
  cloudQueue=cloudQueue.then(async()=>{
  if(cloudBlocked)return false;
- for(const [k,json] of Object.entries(delta)){const prev=cloudRev[k]||0;try{await cloudDB.ref('data/'+k).set({rev:prev+1,json});}catch(e){throw Error('لم يتم حفظ '+k+'؛ قد تكون هناك نسخة أحدث أو صلاحيات غير كافية. اسحب التحديثات.');}cloudRev[k]=prev+1;}
+ for(const [k,json] of Object.entries(delta)){
+  let curJson=json, curRev=cloudRev[k]||0, saved=false;
+  for(let attempt=1; attempt<=4 && !saved; attempt++){
+   try{
+    await cloudDB.ref('data/'+k).set({rev:curRev+1,json:curJson});
+    cloudRev[k]=curRev+1;
+    cloudDesired[k]=curJson;
+    delta[k]=curJson;
+    if(curJson!==json){
+     DB[k]=JSON.parse(curJson);
+     if(k==='invTxns')invalidateStockCache();
+    }
+    saved=true;
+   }catch(e){
+    if(!Array.isArray(SEED_DB[k])||attempt>=4)break;
+    try{
+     const snap=(await cloudDB.ref('data/'+k).once('value')).val();
+     if(!snap||typeof snap.json!=='string'||(snap.rev||0)<=curRev)break;
+     const srvArr=JSON.parse(snap.json), baseArr=JSON.parse(baseSnapshot[k]||'[]'), locArr=JSON.parse(curJson);
+     if(!Array.isArray(srvArr)||!Array.isArray(baseArr)||!Array.isArray(locArr))break;
+     const merged=mergeArrayCollection(k, baseArr, locArr, srvArr);
+     curJson=cloudJSON(merged);
+     curRev=snap.rev||0;
+    }catch(_me){break;}
+   }
+  }
+  if(!saved)throw Error('لم يتم حفظ '+k+'؛ قد تكون هناك نسخة أحدث أو صلاحيات غير كافية. اسحب التحديثات.');
+ }
  if(cfg){const prev=cloudConfigRev;try{await cloudDB.ref('config').set({rev:prev+1,json:cfg});}catch(e){throw Error('تعارض في الإعدادات أو صلاحيات غير كافية');}cloudConfigRev=prev+1;}
  if(canManageSettings(cloudProfile)&&(delta.lists||delta.assets||cfg)){await publishCloudPublicMeta();}
  if(delta.workOrders&&['manager','supervisor'].includes(cloudProfile.role)){await syncAssignmentIndex(JSON.parse(delta.workOrders));await mirrorPortalStatuses(JSON.parse(delta.workOrders));const u={};JSON.parse(delta.workOrders).filter(w=>/^[a-f0-9]{32}$/.test(w.publicTicket||'')).forEach(w=>u[w.publicTicket]={status:String(w.status||'قيد المراجعة'),updatedAt:Date.now()});if(Object.keys(u).length)await cloudDB.ref('publicStatus').update(u);}
@@ -1569,7 +1834,7 @@ function saveAll(){
 }
 async function pushCloudSilent(){return saveAll();}
 async function pullFromCloud(){if(!cloudAuth?.currentUser||!cloudReady)return toast('سجّل الدخول أولاً',false);await cloudQueue;if(cloudBlocked&&!confirm('استبدال التغييرات المحلية غير المحفوظة ببيانات السيرفر؟'))return;try{await cloudLoadUser(cloudAuth.currentUser);toast('تم سحب بيانات السيرفر');}catch(e){toast(e.message,false);}}
-async function cloudImportInbox(preVal){if(cloudInboxBusy||!cloudCan('workOrders',true)||cloudBlocked)return;cloudInboxBusy=true;try{const I=(preVal!==undefined?preVal:(await cloudDB.ref('publicInbox').once('value')).val())||{};let changed=false;for(const [ticket,v] of Object.entries(I)){if(!/^[a-f0-9]{32}$/.test(ticket)||DB.workOrders.some(w=>w.publicTicket===ticket))continue;const id=nextWOId();DB.workOrders.push({id,publicTicket:ticket,type:v.type,cat2:'الصيانة',desc:v.desc,tech:'',phone:'',opinion:'',dept:v.dept,loc:v.loc,reqDate:v.today,pri:v.pri,dueDate:calcDueDate(v.today,v.pri),status:'لم تتم الصيانة',doneDate:'',labor:0,matCost:0,totalCost:0,requester:v.req,requesterPhone:v.phone||'',receiver:'',invoiceNo:'',invoiceUrl:'',supplier:'',assetId:v.assetId||'',workType:'تفاعلية',imgBefore:'',imgAfter:'',rating:0,ratingNote:'',comments:[]});changed=true;}if(changed){await saveAll();if(!cloudBlocked){scheduleCloudRefresh();toast('تم استلام البلاغات الجديدة');}}}catch(e){cloudStatus('لم يتم سحب البلاغات الجديدة',true);}finally{cloudInboxBusy=false;}}
+async function cloudImportInbox(preVal){if(cloudInboxBusy||!cloudCan('workOrders',true)||cloudBlocked)return;cloudInboxBusy=true;try{const I=(preVal!==undefined?preVal:(await cloudDB.ref('publicInbox').once('value')).val())||{};let changed=false;for(const [ticket,v] of Object.entries(I)){if(!/^[a-f0-9]{32}$/.test(ticket)||DB.workOrders.some(w=>w.publicTicket===ticket))continue;const id=await allocateAtomicOrderId('rm',v.today);DB.workOrders.push({id,reportId:id,publicTicket:ticket,type:v.type,cat2:'الصيانة',desc:v.desc,tech:'',phone:'',opinion:'',dept:v.dept,loc:v.loc,reqDate:v.today,pri:v.pri,dueDate:calcDueDate(v.today,v.pri),status:'لم تتم الصيانة',doneDate:'',labor:0,matCost:0,totalCost:0,requester:v.req,requesterPhone:v.phone||'',receiver:'',invoiceNo:'',invoiceUrl:'',supplier:'',assetId:v.assetId||'',workType:'تفاعلية',imgBefore:'',imgAfter:'',rating:0,ratingNote:'',comments:[]});changed=true;}if(changed){await saveAll();if(!cloudBlocked){scheduleCloudRefresh();toast('تم استلام البلاغات الجديدة');}}}catch(e){cloudStatus('لم يتم سحب البلاغات الجديدة',true);}finally{cloudInboxBusy=false;}}
 async function submitPublicFault(today){
  const v=id=>document.getElementById(id).value.trim();const req=v('pub-req'),loc=v('pub-loc'),desc=v('pub-desc');if(!req||!loc||!desc)return toast('أكمل الاسم والمكان ووصف العطل',false);if(!cloudDB)return toast('الخادم غير متاح',false);
  const ticket=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1790,7 +2055,7 @@ function buildWAFaultUrl(phone, item, forRequester=false){
 async function submitFaultPortal(today){
  if(!CURRENT_USER||!canAccessRequestPortal(CURRENT_USER))return toast('يرجى تسجيل الدخول بصلاحية تقديم البلاغات',false);
  const val=id=>document.getElementById(id).value.trim(),req=val('pub-req'),loc=val('pub-loc'),desc=val('pub-desc');if(!req||!loc||!desc)return toast('أكمل الاسم والمكان ووصف العطل',false);
- const uid=cloudAuth.currentUser.uid,ticket=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''),id='RQ-'+ticket.slice(0,10),pri=val('pub-pri');
+ const uid=cloudAuth.currentUser.uid,ticket=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''),id=await allocateAtomicOrderId('rm',today),pri=val('pub-pri');
  const item={id,portalUid:uid,portalTicket:ticket,createdBy:CURRENT_USER.username,requester:req,requesterPhone:val('pub-ph'),loc,desc,type:val('pub-type')||'عامة',dept:val('pub-dept')||'الصيانة',pri,assetId:val('pub-ast'),reqDate:today,status:'لم تتم الصيانة',createdAt:Date.now()};
  try{
   await cloudDB.ref('portalRequests/'+uid+'/'+ticket).set(item);
@@ -1815,7 +2080,7 @@ async function submitFaultPortal(today){
 }
 async function cloudImportPortalInbox(preVal){
  if(portalBusy||cloudBlocked||!cloudCan('workOrders',true)||!['manager','supervisor'].includes(CURRENT_USER?.role))return;portalBusy=true;
- try{const users=(preVal!==undefined?preVal:(await cloudDB.ref('portalRequests').once('value')).val())||{};let changed=false;for(const [uid,group]of Object.entries(users))for(const[ticket,v]of Object.entries(group||{})){if(!/^[a-f0-9]{32}$/.test(ticket)||DB.workOrders.some(x=>x.portalTicket===ticket)||v.imported===true)continue;const id=nextWOId(v.reqDate);DB.workOrders.push({...v,id,portalUid:uid,portalTicket:ticket,cat2:'الصيانة',tech:'',phone:'',opinion:'',dueDate:calcDueDate(v.reqDate,v.pri),doneDate:'',labor:0,matCost:0,totalCost:0,receiver:'',invoiceNo:'',invoiceUrl:'',supplier:'',workType:'تفاعلية',imgBefore:'',imgAfter:'',rating:0,ratingNote:'',comments:[]});changed=true;}if(changed){await saveAll();if(!cloudBlocked){await mirrorPortalStatuses(DB.workOrders);scheduleCloudRefresh();toast('تم استلام بلاغات الموظفين الجديدة');}}}catch(e){cloudStatus('تعذر سحب بلاغات الموظفين',true);}finally{portalBusy=false;}
+ try{const users=(preVal!==undefined?preVal:(await cloudDB.ref('portalRequests').once('value')).val())||{};let changed=false;for(const [uid,group]of Object.entries(users))for(const[ticket,v]of Object.entries(group||{})){if(!/^[a-f0-9]{32}$/.test(ticket)||DB.workOrders.some(x=>x.portalTicket===ticket)||v.imported===true)continue;const keepRm=/^RM-\d+\/\d{4}$/i.test(String(v.id||'').trim())&&!DB.workOrders.some(x=>String(x.id)===String(v.id)||String(x.reportId||'')===String(v.id));const id=keepRm?String(v.id).trim():await allocateAtomicOrderId('rm',v.reqDate);DB.workOrders.push({...v,id,reportId:id,portalUid:uid,portalTicket:ticket,cat2:'الصيانة',tech:'',phone:'',opinion:'',dueDate:calcDueDate(v.reqDate,v.pri),doneDate:'',labor:0,matCost:0,totalCost:0,receiver:'',invoiceNo:'',invoiceUrl:'',supplier:'',workType:'تفاعلية',imgBefore:'',imgAfter:'',rating:0,ratingNote:'',comments:[]});changed=true;}if(changed){await saveAll();if(!cloudBlocked){await mirrorPortalStatuses(DB.workOrders);scheduleCloudRefresh();toast('تم استلام بلاغات الموظفين الجديدة');}}}catch(e){cloudStatus('تعذر سحب بلاغات الموظفين',true);}finally{portalBusy=false;}
 }
 
 let taskImportBusy=false;
@@ -1828,7 +2093,7 @@ async function queueOwnTaskUpdate(id,status,note=''){const w=DB.workOrders.find(
 function applyQueuedTaskUpdate(w,v,tid){if(!w||!TASK_STATUS_ALLOWED.includes(v.status)||String(w.assignedTo||'').trim().toLowerCase()!==v.username||String(w.assignedAt||'')!==v.assignedAt)return false;w.appliedStaffUpdates=w.appliedStaffUpdates||[];if(w.appliedStaffUpdates.includes(tid))return true;w.status=v.status;const now=new Date(v.createdAt||Date.now());if(v.status==='تم البدء'&&!w.startedAt)w.startedAt=now.toLocaleString('ar-EG');if(v.status==='تمت الصيانة'){if(!w.doneDate)w.doneDate=now.toISOString().slice(0,10);if(v.note)w.opinion=v.note;}if(v.status==='جاري شراء قطع الغيار'&&v.note)w.partsNote=v.note;if(v.status==='مرفوض'){w.rejectReason=v.note;w.opinion='مرفوض: '+v.note;}if(v.status==='معلق'&&v.note)w.opinion=v.note;w.statusHistory=w.statusHistory||[];w.statusHistory.unshift({status:v.status,note:v.note||'',by:w.assignedName||v.username,username:v.username,time:now.toLocaleString('ar-EG')});w.appliedStaffUpdates.push(tid);return true;}
 async function cloudImportTaskUpdates(preVal){if(taskImportBusy||!mayImportTasks()||!safeRefresh())return;taskImportBusy=true;try{const groups=(preVal!==undefined?preVal:(await cloudDB.ref('taskUpdates').once('value')).val())||{},all=[];for(const [uid,entries]of Object.entries(groups))for(const [tid,v]of Object.entries(entries||{})){if(v.processed===true)continue;all.push({uid,tid,v});}all.sort((a,b)=>a.v.createdAt-b.v.createdAt);const results={};let change=false;for(const {uid,tid,v}of all){const w=DB.workOrders.find(x=>String(x.id)===String(v.workOrderId));const applied=applyQueuedTaskUpdate(w,v,tid);if(applied)change=true;results[uid+'/'+tid+'/processed']=true;results[uid+'/'+tid+'/result']=applied?'applied':'stale';}if(change){const ok=await saveAll();if(!ok||cloudBlocked)return;}if(Object.keys(results).length)await cloudDB.ref('taskUpdates').update(results);if(change){scheduleCloudRefresh();toast('تمت مزامنة تحديثات المهام');}}catch(e){cloudStatus('تعذر مزامنة تحديثات المهام',true);}finally{taskImportBusy=false;}}
 
-async function mirrorPortalStatuses(records){if(!['manager','supervisor'].includes(cloudProfile?.role))return;const updates={};for(const w of records){if(!w.portalUid||!w.portalTicket)continue;const x=w.portalUid+'/'+w.portalTicket;updates[x+'/id']=String(w.id);updates[x+'/status']=String(w.status||'لم تتم الصيانة');updates[x+'/doneDate']=String(w.doneDate||'');updates[x+'/assignedName']=String(w.assignedName||w.tech||'');updates[x+'/opinion']=String(w.opinion||'');updates[x+'/partsNote']=String(w.partsNote||'');updates[x+'/rejectReason']=String(w.rejectReason||'');updates[x+'/imported']=true;}if(Object.keys(updates).length)await cloudDB.ref('portalRequests').update(updates);}
+async function mirrorPortalStatuses(records){if(!['manager','supervisor'].includes(cloudProfile?.role))return;const updates={},fallback={};for(const w of records){if(!w.portalUid||!w.portalTicket)continue;const x=w.portalUid+'/'+w.portalTicket;const base={[x+'/id']:String(w.id),[x+'/status']:String(w.status||'لم تتم الصيانة'),[x+'/doneDate']:String(w.doneDate||''),[x+'/assignedName']:String(w.assignedName||w.tech||''),[x+'/opinion']:String(w.opinion||''),[x+'/partsNote']:String(w.partsNote||''),[x+'/rejectReason']:String(w.rejectReason||''),[x+'/imported']:true};Object.assign(fallback,base);Object.assign(updates,base);if(w.reportId)updates[x+'/reportId']=String(w.reportId);}if(!Object.keys(updates).length)return;try{await cloudDB.ref('portalRequests').update(updates);}catch(_e){try{await cloudDB.ref('portalRequests').update(fallback);}catch(_e2){}}}
 
 // =========================================================================
 // LIVE MULTI-SESSION PRESENCE & AUTOMATIC ACTIVITY / DATA AUDIT LOG ENGINE
@@ -2569,6 +2834,7 @@ function showModal(html, wide=false) {
   document.getElementById('modal-bg').classList.remove('hidden');
 }
 function closeModal() {
+  stopWODraftLock();
   document.getElementById('modal-bg').classList.add('hidden');
   document.getElementById('modal-box').classList.remove('modal-wide');
   document.body.classList.remove('printing-a5');
@@ -2576,19 +2842,17 @@ function closeModal() {
 function destroyCharts() { ACTIVE_CHARTS.forEach(c=>{try{c.destroy()}catch(e){}}); ACTIVE_CHARTS = []; }
 function starsStr(n) { const r = Math.round(Number(n)||0); return '⭐'.repeat(r)+'☆'.repeat(Math.max(0,5-r)); }
 
-function nextWOId(reqDate) {
+function nextReportId(reqDate) {
   const yr = (reqDate && /^\d{4}/.test(String(reqDate))) ? String(reqDate).slice(0, 4) : String(new Date().getFullYear());
-  let mx = 0;
-  const re = new RegExp('^RM-(\\d+)\\/' + yr + '$', 'i');
-  (DB.workOrders||[]).forEach(w => {
-    const m = String(w.id||'').trim().match(re);
-    if (m) {
-      const n = parseInt(m[1], 10);
-      if (!isNaN(n) && n > mx) mx = n;
-    }
-  });
+  const mx = Math.max(getLocalMaxSeq('rm', yr), Number(cloudCountersCache['rm_' + yr]) || 0);
   return `RM-${String(mx + 1).padStart(4, '0')}/${yr}`;
 }
+function nextCMRId(reqDate) {
+  const yr = (reqDate && /^\d{4}/.test(String(reqDate))) ? String(reqDate).slice(0, 4) : String(new Date().getFullYear());
+  const mx = Math.max(getLocalMaxSeq('cmr', yr), Number(cloudCountersCache['cmr_' + yr]) || 0);
+  return `CMR-${String(mx + 1).padStart(4, '0')}/${yr}`;
+}
+function nextWOId(reqDate) { return nextReportId(reqDate); }
 function fmtWOId(id) {
   const s = String(id == null ? '' : id).trim();
   if (/^\d+$/.test(s)) return `<span class="wo-code">#${esc(s)}</span>`;
@@ -2670,7 +2934,18 @@ function isWORejected(w) { return w && w.status === 'مرفوض'; }
 function isWOParts(w) { return w && (w.status === 'جاري شراء قطع الغيار' || w.status === 'محتاج قطع غيار'); }
 function isWOInProgress(w) { return w && (w.status === 'تم البدء' || w.status === 'تحت التنفيذ' || w.status === 'جاري التنفيذ'); }
 function isWOOpen(w) { return w && !isWODone(w) && !isWORejected(w); }
-function isRMOrder(w) { return w && (/^RM-/i.test(String(w.id||'').trim()) || !!(w.assignedTo||'').trim()); }
+function isCMROrder(w) { return !!(w && /^CMR-/i.test(String(w.id||'').trim())); }
+function isPureRMReport(w) { return !!(w && /^RM-/i.test(String(w.id||'').trim())); }
+function isRMOrder(w) { if (!w) return false; if (isCMROrder(w)) return false; return /^RM-/i.test(String(w.id||'').trim()) || !!(w.assignedTo||'').trim(); }
+function isRMTrackable(w) { return !!(w && (isRMOrder(w) || /^RM-/i.test(String(w.reportId||'').trim()))); }
+function materialSourceBadge(w) {
+  const ms = w?.materialSource;
+  if (ms === 'purchase') return '<span class="badge b-inf">🛒 مشتريات خارجية</span>';
+  if (ms === 'stock') return '<span class="badge b-pur">📦 صرف من المخزن</span>';
+  if (ms === 'both') return '<span class="badge b-ok">🛒 مشتريات + 📦 صرف مخزن</span>';
+  if (ms === 'none') return '<span class="badge b-odo">🛠️ بدون مشتريات أو صرف مخزن</span>';
+  return '';
+}
 
 function parseAnyDate(s) {
   if (!s) return null;
@@ -3725,7 +4000,7 @@ function drawMyRequestsList() {
       const yr = m ? m[1] : ((w.reqDate && /^\d{4}/.test(w.reqDate)) ? w.reqDate.slice(0,4) : '');
       if (yr !== myReqFilter.year) return false;
     }
-    if (q && !`${w.id} ${w.desc} ${w.loc} ${w.type} ${w.dept} ${w.tech||''}`.toLowerCase().includes(q)) return false;
+    if (q && !`${w.id} ${w.reportId||''} ${w.desc} ${w.loc} ${w.type} ${w.dept} ${w.tech||''}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -3745,7 +4020,7 @@ function drawMyRequestsList() {
     return `<div class="wo-card ${cls}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="badge b-odo" style="font-size:12px">${fmtWOId(w.id)}</span>
+          <span class="badge b-odo" style="font-size:12px">${fmtWOId(w.id)}</span>${w.reportId && String(w.reportId)!==String(w.id) ? `<span class="badge b-inf" style="font-size:11px">بلاغ: ${fmtWOId(w.reportId)}</span>` : ''}
           <span class="badge b-inf">${esc(w.type)}</span>
           <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-odo'}">${esc(w.pri)}</span>
         </div>
@@ -3775,7 +4050,7 @@ function runPortalTrack() {
   const box = document.getElementById('tr-res');
   if (!rawId) { box.innerHTML = '<div class="badge b-warn" style="display:block;padding:10px;text-align:center">أدخل رقم الطلب أولاً</div>'; return; }
   const pool = canAccessSystem(CURRENT_USER) ? DB.workOrders : getMyRequests();
-  const w = pool.find(x => String(x.id||'').trim().toLowerCase() === rawId && (!ph || (x.requesterPhone||'').includes(ph) || (x.requester||'').toLowerCase().includes(ph)));
+  const w = pool.find(x => (String(x.id||'').trim().toLowerCase() === rawId || String(x.reportId||'').trim().toLowerCase() === rawId) && (!ph || (x.requesterPhone||'').includes(ph) || (x.requester||'').toLowerCase().includes(ph)));
   if (!w) { box.innerHTML = '<div class="badge b-urg" style="display:block;padding:10px;text-align:center">لم يتم العثور على طلب بهذا الرقم</div>'; return; }
   box.innerHTML = `<div class="wo-card ${w.status==='تمت الصيانة'?'done':''}">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
@@ -4781,7 +5056,7 @@ function addTaskHistory(w, statusLabel, note='') {
 function renderRMTasks() {
   const canAsg = canAssignTasks(CURRENT_USER);
   const canSeeAll = canAsg || canViewAllTasks(CURRENT_USER);
-  const allRM = (DB.workOrders || []).filter(w => (rmF.scope === 'all' && canSeeAll) ? true : isRMOrder(w));
+  const allRM = (DB.workOrders || []).filter(w => (rmF.scope === 'all' && canSeeAll) ? true : isRMTrackable(w));
   const mineOnly = allRM.filter(w => isTaskForUser(w, CURRENT_USER));
   const baseForKpi = canSeeAll ? allRM : mineOnly;
 
@@ -4906,7 +5181,7 @@ function drawRMTaskCards() {
     }
     if (rmF.status !== 'all' && w.status !== rmF.status) return false;
     if (rmF.pri !== 'all' && w.pri !== rmF.pri) return false;
-    if (q && !`${w.id} ${w.desc} ${w.loc} ${w.dept} ${w.type} ${w.requester||''} ${w.assignedName||''} ${w.assignedTo||''} ${w.tech||''}`.toLowerCase().includes(q)) return false;
+    if (q && !`${w.id} ${w.reportId||''} ${w.desc} ${w.loc} ${w.dept} ${w.type} ${w.requester||''} ${w.assignedName||''} ${w.assignedTo||''} ${w.tech||''}`.toLowerCase().includes(q)) return false;
     return true;
   }).slice().reverse();
 
@@ -4938,7 +5213,7 @@ function drawRMTaskCards() {
     return `<div class="wo-card ${cls}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="badge b-odo" style="font-size:12.5px">${fmtWOId(w.id)}</span>
+          <span class="badge b-odo" style="font-size:12.5px">${fmtWOId(w.id)}</span>${w.reportId && String(w.reportId)!==String(w.id) ? `<span class="badge b-ok" style="font-size:11px">أصل البلاغ: ${fmtWOId(w.reportId)}</span>` : ''} ${materialSourceBadge(w)}
           <span class="badge b-inf">${esc(w.type)}</span>
           ${w.cat2 ? `<span class="badge b-odo">${esc(w.cat2)}</span>` : ''}
           <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-odo'}">${esc(w.pri)}</span>
@@ -4972,7 +5247,7 @@ function drawRMTaskCards() {
             <button class="btn btn-sm btn-teal" onclick="updateRMTaskStatus('${esc(w.id)}','تحت التنفيذ')">⚙️ تحت التنفيذ</button>
             <button class="btn btn-sm btn-pur" onclick="openRMStatusNoteModal('${esc(w.id)}','جاري شراء قطع الغيار')">🛒 جاري شراء قطع غيار</button>
             <button class="btn btn-sm btn-amb" onclick="openRMStatusNoteModal('${esc(w.id)}','معلق')">⏸️ تعليق مؤقت</button>
-            <button class="btn btn-sm btn-grn" onclick="openRMStatusNoteModal('${esc(w.id)}','تمت الصيانة')">✅ تم الإنجاز</button>
+            <button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء وتحويل لـ CMR</button>
             <button class="btn btn-sm btn-red" onclick="openRMStatusNoteModal('${esc(w.id)}','مرفوض')">❌ مرفوض</button>
           ` : (canAsg ? `<button class="btn btn-sm btn-out" onclick="updateRMTaskStatus('${esc(w.id)}','تحت التنفيذ','إعادة فتح الطلب')">↺ إعادة فتح</button>` : '')}
         ` : `<span class="badge b-odo">👁️ للعرض فقط — التنفيذ متاح للمكلف فقط</span>`}
@@ -5156,8 +5431,8 @@ function renderWorkOrders() {
     `)}
     <div class="card">
       <div class="tabs">
-        <button class="tab-btn ${woF.source==='dept_orders'?'act':''}" onclick="woF.source='dept_orders';WO_PAGE=1;renderWorkOrders()">📋 طلبات الصيانة — الإدارات (${deptCnt})</button>
-        <button class="tab-btn ${woF.source==='rm_orders'?'act':''}" onclick="woF.source='rm_orders';WO_PAGE=1;renderWorkOrders()">🔧 بلاغات الصيانة — RM الجارية (${rmCnt})</button>
+        <button class="tab-btn ${woF.source==='dept_orders'?'act':''}" onclick="woF.source='dept_orders';WO_PAGE=1;renderWorkOrders()">📋 طلبات الصيانة — CMR والإدارات (${deptCnt})</button>
+        <button class="tab-btn ${woF.source==='rm_orders'?'act':''}" onclick="woF.source='rm_orders';WO_PAGE=1;renderWorkOrders()">🔧 بلاغات الأعطال — RM الجارية (${rmCnt})</button>
         <button class="tab-btn ${woF.source==='all'?'act':''}" onclick="woF.source='all';WO_PAGE=1;renderWorkOrders()">الكل (${DB.workOrders.length})</button>
       </div>
       <div class="filter-bar">
@@ -5194,7 +5469,7 @@ function drawWOList() {
     if (woF.pri!=='all' && w.pri!==woF.pri) return false;
     if (woF.type!=='all' && w.type!==woF.type) return false;
     if (woF.dept!=='all' && w.dept!==woF.dept) return false;
-    if (q && !`${w.id} ${w.desc} ${w.loc} ${w.tech} ${w.dept} ${w.type} ${w.cat2||''} ${w.invoiceNo||''}`.toLowerCase().includes(q)) return false;
+    if (q && !`${w.id} ${w.reportId||''} ${w.desc} ${w.loc} ${w.tech} ${w.dept} ${w.type} ${w.cat2||''} ${w.invoiceNo||''}`.toLowerCase().includes(q)) return false;
     return true;
   }).slice().reverse();
 
@@ -5208,7 +5483,7 @@ function drawWOList() {
       const cls = isWODone(w)?'done':(isWOParts(w)?'parts':(w.pri==='طوارئ'?'urg':''));
       return `<div class="wo-card ${cls}">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:5px">
-          <div><b>${fmtWOId(w.id)}</b> · <span class="badge ${w.cat2==='الصيانة العامة'?'b-pur':'b-odo'}">${esc(w.cat2||'الصيانة')}</span> <span class="badge b-odo">${esc(w.type)}</span> <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-inf'}">${esc(w.pri)}</span></div>
+          <div><b>${fmtWOId(w.id)}</b>${w.reportId && String(w.reportId)!==String(w.id) ? ` <span class="badge b-inf" style="font-size:10px">بلاغ ${fmtWOId(w.reportId)}</span>` : ''} · <span class="badge ${w.cat2==='الصيانة العامة'?'b-pur':'b-odo'}">${esc(w.cat2||'الصيانة')}</span> <span class="badge b-odo">${esc(w.type)}</span> <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-inf'}">${esc(w.pri)}</span> ${materialSourceBadge(w)}</div>
           ${statusBadge(w.status)}
         </div>
         <div style="font-weight:800;font-size:13.5px;margin-bottom:4px">${esc(w.desc)}</div>
@@ -5217,7 +5492,7 @@ function drawWOList() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
           <button class="btn btn-sm btn-teal" onclick="openWODetailModal('${esc(w.id)}')">التفاصيل (${(w.comments||[]).length})</button>
           <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}')">تعديل</button>
-          <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}', 2)">🧾 الفواتير${Array.isArray(w.purchaseInvoices)&&w.purchaseInvoices.length?` (${w.purchaseInvoices.length})`:''}</button>
+          <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}', 2)">🧾 الفواتير${Array.isArray(w.purchaseInvoices)&&w.purchaseInvoices.length?` (${w.purchaseInvoices.length})`:''}</button>${!isWODone(w)&&!isWORejected(w)?`<button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء${isPureRMReport(w)?' → CMR':''}</button>`:''}
           ${CFG.pageControls.showPrintWO?`<button class="btn btn-sm btn-blu" onclick="printWO('${esc(w.id)}')">🖨️ طباعة A5</button>`:''}
         </div>
       </div>`;
@@ -5228,7 +5503,7 @@ function drawWOList() {
       ${CFG.pageControls.showCosts?'<th>التكلفة</th>':''}<th>إجراءات</th>
     </tr></thead><tbody>
       ${sl.map(w=>`<tr>
-        <td><b>${fmtWOId(w.id)}</b></td>
+        <td><b>${fmtWOId(w.id)}</b>${w.reportId && String(w.reportId)!==String(w.id) ? `<div style="font-size:10px;color:var(--teal)">بلاغ: ${fmtWOId(w.reportId)}</div>` : ''}</td>
         <td><span class="badge b-odo">${esc(w.type)}</span><div style="margin-top:3px"><span class="badge ${w.cat2==='الصيانة العامة'?'b-pur':'b-inf'}" style="font-size:10px">${esc(w.cat2||'الصيانة')}</span></div></td>
         <td style="max-width:240px"><b>${esc(w.desc)}</b>${w.opinion?`<div style="font-size:11px;color:var(--muted)">${esc(w.opinion)}</div>`:''}${renderRecordAuthorTag(w)}</td>
         <td>${esc(w.loc)}<div style="font-size:10.5px;color:var(--muted)">${esc(w.dept)}</div></td>
@@ -5259,7 +5534,7 @@ function openWODetailModal(id) {
   const fmt = t => esc(t).replace(/@([a-zA-Z0-9_]+)/g, '<span class="mention-tag">@$1</span>');
   showModal(`
     <div class="modal-hd"><h3>طلب صيانة ${fmtWOId(w.id)} — ${esc(w.type)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${statusBadge(w.status)} <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-inf'}">${esc(w.pri)}</span> ${w.assetId?`<span class="badge b-pur">${esc(w.assetId)}</span>`:''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${statusBadge(w.status)} ${w.reportId&&String(w.reportId)!==String(w.id)?`<span class="badge b-inf">أصل البلاغ: ${fmtWOId(w.reportId)}</span>`:''} ${materialSourceBadge(w)} <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-inf'}">${esc(w.pri)}</span> ${w.assetId?`<span class="badge b-pur">${esc(w.assetId)}</span>`:''}</div>
     <div class="card" style="background:#f8faf9;padding:12px;margin-bottom:12px">
       <div style="font-weight:900;font-size:14px;margin-bottom:6px">${esc(w.desc)}</div>
       <div style="font-size:12px;color:var(--muted);line-height:1.9">
@@ -5278,7 +5553,7 @@ function openWODetailModal(id) {
       <button class="btn btn-sm btn-blu" onclick="quickStatusWO('${esc(w.id)}','تم البدء',document.getElementById('qa-sel').value)">🚀 بدء</button>
       <button class="btn btn-sm btn-teal" onclick="quickStatusWO('${esc(w.id)}','تحت التنفيذ',document.getElementById('qa-sel').value)">⚙️ تحت التنفيذ</button>
       <button class="btn btn-sm btn-pur" onclick="openRMStatusNoteModal('${esc(w.id)}','جاري شراء قطع الغيار')">🛒 شراء قطع</button>
-      <button class="btn btn-sm btn-grn" onclick="quickStatusWO('${esc(w.id)}','تمت الصيانة')">✅ تمت الصيانة</button>
+      <button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء الصيانة${isPureRMReport(w)?' (تحويل إلى CMR)':''}</button>
       <button class="btn btn-sm btn-red" onclick="openRMStatusNoteModal('${esc(w.id)}','مرفوض')">❌ مرفوض</button>
       ${CFG.pageControls.enableRatings&&w.status==='تمت الصيانة'&&(w.tech||w.assignedName)?`<button class="btn btn-sm btn-amb" onclick="openRateModal('${esc(w.id)}','${esc(w.tech||w.assignedName)}')">⭐ تقييم</button>`:''}
     </div>
@@ -5520,17 +5795,564 @@ function makeEmptyWOInvoice(defaultCat='', defaultDate='') {
   };
 }
 
+let _woStockPicks = [];
+let _compState = null;
+
+function getAvailableStockItemsForPicker() {
+  const bals = computeStockBalances();
+  const prices = getHighestItemPrices();
+  return bals.map(b => {
+    const pm = prices[(b.item||'').trim().toLowerCase()];
+    return { ...b, unitPrice: pm ? pm.maxPrice : 0 };
+  }).sort((a, b) => (b.balance - a.balance) || a.item.localeCompare(b.item, 'ar'));
+}
+
+function addWOStockPickRow() {
+  const stores = (DB.lists.stores && DB.lists.stores.length) ? DB.lists.stores : ['الإدارة'];
+  _woStockPicks.push({ key:'', item:'', store:stores[0], unit:'عدد', cat:'أخرى', qty:1, unitPrice:0, avail:0 });
+  renderWOStockPicksList();
+}
+function selectWOStockPickItem(idx, key) {
+  const p = _woStockPicks[idx];
+  if (!p) return;
+  p.key = key;
+  const found = getAvailableStockItemsForPicker().find(x => x.key === key);
+  if (found) {
+    p.item = found.item; p.store = found.store; p.unit = found.unit || 'عدد';
+    p.cat = found.cat || 'أخرى'; p.avail = found.balance; p.unitPrice = found.unitPrice || 0;
+  }
+  renderWOStockPicksList();
+}
+function renderWOStockPicksList() {
+  const wrap = document.getElementById('wo-stock-picks-wrap');
+  if (!wrap) return;
+  const availList = getAvailableStockItemsForPicker();
+  const stores = (DB.lists.stores && DB.lists.stores.length) ? DB.lists.stores : ['الإدارة'];
+  if (!_woStockPicks.length) {
+    wrap.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px;text-align:center;border:1px dashed var(--bdr);border-radius:9px">لا توجد أصناف محددة للصرف من رصيد المخزن — اضغط «+ صرف صنف من المخزن» إذا تم استخدام خامات موجودة بالمخزن</div>`;
+    updateWOStep2Summary();
+    return;
+  }
+  wrap.innerHTML = _woStockPicks.map((p, idx) => {
+    const lt = Math.round((Number(p.qty)||0)*(Number(p.unitPrice)||0)*100)/100;
+    return `<div class="stock-pick-row">
+      <div>
+        <select onchange="selectWOStockPickItem(${idx},this.value)">
+          <option value="">— اختر صنف من المخزن —</option>
+          ${availList.map(b=>`<option value="${esc(b.key)}" ${p.key===b.key?'selected':''}>${esc(b.item)} (${esc(b.store)} · رصيد: ${b.balance} ${esc(b.unit)})</option>`).join('')}
+        </select>
+        ${!p.key ? `<input style="margin-top:4px" value="${esc(p.item||'')}" placeholder="أو اكتب اسم صنف يدوياً..." oninput="_woStockPicks[${idx}].item=this.value">` : ''}
+      </div>
+      <div><label style="font-size:10px;margin:0">المخزن</label><select onchange="_woStockPicks[${idx}].store=this.value">${stores.map(s=>`<option value="${esc(s)}" ${p.store===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label style="font-size:10px;margin:0">الكمية (${esc(p.unit||'عدد')})</label><input type="number" min="0.1" step="0.5" value="${p.qty}" oninput="_woStockPicks[${idx}].qty=Number(this.value)||0;renderWOStockPickLine(${idx})"></div>
+      <div><label style="font-size:10px;margin:0">سعر الوحدة</label><input type="number" min="0" step="0.5" value="${p.unitPrice}" oninput="_woStockPicks[${idx}].unitPrice=Number(this.value)||0;renderWOStockPickLine(${idx})"></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <b id="wo-stk-tot-${idx}" style="font-size:12px;color:var(--p);white-space:nowrap">${fmtMoney(lt)}</b>
+        <button type="button" class="inv-rm-btn" onclick="_woStockPicks.splice(${idx},1);renderWOStockPicksList()">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateWOStep2Summary();
+}
+function renderWOStockPickLine(idx) {
+  const p = _woStockPicks[idx]; if (!p) return;
+  const el = document.getElementById('wo-stk-tot-' + idx);
+  if (el) el.textContent = fmtMoney(Math.round((Number(p.qty)||0)*(Number(p.unitPrice)||0)*100)/100);
+  updateWOStep2Summary();
+}
+
+function openWOCompleteModal(woId) {
+  const w = DB.workOrders.find(x => String(x.id) === String(woId));
+  if (!w) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const willConvert = isPureRMReport(w);
+  const yr = today.slice(0, 4);
+  if (willConvert && cloudCan('workOrders', true)) startWODraftLock('cmr', yr);
+  const prevInfo = willConvert ? getPreviewOrderInfo('cmr', today) : null;
+
+  _compState = {
+    woId: String(w.id),
+    willConvert,
+    bought: Array.isArray(w.purchaseInvoices) && w.purchaseInvoices.length ? 'yes' : 'no',
+    usedStock: 'no',
+    autoIssuePurchased: true,
+    invoices: Array.isArray(w.purchaseInvoices) && w.purchaseInvoices.length ? JSON.parse(JSON.stringify(w.purchaseInvoices)) : [],
+    stockPicks: []
+  };
+
+  const allItems = getAllKnownItemNames();
+  const tm = getTaskTimingInfo(w, 'wo');
+  const canInvWrite = cloudCan('invTxns', true);
+  const canWoWrite = cloudCan('workOrders', true);
+
+  showModal(`
+    <div class="modal-hd">
+      <h3>✅ إنهاء الصيانة ${willConvert ? 'وتحويل البلاغ إلى أمر صيانة (CMR)' : fmtWOId(w.id)}</h3>
+      <button class="btn btn-sm btn-out" onclick="closeModal()">✕</button>
+    </div>
+
+    <datalist id="dl-sups">${(DB.suppliers||[]).map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
+    <datalist id="dl-all-items">${allItems.map(nm=>`<option value="${esc(nm)}">`).join('')}</datalist>
+
+    ${willConvert ? `
+      <div class="wo-draft-banner ${prevInfo && prevInfo.otherDrafts.length ? 'warn' : ''}" id="wo-draft-live-banner">
+        <span>🔄 سيتم تحويل البلاغ <b>${fmtWOId(w.id)}</b> تلقائياً إلى أمر صيانة رقم: <b id="comp-next-cmr">${fmtWOId(prevInfo ? prevInfo.previewId : nextCMRId(today))}</b> (يُثبّت الرقم التسلسلي نهائياً لحظة الحفظ لمنع أي تكرار)</span>
+      </div>` : `<div style="margin-bottom:10px;font-size:12.5px;color:var(--muted)">أمر الصيانة: <b>${fmtWOId(w.id)}</b> — ${esc(w.loc)}</div>`}
+
+    <div style="background:#f8faf9;border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12px">
+      <b>${esc(w.desc)}</b>
+      <div style="color:var(--muted);margin-top:3px">📍 ${esc(w.loc)} (${esc(w.dept)}) · 🏷️ ${esc(w.type)} ${w.assetId ? `· ⚙️ <span class="badge b-pur">${esc(w.assetId)}</span>` : ''}</div>
+    </div>
+
+    <div class="g3">
+      <div><label>تاريخ الإتمام</label><input type="date" id="comp-ddate" value="${esc(w.doneDate || today)}"></div>
+      <div><label>مصنعية (ج.م)</label><input type="number" id="comp-labor" min="0" value="${Number(w.labor)||0}" oninput="updateCompCostSummary()"></div>
+      <div><label>تكاليف أخرى (ج.م)</label><input type="number" id="comp-other" min="0" value="${Number(w.otherCost)||0}" oninput="updateCompCostSummary()"></div>
+    </div>
+
+    <label>ملخص ما تم تنفيذه (الرأي الفني)</label>
+    <textarea id="comp-note" placeholder="اكتب ما تم إصلاحه أو استبداله...">${esc(w.opinion||'')}</textarea>
+
+    ${(tm.isLate && !tm.isExcused) ? `<div class="excuse-box">
+      <label style="color:#9a3412">⏰ تم تجاوز الوقت المحدد (${tm.targetHours} س · تأخير ${fmtDurationHours(tm.lateHours)}) — اكتب عذرك (اختياري لموافقة المدير):</label>
+      <input id="comp-excuse" value="${esc(w.delayExcuse||'')}" placeholder="سبب التأخير للمراجعة">
+    </div>` : ''}
+
+    <div class="mat-q-box ${_compState.bought==='yes'?'active':''}" id="comp-q-buy">
+      <div style="font-weight:900;font-size:13px;color:var(--p)">1️⃣ هل تم شراء خامات أو قطع غيار لهذه الصيانة؟</div>
+      <div class="mat-q-opts">
+        <button type="button" class="mat-q-btn ${_compState.bought==='yes'?'act-yes':''}" id="comp-buy-yes" onclick="setCompBought('yes')">🛒 نعم — تم الشراء (إضافة فاتورة)</button>
+        <button type="button" class="mat-q-btn ${_compState.bought==='no'?'act-no':''}" id="comp-buy-no" onclick="setCompBought('no')">✕ لا — لم يتم شراء خامات</button>
+      </div>
+      <div id="comp-buy-wrap" class="${_compState.bought==='yes'?'':'hidden'}" style="margin-top:10px"></div>
+    </div>
+
+    <div class="mat-q-box" id="comp-q-stock">
+      <div style="font-weight:900;font-size:13px;color:var(--p)" id="comp-q-stock-lbl">2️⃣ طالما لم يتم الشراء: هل تم صرف خامات أو قطع غيار من المخزن لإتمام الصيانة؟</div>
+      <div class="mat-q-opts">
+        <button type="button" class="mat-q-btn" id="comp-stk-yes" onclick="setCompUsedStock('yes')">📦 نعم — تم صرف أصناف من المخزن</button>
+        <button type="button" class="mat-q-btn act-no" id="comp-stk-no" onclick="setCompUsedStock('no')">✕ لا — لم يتم الصرف من المخزن</button>
+      </div>
+      <div id="comp-stk-wrap" class="hidden" style="margin-top:10px"></div>
+    </div>
+
+    ${!canInvWrite && canWoWrite ? `<div style="font-size:11.5px;color:#92400e;background:var(--amber-bg);padding:8px 10px;border-radius:9px;margin-bottom:8px;font-weight:700">ℹ️ ملاحظة: حسابك لا يملك صلاحية تعديل المخزن مباشرة — ستُسجل بيانات الخامات داخل أمر الصيانة لمراجعة أمين المخزن.</div>` : ''}
+
+    <div class="inv-summary-bar" id="comp-cost-summary"></div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">
+      <button type="button" class="btn btn-out" onclick="closeModal()">إلغاء</button>
+      <button type="button" class="btn btn-grn" id="comp-save-btn" onclick="confirmWOComplete()">✅ ${willConvert ? 'إنهاء وتحويل إلى أمر صيانة (CMR)' : 'تأكيد إنهاء الصيانة وحفظ التكاليف'}</button>
+    </div>
+  `, true);
+
+  renderCompBuySection();
+  renderCompStockSection();
+  updateCompCostSummary();
+  if (willConvert) refreshOpenOrderDraftPreview();
+}
+
+function setCompBought(val) {
+  if (!_compState) return;
+  _compState.bought = val;
+  document.getElementById('comp-buy-yes')?.classList.toggle('act-yes', val === 'yes');
+  document.getElementById('comp-buy-no')?.classList.toggle('act-no', val === 'no');
+  document.getElementById('comp-q-buy')?.classList.toggle('active', val === 'yes');
+  document.getElementById('comp-buy-wrap')?.classList.toggle('hidden', val !== 'yes');
+  const lbl = document.getElementById('comp-q-stock-lbl');
+  if (lbl) lbl.textContent = val === 'no'
+    ? '2️⃣ طالما لم يتم الشراء: هل تم صرف خامات أو قطع غيار من المخزن لإتمام الصيانة؟'
+    : '2️⃣ بالإضافة للمشتريات: هل تم صرف خامات إضافية من رصيد المخزن؟';
+  if (val === 'yes' && !_compState.invoices.length) {
+    const w = DB.workOrders.find(x => String(x.id) === _compState.woId);
+    _compState.invoices.push(makeEmptyWOInvoice(w?.type, document.getElementById('comp-ddate')?.value));
+  }
+  renderCompBuySection();
+  updateCompCostSummary();
+}
+
+function setCompUsedStock(val) {
+  if (!_compState) return;
+  _compState.usedStock = val;
+  document.getElementById('comp-stk-yes')?.classList.toggle('act-yes', val === 'yes');
+  document.getElementById('comp-stk-no')?.classList.toggle('act-no', val === 'no');
+  document.getElementById('comp-q-stock')?.classList.toggle('active', val === 'yes');
+  document.getElementById('comp-stk-wrap')?.classList.toggle('hidden', val !== 'yes');
+  if (val === 'yes' && !_compState.stockPicks.length) {
+    addCompStockPickRow();
+    return;
+  }
+  renderCompStockSection();
+  updateCompCostSummary();
+}
+
+function renderCompBuySection() {
+  const wrap = document.getElementById('comp-buy-wrap');
+  if (!wrap || !_compState) return;
+  const cats = getAllPurchaseCategories();
+  const stores = (DB.lists.stores && DB.lists.stores.length) ? DB.lists.stores : ['الإدارة'];
+  const units = (DB.lists.units && DB.lists.units.length) ? DB.lists.units : ['عدد','متر','لتر','كيلو','علبة'];
+  wrap.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px;color:#065f46">
+        <input type="checkbox" style="width:auto;margin:0" ${_compState.autoIssuePurchased?'checked':''} onchange="if(_compState)_compState.autoIssuePurchased=this.checked">
+        صرف البنود المشتراة تلقائياً لهذا الطلب (إضافة وصرف في المخزن)
+      </label>
+      <button type="button" class="btn btn-sm btn-grn" onclick="addCompInvoiceCard()">+ إضافة فاتورة أخرى</button>
+    </div>
+    ${_compState.invoices.map((inv, invIdx) => {
+      const locked = !!inv.syncedToInv;
+      const sub = Math.round((inv.items||[]).reduce((s,it)=>s+(Number(it.qty)||0)*(Number(it.unitPrice)||0),0)*100)/100;
+      return `<div class="inv-card">
+        <div class="inv-card-hd">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <b style="color:var(--p);font-size:13px">🏪 فاتورة مشتريات #${invIdx+1}</b>
+            <span class="badge b-odo">الإجمالي: <b id="comp-inv-sub-${invIdx}">${fmtMoney(sub)}</b></span>
+          </div>
+          ${!locked ? `<button type="button" class="btn btn-sm btn-red" onclick="_compState.invoices.splice(${invIdx},1);renderCompBuySection();updateCompCostSummary()">حذف</button>` : '<span class="badge b-ok">✓ مسجلة مسبقاً</span>'}
+        </div>
+        <div class="g4" style="margin-bottom:8px">
+          <div><label>المورد *</label><input list="dl-sups" value="${esc(inv.supplier||'')}" ${locked?'disabled':''} placeholder="اسم المورد" oninput="_compState.invoices[${invIdx}].supplier=this.value"></div>
+          <div><label>التصنيف</label><select ${locked?'disabled':''} onchange="_compState.invoices[${invIdx}].category=this.value">${cats.map(c=>`<option value="${esc(c)}" ${inv.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+          <div><label>رقم الفاتورة</label><input value="${esc(inv.invoiceNo||'')}" ${locked?'disabled':''} placeholder="INV-105" oninput="_compState.invoices[${invIdx}].invoiceNo=this.value"></div>
+          <div><label>المخزن</label><select ${locked?'disabled':''} onchange="_compState.invoices[${invIdx}].store=this.value">${stores.map(s=>`<option value="${esc(s)}" ${inv.store===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+        </div>
+        ${(inv.items||[]).map((it, itemIdx) => {
+          const lt = Math.round((Number(it.qty)||0)*(Number(it.unitPrice)||0)*100)/100;
+          return `<div class="inv-item-row">
+            <input list="dl-all-items" value="${esc(it.item||'')}" ${locked?'disabled':''} placeholder="اسم الصنف *" oninput="updateCompInvItem(${invIdx},${itemIdx},'item',this.value)">
+            <select ${locked?'disabled':''} onchange="updateCompInvItem(${invIdx},${itemIdx},'unit',this.value)">${units.map(u=>`<option value="${esc(u)}" ${(it.unit||'عدد')===u?'selected':''}>${esc(u)}</option>`).join('')}</select>
+            <input type="number" min="0.1" step="0.5" value="${it.qty}" ${locked?'disabled':''} placeholder="الكمية" oninput="updateCompInvItem(${invIdx},${itemIdx},'qty',this.value)">
+            <input type="number" min="0" step="0.5" value="${it.unitPrice}" ${locked?'disabled':''} placeholder="سعر الوحدة" oninput="updateCompInvItem(${invIdx},${itemIdx},'unitPrice',this.value)">
+            <div class="inv-line-tot" id="comp-it-tot-${invIdx}-${itemIdx}">${fmtMoney(lt)}</div>
+            ${!locked ? `<button type="button" class="inv-rm-btn" onclick="if(_compState.invoices[${invIdx}].items.length>1){_compState.invoices[${invIdx}].items.splice(${itemIdx},1);renderCompBuySection();updateCompCostSummary()}">✕</button>` : '<span></span>'}
+          </div>`;
+        }).join('')}
+        ${!locked ? `<button type="button" class="btn btn-sm btn-out" style="margin-top:4px" onclick="_compState.invoices[${invIdx}].items.push({item:'',unit:'عدد',qty:1,unitPrice:0});renderCompBuySection()">+ بند آخر</button>` : ''}
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function addCompInvoiceCard() {
+  if (!_compState) return;
+  const w = DB.workOrders.find(x => String(x.id) === _compState.woId);
+  _compState.invoices.push(makeEmptyWOInvoice(w?.type, document.getElementById('comp-ddate')?.value));
+  renderCompBuySection();
+}
+
+function updateCompInvItem(invIdx, itemIdx, field, val) {
+  const it = _compState?.invoices?.[invIdx]?.items?.[itemIdx];
+  if (!it) return;
+  if (field === 'qty' || field === 'unitPrice') {
+    it[field] = Number(val) || 0;
+  } else {
+    it[field] = val;
+    if (field === 'item') {
+      const m = getHighestItemPrices()[String(val||'').trim().toLowerCase()];
+      if (m && (!it.unitPrice || it.unitPrice === 0)) { it.unitPrice = m.maxPrice; it.unit = m.unit || it.unit; }
+    }
+  }
+  const lt = Math.round((Number(it.qty)||0)*(Number(it.unitPrice)||0)*100)/100;
+  const el = document.getElementById(`comp-it-tot-${invIdx}-${itemIdx}`);
+  if (el) el.textContent = fmtMoney(lt);
+  const sub = Math.round((_compState.invoices[invIdx].items||[]).reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.unitPrice)||0),0)*100)/100;
+  const subEl = document.getElementById(`comp-inv-sub-${invIdx}`);
+  if (subEl) subEl.textContent = fmtMoney(sub);
+  updateCompCostSummary();
+}
+
+function addCompStockPickRow() {
+  if (!_compState) return;
+  const stores = (DB.lists.stores && DB.lists.stores.length) ? DB.lists.stores : ['الإدارة'];
+  _compState.stockPicks.push({ key:'', item:'', store:stores[0], unit:'عدد', cat:'أخرى', qty:1, unitPrice:0, avail:0 });
+  renderCompStockSection();
+}
+
+function renderCompStockSection() {
+  const wrap = document.getElementById('comp-stk-wrap');
+  if (!wrap || !_compState) return;
+  const availList = getAvailableStockItemsForPicker();
+  const stores = (DB.lists.stores && DB.lists.stores.length) ? DB.lists.stores : ['الإدارة'];
+  wrap.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--muted);font-weight:700">اختر الأصناف المصروفة من رصيد المخزن (تُخصم تلقائياً كحركة «صرف» مرتبطة برقم أمر الصيانة CMR):</span>
+      <button type="button" class="btn btn-sm btn-teal" onclick="addCompStockPickRow()">+ إضافة صنف من المخزن</button>
+    </div>
+    ${_compState.stockPicks.map((p, idx) => {
+      const lt = Math.round((Number(p.qty)||0)*(Number(p.unitPrice)||0)*100)/100;
+      const overWarn = p.key && p.avail !== undefined && Number(p.qty) > Number(p.avail);
+      return `<div class="stock-pick-row">
+        <div>
+          <select onchange="selectCompStockItem(${idx}, this.value)">
+            <option value="">— اختر صنف من المخزن —</option>
+            ${availList.map(b => `<option value="${esc(b.key)}" ${p.key===b.key?'selected':''}>${esc(b.item)} (${esc(b.store)} · رصيد: ${b.balance} ${esc(b.unit)})</option>`).join('')}
+          </select>
+          ${!p.key ? `<input style="margin-top:4px" value="${esc(p.item||'')}" placeholder="أو اكتب اسم صنف يدوياً..." oninput="_compState.stockPicks[${idx}].item=this.value">` : ''}
+          ${overWarn ? `<div style="font-size:10.5px;color:#b45309;font-weight:800;margin-top:2px">⚠️ الكمية أكبر من الرصيد المسجل (${p.avail})</div>` : ''}
+        </div>
+        <div><label style="font-size:10px;margin:0">المخزن</label><select onchange="_compState.stockPicks[${idx}].store=this.value">${stores.map(s=>`<option value="${esc(s)}" ${p.store===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+        <div><label style="font-size:10px;margin:0">الكمية (${esc(p.unit||'عدد')})</label><input type="number" min="0.1" step="0.5" value="${p.qty}" oninput="_compState.stockPicks[${idx}].qty=Number(this.value)||0;renderCompStockLine(${idx})"></div>
+        <div><label style="font-size:10px;margin:0">سعر الوحدة (ج)</label><input type="number" min="0" step="0.5" value="${p.unitPrice}" oninput="_compState.stockPicks[${idx}].unitPrice=Number(this.value)||0;renderCompStockLine(${idx})"></div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <b id="comp-stk-tot-${idx}" style="font-size:12px;color:var(--p);white-space:nowrap">${fmtMoney(lt)}</b>
+          <button type="button" class="inv-rm-btn" onclick="_compState.stockPicks.splice(${idx},1);renderCompStockSection();updateCompCostSummary()">✕</button>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+function selectCompStockItem(idx, key) {
+  const p = _compState?.stockPicks?.[idx];
+  if (!p) return;
+  p.key = key;
+  const found = getAvailableStockItemsForPicker().find(x => x.key === key);
+  if (found) {
+    p.item = found.item; p.store = found.store; p.unit = found.unit || 'عدد';
+    p.cat = found.cat || 'أخرى'; p.avail = found.balance;
+    p.unitPrice = found.unitPrice || 0;
+  }
+  renderCompStockSection();
+  updateCompCostSummary();
+}
+
+function renderCompStockLine(idx) {
+  const p = _compState?.stockPicks?.[idx];
+  if (!p) return;
+  const el = document.getElementById('comp-stk-tot-' + idx);
+  if (el) el.textContent = fmtMoney(Math.round((Number(p.qty)||0)*(Number(p.unitPrice)||0)*100)/100);
+  updateCompCostSummary();
+}
+
+function updateCompCostSummary() {
+  const bar = document.getElementById('comp-cost-summary');
+  if (!bar || !_compState) return;
+  const labor = Math.max(0, Number(document.getElementById('comp-labor')?.value)||0);
+  const other = Math.max(0, Number(document.getElementById('comp-other')?.value)||0);
+  let buySum = 0, stkSum = 0;
+  if (_compState.bought === 'yes') {
+    _compState.invoices.forEach(inv => (inv.items||[]).forEach(it => {
+      if ((it.item||'').trim() && (Number(it.qty)||0) > 0) buySum += (Number(it.qty)||0)*(Number(it.unitPrice)||0);
+    }));
+  }
+  if (_compState.usedStock === 'yes') {
+    _compState.stockPicks.forEach(p => {
+      if ((p.item||'').trim() && (Number(p.qty)||0) > 0) stkSum += (Number(p.qty)||0)*(Number(p.unitPrice)||0);
+    });
+  }
+  buySum = Math.round(buySum*100)/100;
+  stkSum = Math.round(stkSum*100)/100;
+  const grand = Math.round((labor + buySum + stkSum + other)*100)/100;
+  bar.innerHTML = `
+    <span>🛠️ مصنعية: <b>${fmtMoney(labor)}</b></span>
+    <span>🛒 مشتريات: <b>${fmtMoney(buySum)}</b></span>
+    <span>📦 صرف مخزن: <b>${fmtMoney(stkSum)}</b></span>
+    ${other > 0 ? `<span>➕ أخرى: <b>${fmtMoney(other)}</b></span>` : ''}
+    <span style="background:rgba(255,255,255,.18);padding:4px 10px;border-radius:8px">💰 الإجمالي: <b>${fmtMoney(grand)}</b></span>
+  `;
+}
+
+async function confirmWOComplete() {
+  if (!_compState) return;
+  const w = DB.workOrders.find(x => String(x.id) === _compState.woId);
+  if (!w) return;
+  const btn = document.getElementById('comp-save-btn');
+  if (btn && btn.disabled) return;
+
+  const doneDate = document.getElementById('comp-ddate')?.value || new Date().toISOString().slice(0, 10);
+  const note = (document.getElementById('comp-note')?.value || '').trim();
+  const labor = Math.max(0, Number(document.getElementById('comp-labor')?.value)||0);
+  const otherCost = Math.max(0, Number(document.getElementById('comp-other')?.value)||0);
+  const exc = (document.getElementById('comp-excuse')?.value || '').trim();
+
+  const cleanInvoices = [];
+  if (_compState.bought === 'yes') {
+    for (const inv of _compState.invoices) {
+      const validItems = (inv.items||[]).filter(it => (it.item||'').trim() && (Number(it.qty)||0) > 0).map(it => {
+        const qty = Math.abs(Number(it.qty)||0), unitPrice = Math.max(0, Number(it.unitPrice)||0);
+        return { item: it.item.trim(), unit: it.unit || 'عدد', qty, unitPrice, total: Math.round(qty*unitPrice*100)/100 };
+      });
+      if (!validItems.length) continue;
+      cleanInvoices.push({
+        invKey: inv.invKey || ('inv_' + Date.now()),
+        supplier: (inv.supplier||'').trim(),
+        category: inv.category || w.type || 'أخرى',
+        invoiceNo: (inv.invoiceNo||'').trim(),
+        store: inv.store || (DB.lists.stores[0] || 'الإدارة'),
+        date: inv.date || doneDate,
+        syncedToInv: !!inv.syncedToInv,
+        items: validItems
+      });
+    }
+    if (!cleanInvoices.length) return toast('أضف صنفاً واحداً على الأقل في فاتورة المشتريات أو اختر «لم يتم الشراء»', false);
+  } else if (Array.isArray(w.purchaseInvoices) && w.purchaseInvoices.length) {
+    cleanInvoices.push(...w.purchaseInvoices);
+  }
+
+  const cleanStock = [];
+  if (_compState.usedStock === 'yes') {
+    for (const p of _compState.stockPicks) {
+      const nm = (p.item||'').trim(), qty = Math.abs(Number(p.qty)||0);
+      if (!nm || qty <= 0) continue;
+      const unitPrice = Math.max(0, Number(p.unitPrice)||0);
+      cleanStock.push({
+        item: nm, store: p.store || (DB.lists.stores[0] || 'الإدارة'),
+        unit: p.unit || 'عدد', cat: p.cat || w.type || 'أخرى',
+        qty, unitPrice, total: Math.round(qty*unitPrice*100)/100
+      });
+    }
+    if (!cleanStock.length) return toast('اختر صنفاً واحداً على الأقل للصرف من المخزن أو اختر «لم يتم الصرف من المخزن»', false);
+  }
+
+  if (!cloudCan('workOrders', true)) {
+    const partsSummary = [];
+    if (_compState.bought === 'yes') partsSummary.push('مشتريات: ' + cleanInvoices.flatMap(i=>i.items.map(it=>`${it.item} (${it.qty} ${it.unit})`)).join('، '));
+    if (_compState.usedStock === 'yes') partsSummary.push('صرف مخزن: ' + cleanStock.map(p=>`${p.item} (${p.qty} ${p.unit})`).join('، '));
+    if (!partsSummary.length) partsSummary.push('بدون مشتريات أو صرف مخزن');
+    const fullNote = [note, '[' + partsSummary.join(' | ') + ']'].filter(Boolean).join(' — ');
+    closeModal();
+    return queueOwnTaskUpdate(w.id, 'تمت الصيانة', fullNote);
+  }
+
+  if (btn) { btn.disabled = true; btn.textContent = 'جارٍ اعتماد رقم CMR والحفظ...'; }
+  try {
+    const oldId = String(w.id);
+    let finalId = oldId;
+    if (_compState.willConvert) {
+      finalId = await allocateAtomicOrderId('cmr', doneDate || w.reqDate);
+      if (!w.reportId) w.reportId = oldId;
+      w.id = finalId;
+      w.convertedAt = new Date().toISOString();
+      (DB.invTxns||[]).forEach(t => { if (String(t.woId||'') === oldId) t.woId = finalId; });
+    }
+
+    if (exc) {
+      w.delayExcuse = exc; w.excuseStatus = 'pending';
+      w.excuseBy = CURRENT_USER?.name||''; w.excuseAt = new Date().toLocaleString('ar-EG');
+      pushNotif('admin', `⏰ عذر تأخير للطلب ${finalId}: ${exc}`, finalId);
+    }
+
+    const canInvW = cloudCan('invTxns', true);
+    let seq = 1;
+    const recName = w.tech || w.assignedName || (CURRENT_USER ? CURRENT_USER.name : '');
+    w.issuedItems = Array.isArray(w.issuedItems) ? w.issuedItems : [];
+
+    cleanInvoices.forEach(inv => {
+      if (inv.supplier && cloudCan('suppliers', true)) ensureSupplierExists(inv.supplier, inv.category);
+      if (inv.syncedToInv) return;
+      if (canInvW) {
+        inv.syncedToInv = true;
+        inv.items.forEach(it => {
+          DB.invTxns.push({
+            id: 'INV-' + Date.now() + '-' + (seq++),
+            cat: inv.category, date: inv.date || doneDate,
+            item: it.item, unit: it.unit, qty: it.qty,
+            unitPrice: it.unitPrice, cost: it.total,
+            movType: _compState.autoIssuePurchased ? 'إضافة وصرف' : 'إضافة',
+            store: inv.store, supplier: inv.supplier, invoiceNo: inv.invoiceNo,
+            reason: `مشتريات أمر صيانة ${finalId}${w.reportId?' (بلاغ '+w.reportId+')':''}${w.loc?' — '+w.loc:''}`,
+            receiver: recName, woId: finalId,
+            createdBy: CURRENT_USER ? CURRENT_USER.username : '', notes: ''
+          });
+          if (_compState.autoIssuePurchased) {
+            w.issuedItems.push({ item: it.item, unit: it.unit, qty: it.qty, unitPrice: it.unitPrice, total: it.total, store: inv.store, receiver: recName, date: doneDate, source: 'purchase' });
+          }
+        });
+      }
+    });
+
+    cleanStock.forEach(p => {
+      if (canInvW) {
+        DB.invTxns.push({
+          id: 'ISS-' + Date.now() + '-' + (seq++),
+          cat: p.cat, date: doneDate,
+          item: p.item, unit: p.unit, qty: p.qty,
+          unitPrice: p.unitPrice, cost: p.total,
+          movType: 'صرف', store: p.store, supplier: '', invoiceNo: '',
+          reason: `صرف مخزن لأمر صيانة ${finalId}${w.reportId?' (بلاغ '+w.reportId+')':''}${w.loc?' — '+w.loc:''}`,
+          receiver: recName, woId: finalId,
+          createdBy: CURRENT_USER ? CURRENT_USER.username : '', notes: ''
+        });
+      }
+      w.issuedItems.push({ item: p.item, unit: p.unit, qty: p.qty, unitPrice: p.unitPrice, total: p.total, store: p.store, receiver: recName, date: doneDate, source: 'stock' });
+    });
+
+    const buyMat = cleanInvoices.reduce((s,inv)=>s+(inv.items||[]).reduce((a,it)=>a+(Number(it.total)||0),0),0);
+    const stkMat = cleanStock.reduce((s,p)=>s+(Number(p.total)||0),0);
+    const prevStkMat = (w.stockDispensations||[]).reduce((s,p)=>s+(Number(p.total)||0),0);
+    if (cleanStock.length) w.stockDispensations = [...(w.stockDispensations||[]), ...cleanStock];
+    const totalMat = Math.round((buyMat + prevStkMat + stkMat)*100)/100;
+
+    const hasBuy = cleanInvoices.length > 0;
+    const hasStk = (w.stockDispensations||[]).length > 0;
+    w.materialSource = (hasBuy && hasStk) ? 'both' : (hasBuy ? 'purchase' : (hasStk ? 'stock' : 'none'));
+    w.purchaseInvoices = cleanInvoices;
+    if (cleanInvoices.length) {
+      const sups = [...new Set(cleanInvoices.map(x=>x.supplier).filter(Boolean))];
+      const invs = [...new Set(cleanInvoices.map(x=>x.invoiceNo).filter(Boolean))];
+      if (sups.length) w.supplier = sups.join('، ');
+      if (invs.length) w.invoiceNo = invs.join('، ');
+    }
+
+    w.status = 'تمت الصيانة';
+    w.doneDate = doneDate;
+    w.completedTs = Date.now();
+    w.labor = labor;
+    w.matCost = totalMat > 0 ? totalMat : (Number(w.matCost)||0);
+    w.otherCost = otherCost;
+    w.totalCost = Math.round((w.labor + w.matCost + w.otherCost)*100)/100;
+    if (note) w.opinion = note;
+    if (!w.assignedTo && CURRENT_USER) {
+      w.assignedTo = CURRENT_USER.username;
+      w.assignedName = CURRENT_USER.name;
+      if (!w.tech) w.tech = CURRENT_USER.techName || CURRENT_USER.name;
+    }
+    const histNote = [
+      note,
+      _compState.willConvert ? `تحوّل من البلاغ ${oldId} إلى أمر صيانة ${finalId}` : '',
+      w.materialSource === 'none' ? 'بدون مشتريات أو صرف مخزن' : (w.materialSource === 'stock' ? 'صرف خامات من المخزن' : (w.materialSource === 'purchase' ? 'مشتريات خارجية' : 'مشتريات + صرف مخزن'))
+    ].filter(Boolean).join(' · ');
+    addTaskHistory(w, 'تمت الصيانة', histNote);
+
+    if (w.createdBy && w.createdBy !== (CURRENT_USER && CURRENT_USER.username)) {
+      pushNotif(w.createdBy, `تمت صيانة طلبك ${w.reportId?w.reportId+' ← ':''}${finalId} (${w.loc})`, finalId);
+    }
+    if (CURRENT_USER && CURRENT_USER.role !== 'manager') {
+      pushNotif('admin', `أنهى ${CURRENT_USER.name} الصيانة ${finalId}${w.reportId?' (أصل البلاغ '+w.reportId+')':''}`, finalId);
+    }
+
+    stopWODraftLock();
+    const ok = await saveAll();
+    if (ok && !cloudBlocked) {
+      await mirrorPortalStatuses([w]).catch(()=>{});
+      closeModal();
+      toast(_compState.willConvert ? `✅ تم إنهاء البلاغ ${oldId} وتحويله إلى أمر الصيانة ${finalId}` : `✅ تم إنهاء أمر الصيانة ${finalId} بنجاح`);
+      openApp(CURRENT_APP);
+    } else if (btn) {
+      btn.disabled = false; btn.textContent = 'تأكيد وحفظ';
+    }
+  } catch (err) {
+    toast('تعذر إنهاء الصيانة: ' + (err?.message || err), false);
+    if (btn) { btn.disabled = false; btn.textContent = 'تأكيد وحفظ'; }
+  }
+}
+
 function openWOModal(id, startStep=1) {
   const w = id ? DB.workOrders.find(x => String(x.id)===String(id)) : null;
   const today = new Date().toISOString().slice(0,10);
   _woWizardExistingId = w ? String(w.id) : '';
   _woStep = startStep === 2 ? 2 : 1;
 
+  if (!w && cloudCan('workOrders', true)) startWODraftLock('cmr', today.slice(0,4));
+  const draftInfo = !w ? getPreviewOrderInfo('cmr', today) : null;
+
   if (w && Array.isArray(w.purchaseInvoices) && w.purchaseInvoices.length) {
     _woInvoices = JSON.parse(JSON.stringify(w.purchaseInvoices));
   } else {
     _woInvoices = [];
   }
+  _woStockPicks = [];
 
   const allItems = getAllKnownItemNames();
   const invCount = _woInvoices.length;
@@ -5538,13 +6360,17 @@ function openWOModal(id, startStep=1) {
 
   showModal(`
     <div class="modal-hd">
-      <h3>${w?'تعديل طلب '+fmtWOId(w.id):'إضافة طلب صيانة جديد'}</h3>
+      <h3>${w?'تعديل طلب '+fmtWOId(w.id):'إضافة طلب صيانة جديد (CMR)'}</h3>
       <button class="btn btn-sm btn-out" onclick="closeModal()">✕</button>
     </div>
 
+    ${!w ? `<div class="wo-draft-banner ${draftInfo&&draftInfo.otherDrafts.length?'warn':''}" id="wo-draft-live-banner">
+      <span>🔢 الترقيم التسلسلي التلقائي نشط — الرقم المتوقع: <b>${esc(draftInfo?draftInfo.previewId:nextCMRId(today))}</b> (يُعتمد نهائياً لحظة الحفظ لمنع أي تكرار)</span>
+    </div>` : (isPureRMReport(w) ? `<div class="wo-draft-banner" id="wo-rm-conv-hint"><span>ℹ️ هذا سجل بلاغ (${fmtWOId(w.id)}) — عند تغيير حالته إلى <b>تمت الصيانة</b> وحفظه سيتحول تلقائياً إلى رقم أمر صيانة <b>CMR</b> جديد.</span></div>` : '')}
+
     <div class="wo-steps">
       <button type="button" class="wo-step ${_woStep===1?'act':'done'}" id="wo-tab-1" onclick="goToWOStep(1)">1️⃣ بيانات طلب الصيانة</button>
-      <button type="button" class="wo-step ${_woStep===2?'act':''}" id="wo-tab-2" onclick="goToWOStep(2)">2️⃣ المشتريات والفواتير (${invCount})</button>
+      <button type="button" class="wo-step ${_woStep===2?'act':''}" id="wo-tab-2" onclick="goToWOStep(2)">2️⃣ المشتريات والفواتير وصرف المخزن (${invCount})</button>
     </div>
 
     <datalist id="dl-sups">${(DB.suppliers||[]).map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
@@ -5553,7 +6379,7 @@ function openWOModal(id, startStep=1) {
     <!-- STEP 1: WORK ORDER DETAILS -->
     <div id="wo-step-1" class="${_woStep===1?'':'hidden'}">
       <div class="g3">
-        <div><label>رقم الطلب</label><input id="wo-id" dir="ltr" style="text-align:right" value="${esc(w?w.id:nextWOId(today))}" ${w?'readonly':''}></div>
+        <div><label>رقم أمر الصيانة (CMR)</label><input id="wo-id" dir="ltr" style="text-align:right" value="${esc(w?w.id:(draftInfo?draftInfo.previewId:nextCMRId(today)))}" readonly></div>
         <div><label>طبيعة الصيانة</label><select id="wo-wt"><option value="تفاعلية" ${!w||w.workType!=='وقائية'?'selected':''}>تفاعلية</option><option value="وقائية" ${w&&w.workType==='وقائية'?'selected':''}>وقائية</option></select></div>
         <div><label>التصنيف</label><select id="wo-cat2">${DB.lists.cats2.map(c=>`<option ${w&&w.cat2===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
       </div>
@@ -5568,7 +6394,7 @@ function openWOModal(id, startStep=1) {
       <label>الرأي الفني</label><input id="wo-op" value="${esc(w?w.opinion:'')}">
       <div class="g3">
         <div><label>الأولوية</label><select id="wo-pri"><option value="عادية" ${!w||w.pri==='عادية'?'selected':''}>عادية</option><option value="طوارئ" ${w&&w.pri==='طوارئ'?'selected':''}>طوارئ</option></select></div>
-        <div><label>تاريخ الطلب</label><input type="date" id="wo-rdate" value="${esc(w?w.reqDate:today)}" ${!w?`onchange="const el=document.getElementById('wo-id');if(el&&/^RM-\\d+\\/\\d{4}$/i.test(el.value.trim()))el.value=nextWOId(this.value)"`:''}></div>
+        <div><label>تاريخ الطلب</label><input type="date" id="wo-rdate" value="${esc(w?w.reqDate:today)}" ${!w?`onchange="if(_myDraftLock){_myDraftLock.year=String(this.value||new Date().toISOString().slice(0,10)).slice(0,4);startWODraftLock('cmr',_myDraftLock.year);refreshOpenOrderDraftPreview();}"`:''}></div>
         <div><label>الحالة</label><select id="wo-status">${WO_STATUSES.map(s=>`<option ${w&&w.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
       </div>
       <div class="g2">
@@ -5602,15 +6428,22 @@ function openWOModal(id, startStep=1) {
         <button type="button" class="btn btn-sm btn-grn" onclick="addWOInvoiceCard()">+ إضافة مورد / فاتورة أخرى</button>
       </div>
       <div id="wo-invoices-wrap"></div>
+      <div style="margin:12px 0 8px;padding:10px 12px;border-radius:11px;background:#f5f3ff;border:1px solid #ddd6fe">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <b style="color:#5b21b6;font-size:12.5px">📦 صرف خامات من رصيد المخزن (اختياري — في حالة عدم الشراء أو استكمال من المخزن)</b>
+          <button type="button" class="btn btn-sm btn-teal" onclick="addWOStockPickRow()">+ صرف صنف من المخزن</button>
+        </div>
+        <div id="wo-stock-picks-wrap"></div>
+      </div>
       <div class="inv-summary-bar" id="wo-inv-summary"></div>
       <div style="font-size:11.5px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-weight:700">
-        📦 عند الضغط على <b>حفظ</b>: يُسجّل طلب الصيانة وتُضاف كل البنود الجديدة تلقائياً كـ <b>إضافة (وارد)</b> في رصيد المخزن، ثم يظهر لك اختيار فوري لصرف ما تحتاجه منها.
+        📦 عند الضغط على <b>حفظ</b>: يُعتمد رقم أمر الصيانة التسلسلي (CMR) تلقائياً وتُربط به كل الفواتير وحركات الصرف من المخزن دون أي تكرار.
       </div>
       <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:8px">
         <button type="button" class="btn btn-out" onclick="goToWOStep(1)">→ رجوع لبيانات الطلب</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-out" onclick="closeModal()">إلغاء</button>
-          <button type="button" class="btn btn-grn" onclick="saveWO('${w?esc(w.id):''}', true)">💾 حفظ الطلب وإضافة المشتريات للمخزن</button>
+          <button type="button" class="btn btn-grn" onclick="saveWO('${w?esc(w.id):''}', true)">💾 حفظ أمر الصيانة والفواتير / المخزن</button>
         </div>
       </div>
     </div>
@@ -5619,7 +6452,9 @@ function openWOModal(id, startStep=1) {
   if (_woStep === 2) {
     if (!_woInvoices.length) _woInvoices.push(makeEmptyWOInvoice(document.getElementById('wo-type')?.value, document.getElementById('wo-rdate')?.value));
     renderWOInvoicesList();
+    renderWOStockPicksList();
   }
+  if (!w) refreshOpenOrderDraftPreview();
 }
 
 function goToWOStep(step) {
@@ -5630,6 +6465,7 @@ function goToWOStep(step) {
       _woInvoices.push(makeEmptyWOInvoice(document.getElementById('wo-type')?.value, document.getElementById('wo-rdate')?.value));
     }
     renderWOInvoicesList();
+    renderWOStockPicksList();
   } else {
     syncWOInvoicesToStep1Fields();
   }
@@ -5745,16 +6581,20 @@ function updateWOStep2Summary() {
     });
   });
   matSum = Math.round(matSum*100)/100;
-  const grand = Math.round((labor + matSum + otherCost)*100)/100;
+  let stkSum = 0;
+  (_woStockPicks||[]).forEach(p => { if ((p.item||'').trim() && (Number(p.qty)||0) > 0) stkSum += (Number(p.qty)||0)*(Number(p.unitPrice)||0); });
+  stkSum = Math.round(stkSum*100)/100;
+  const grand = Math.round((labor + matSum + stkSum + otherCost)*100)/100;
   sumEl.innerHTML = `
     <span>📦 البنود: <b>${itemsCnt}</b> (${_woInvoices.length} فاتورة${sups.size?` / ${sups.size} مورد`:''})</span>
     <span>🛠️ مصنعية: <b>${fmtMoney(labor)}</b></span>
-    <span>🧾 خامات: <b>${fmtMoney(matSum)}</b></span>
+    <span>🧾 مشتريات: <b>${fmtMoney(matSum)}</b></span>
+    ${stkSum>0?`<span>📤 صرف مخزن: <b>${fmtMoney(stkSum)}</b></span>`:''}
     ${otherCost>0?`<span>➕ أخرى: <b>${fmtMoney(otherCost)}</b></span>`:''}
     <span style="background:rgba(255,255,255,.18);padding:4px 10px;border-radius:8px">💰 الإجمالي الكلي: <b>${fmtMoney(grand)}</b></span>
   `;
   const t2 = document.getElementById('wo-tab-2');
-  if (t2) t2.textContent = `2️⃣ المشتريات والفواتير (${_woInvoices.length})`;
+  if (t2) t2.textContent = `2️⃣ المشتريات والفواتير وصرف المخزن (${_woInvoices.length + (_woStockPicks||[]).filter(p=>(p.item||'').trim()).length})`;
 }
 
 function renderWOInvoicesList() {
@@ -5830,7 +6670,9 @@ function renderWOInvoicesList() {
   updateWOStep2Summary();
 }
 
-function saveWO(existingId, includeInvoices=true) {
+let _woSaveBusy = false;
+async function saveWO(existingId, includeInvoices=true) {
+  if (_woSaveBusy) return;
   const desc = document.getElementById('wo-desc').value.trim();
   if (!desc) return toast('أدخل وصف الصيانة', false);
   const labor = Number(document.getElementById('wo-labor').value)||0;
@@ -5845,7 +6687,6 @@ function saveWO(existingId, includeInvoices=true) {
   const rejectReason = (document.getElementById('wo-rej')?.value || '').trim();
   if (status === 'مرفوض' && !rejectReason) return toast('أدخل سبب الرفض عند اختيار حالة مرفوض', false);
 
-  // Clean & validate purchase invoices if present
   const cleanInvoices = [];
   if (includeInvoices && Array.isArray(_woInvoices) && _woInvoices.length) {
     for (const inv of _woInvoices) {
@@ -5871,12 +6712,28 @@ function saveWO(existingId, includeInvoices=true) {
     if (prev && Array.isArray(prev.purchaseInvoices)) cleanInvoices.push(...prev.purchaseInvoices);
   }
 
+  const cleanStock = [];
+  if (includeInvoices && Array.isArray(_woStockPicks) && _woStockPicks.length) {
+    for (const p of _woStockPicks) {
+      const nm = (p.item||'').trim(), qty = Math.abs(Number(p.qty)||0);
+      if (!nm || qty <= 0) continue;
+      const unitPrice = Math.max(0, Number(p.unitPrice)||0);
+      cleanStock.push({
+        item: nm, store: p.store || (DB.lists.stores[0] || 'الإدارة'),
+        unit: p.unit || 'عدد', cat: p.cat || document.getElementById('wo-type').value || 'أخرى',
+        qty, unitPrice, total: Math.round(qty * unitPrice * 100) / 100
+      });
+    }
+  }
+
   let matCost = Number(document.getElementById('wo-mat').value)||0;
   let invoiceNo = document.getElementById('wo-inv').value.trim();
   let supplier = document.getElementById('wo-sup').value.trim();
 
-  if (cleanInvoices.length) {
-    matCost = Math.round(cleanInvoices.reduce((s,inv)=>s + inv.items.reduce((a,it)=>a + it.total, 0), 0)*100)/100;
+  const buySum = cleanInvoices.reduce((s,inv)=>s + inv.items.reduce((a,it)=>a + it.total, 0), 0);
+  const stkSum = cleanStock.reduce((s,p)=>s + p.total, 0);
+  if (cleanInvoices.length || cleanStock.length) {
+    matCost = Math.round((buySum + stkSum)*100)/100;
     const sups = [...new Set(cleanInvoices.map(x=>x.supplier).filter(Boolean))];
     const invs = [...new Set(cleanInvoices.map(x=>x.invoiceNo).filter(Boolean))];
     if (sups.length) supplier = sups.join('، ');
@@ -5885,87 +6742,142 @@ function saveWO(existingId, includeInvoices=true) {
 
   const otherCost = Math.max(0, Number(document.getElementById('wo-other')?.value)||0);
   const totalCost = Math.round((labor + matCost + otherCost)*100)/100;
-  if (CFG.pageControls.requireInvoiceOnCost && totalCost > 0 && !invoiceNo) return toast('رقم الفاتورة مطلوب عند تسجيل تكلفة', false);
+  if (CFG.pageControls.requireInvoiceOnCost && totalCost > 0 && !invoiceNo && !cleanStock.length) return toast('رقم الفاتورة مطلوب عند تسجيل تكلفة', false);
 
-  const woId = document.getElementById('wo-id').value.trim()||nextWOId(reqDate);
-  const loc = document.getElementById('wo-loc').value.trim();
-  const tech = document.getElementById('wo-tech').value.trim()||(asgUser?(asgUser.techName||asgUser.name):'');
+  _woSaveBusy = true;
+  try {
+    const existingRec = existingId ? DB.workOrders.find(x => String(x.id)===String(existingId)) : null;
+    const convertRM = !!(existingRec && isPureRMReport(existingRec) && status === 'تمت الصيانة');
+    let woId = existingId ? String(existingId) : '';
+    let reportId = existingRec?.reportId || '';
 
-  // Auto-add every new (unsynced) purchased item to DB.invTxns as 'إضافة' (warehouse stock IN)
-  const newlyAdded = [];
-  let seq = 1;
-  cleanInvoices.forEach(inv => {
-    if (inv.supplier) ensureSupplierExists(inv.supplier, inv.category);
-    if (inv.syncedToInv) return;
-    inv.syncedToInv = true;
-    inv.items.forEach(it => {
-      const txnId = 'INV-' + Date.now() + '-' + (seq++);
-      DB.invTxns.push({
-        id: txnId,
-        cat: inv.category,
-        date: inv.date || reqDate,
-        item: it.item,
-        unit: it.unit,
-        qty: it.qty,
-        unitPrice: it.unitPrice,
-        cost: it.total,
-        movType: 'إضافة',
-        store: inv.store,
-        supplier: inv.supplier,
-        invoiceNo: inv.invoiceNo,
-        reason: `مشتريات طلب صيانة ${woId}${loc ? ' — ' + loc : ''}`,
-        receiver: CURRENT_USER ? CURRENT_USER.name : '',
-        woId,
-        createdBy: CURRENT_USER ? CURRENT_USER.username : '',
-        notes: ''
-      });
-      newlyAdded.push({
-        item: it.item, unit: it.unit, qty: it.qty, unitPrice: it.unitPrice,
-        cat: inv.category, store: inv.store, supplier: inv.supplier, invoiceNo: inv.invoiceNo
-      });
-    });
-  });
-
-  if (supplier && !cleanInvoices.length) ensureSupplierExists(supplier, document.getElementById('wo-type').value);
-
-  const obj = {
-    id: woId, workType:document.getElementById('wo-wt').value,
-    type:document.getElementById('wo-type').value, cat2:document.getElementById('wo-cat2').value,
-    desc, tech, opinion:document.getElementById('wo-op').value.trim(),
-    dept:document.getElementById('wo-dept').value, loc,
-    assetId:document.getElementById('wo-ast').value, reqDate, pri, dueDate:calcDueDate(reqDate,pri),
-    status, doneDate, labor, matCost, otherCost, totalCost, invoiceNo, supplier,
-    requester:document.getElementById('wo-req').value.trim(),
-    assignedTo: asgUser ? asgUser.username : '',
-    assignedName: asgUser ? asgUser.name : '',
-    rejectReason,
-    purchaseInvoices: cleanInvoices
-  };
-
-  if (existingId) {
-    const idx = DB.workOrders.findIndex(x => String(x.id)===String(existingId));
-    if (idx > -1) {
-      const prevSt = DB.workOrders[idx].status;
-      DB.workOrders[idx] = Object.assign(DB.workOrders[idx], obj);
-      if (DB.workOrders[idx].createdBy && DB.workOrders[idx].createdBy !== (CURRENT_USER && CURRENT_USER.username) && prevSt !== status) {
-        pushNotif(DB.workOrders[idx].createdBy, `تم تحديث حالة طلبك ${obj.id} (${obj.loc}) إلى: ${status}`, obj.id);
-      }
+    if (!existingId) {
+      woId = await allocateAtomicOrderId('cmr', reqDate);
+    } else if (convertRM) {
+      reportId = reportId || String(existingRec.id);
+      woId = await allocateAtomicOrderId('cmr', doneDate || reqDate);
+      (DB.invTxns||[]).forEach(t => { if (String(t.woId||'') === String(existingRec.id)) t.woId = woId; });
     }
-  } else {
-    obj.comments = []; obj.rating = 0; obj.ratingNote = ''; obj.receiver = ''; obj.phone = '';
-    obj.createdBy = CURRENT_USER ? CURRENT_USER.username : '';
-    obj.issuedItems = [];
-    DB.workOrders.push(obj);
-  }
 
-  saveAll();
-  if (newlyAdded.length) {
-    openApp(CURRENT_APP);
-    openWOIssueModal(woId, newlyAdded);
-  } else {
-    closeModal();
-    toast('✅ تم حفظ طلب الصيانة بنجاح');
-    openApp(CURRENT_APP);
+    const loc = document.getElementById('wo-loc').value.trim();
+    const tech = document.getElementById('wo-tech').value.trim()||(asgUser?(asgUser.techName||asgUser.name):'');
+    const canInvW = cloudCan('invTxns', true);
+
+    const newlyAdded = [];
+    let seq = 1;
+    cleanInvoices.forEach(inv => {
+      if (inv.supplier && cloudCan('suppliers', true)) ensureSupplierExists(inv.supplier, inv.category);
+      if (inv.syncedToInv) return;
+      if (canInvW) {
+        inv.syncedToInv = true;
+        inv.items.forEach(it => {
+          const txnId = 'INV-' + Date.now() + '-' + (seq++);
+          DB.invTxns.push({
+            id: txnId,
+            cat: inv.category,
+            date: inv.date || reqDate,
+            item: it.item,
+            unit: it.unit,
+            qty: it.qty,
+            unitPrice: it.unitPrice,
+            cost: it.total,
+            movType: 'إضافة',
+            store: inv.store,
+            supplier: inv.supplier,
+            invoiceNo: inv.invoiceNo,
+            reason: `مشتريات أمر صيانة ${woId}${loc ? ' — ' + loc : ''}`,
+            receiver: CURRENT_USER ? CURRENT_USER.name : '',
+            woId,
+            createdBy: CURRENT_USER ? CURRENT_USER.username : '',
+            notes: ''
+          });
+          newlyAdded.push({
+            item: it.item, unit: it.unit, qty: it.qty, unitPrice: it.unitPrice,
+            cat: inv.category, store: inv.store, supplier: inv.supplier, invoiceNo: inv.invoiceNo
+          });
+        });
+      }
+    });
+
+    const newStockIssued = [];
+    cleanStock.forEach(p => {
+      if (canInvW) {
+        DB.invTxns.push({
+          id: 'ISS-' + Date.now() + '-' + (seq++),
+          cat: p.cat, date: doneDate || reqDate,
+          item: p.item, unit: p.unit, qty: p.qty,
+          unitPrice: p.unitPrice, cost: p.total,
+          movType: 'صرف', store: p.store, supplier: '', invoiceNo: '',
+          reason: `صرف مخزن لأمر صيانة ${woId}${loc ? ' — ' + loc : ''}`,
+          receiver: tech || (CURRENT_USER ? CURRENT_USER.name : ''),
+          woId, createdBy: CURRENT_USER ? CURRENT_USER.username : '', notes: ''
+        });
+      }
+      newStockIssued.push({ item: p.item, unit: p.unit, qty: p.qty, unitPrice: p.unitPrice, total: p.total, store: p.store, receiver: tech || (CURRENT_USER ? CURRENT_USER.name : ''), date: doneDate || reqDate, source: 'stock' });
+    });
+
+    if (supplier && !cleanInvoices.length && cloudCan('suppliers', true)) ensureSupplierExists(supplier, document.getElementById('wo-type').value);
+
+    const prevStk = Array.isArray(existingRec?.stockDispensations) ? existingRec.stockDispensations : [];
+    const allStk = [...prevStk, ...cleanStock];
+    const hasBuy = cleanInvoices.length > 0;
+    const hasStk = allStk.length > 0;
+    const matSource = (hasBuy && hasStk) ? 'both' : (hasBuy ? 'purchase' : (hasStk ? 'stock' : (existingRec?.materialSource || 'none')));
+
+    const obj = {
+      id: woId, workType:document.getElementById('wo-wt').value,
+      type:document.getElementById('wo-type').value, cat2:document.getElementById('wo-cat2').value,
+      desc, tech, opinion:document.getElementById('wo-op').value.trim(),
+      dept:document.getElementById('wo-dept').value, loc,
+      assetId:document.getElementById('wo-ast').value, reqDate, pri, dueDate:calcDueDate(reqDate,pri),
+      status, doneDate, labor, matCost, otherCost, totalCost, invoiceNo, supplier,
+      requester:document.getElementById('wo-req').value.trim(),
+      assignedTo: asgUser ? asgUser.username : '',
+      assignedName: asgUser ? asgUser.name : '',
+      rejectReason,
+      materialSource: matSource,
+      purchaseInvoices: cleanInvoices,
+      stockDispensations: allStk
+    };
+    if (reportId) obj.reportId = reportId;
+    if (convertRM) obj.convertedAt = new Date().toISOString();
+
+    let savedRec = obj;
+    if (existingId) {
+      const idx = DB.workOrders.findIndex(x => String(x.id)===String(existingId));
+      if (idx > -1) {
+        const prevSt = DB.workOrders[idx].status;
+        DB.workOrders[idx] = Object.assign(DB.workOrders[idx], obj);
+        if (newStockIssued.length) {
+          DB.workOrders[idx].issuedItems = [...(DB.workOrders[idx].issuedItems||[]), ...newStockIssued];
+        }
+        savedRec = DB.workOrders[idx];
+        if (savedRec.createdBy && savedRec.createdBy !== (CURRENT_USER && CURRENT_USER.username) && prevSt !== status) {
+          pushNotif(savedRec.createdBy, `تم تحديث حالة طلبك ${savedRec.id} (${savedRec.loc}) إلى: ${status}`, savedRec.id);
+        }
+      }
+    } else {
+      obj.comments = []; obj.rating = 0; obj.ratingNote = ''; obj.receiver = ''; obj.phone = '';
+      obj.createdBy = CURRENT_USER ? CURRENT_USER.username : '';
+      obj.issuedItems = newStockIssued;
+      DB.workOrders.push(obj);
+      savedRec = obj;
+    }
+
+    stopWODraftLock();
+    const ok = await saveAll();
+    if (!ok || cloudBlocked) return;
+    if (savedRec.portalUid && savedRec.portalTicket) await mirrorPortalStatuses([savedRec]).catch(()=>{});
+    if (newlyAdded.length) {
+      openApp(CURRENT_APP);
+      openWOIssueModal(woId, newlyAdded);
+    } else {
+      closeModal();
+      toast(convertRM ? `✅ تم تحويل البلاغ ${reportId} إلى أمر الصيانة ${woId}` : `✅ تم حفظ أمر الصيانة برقم ${woId}`);
+      openApp(CURRENT_APP);
+    }
+  } finally {
+    _woSaveBusy = false;
   }
 }
 
@@ -6109,7 +7021,7 @@ function printWO(id) {
   }
 
   const sheetHtml = `
-    ${buildA5Header('أمر شغل وطلب صيانة', `رقم الطلب: <b>${fmtWOId(w.id)}</b>`, w.reqDate || '')}
+    ${buildA5Header('أمر شغل وطلب صيانة', `رقم أمر الصيانة: <b>${fmtWOId(w.id)}</b>${w.reportId&&String(w.reportId)!==String(w.id)?` · أصل البلاغ: <b>${fmtWOId(w.reportId)}</b>`:''}`, w.reqDate || '')}
     <table>
       <tr><th>الإدارة الطالبة</th><td>${esc(w.dept||'—')}</td><th>نوع الصيانة</th><td>${esc(w.type||'—')}</td></tr>
       <tr><th>مكان الصيانة</th><td>${esc(w.loc||'—')}</td><th>الأولوية</th><td>${esc(w.pri||'عادية')}</td></tr>
@@ -6194,10 +7106,10 @@ function renderNewReport() {
 async function submitNewReport(today) {
   const loc = document.getElementById('nr-loc').value.trim(), desc = document.getElementById('nr-desc').value.trim();
   if (!loc || !desc) return toast('أدخل المكان ووصف العطل', false);
-  const id = nextWOId(today), pri = document.getElementById('nr-pri').value;
-  if(!cloudCan('workOrders',true)){if(!CURRENT_USER||!canAccess('newreport'))return toast('Not authorized',false);const val=i=>document.getElementById(i).value.trim(),uid=cloudAuth.currentUser.uid,ticket=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''),rid='RQ-'+ticket.slice(0,10);const item={id:rid,portalUid:uid,portalTicket:ticket,createdBy:CURRENT_USER.username,requester:val('nr-req')||CURRENT_USER.name,requesterPhone:CURRENT_USER.phone||'',loc,desc,type:val('nr-type'),dept:val('nr-dept'),pri,assetId:val('nr-ast'),reqDate:today,status:'\u0644\u0645 \u062a\u062a\u0645 \u0627\u0644\u0635\u064a\u0627\u0646\u0629',createdAt:Date.now()};try{await cloudDB.ref('portalRequests/'+uid+'/'+ticket).set(item);await loadOwnPortalRequests();toast('\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0628\u0644\u0627\u063a '+rid);openApp(canAccess('workorders')?'workorders':'newreport');}catch(e){toast('\u062a\u0639\u0630\u0631 \u062d\u0641\u0638 \u0627\u0644\u0628\u0644\u0627\u063a',false);}return;}
+  const id = await allocateAtomicOrderId('rm', today), pri = document.getElementById('nr-pri').value;
+  if(!cloudCan('workOrders',true)){if(!CURRENT_USER||!canAccess('newreport'))return toast('Not authorized',false);const val=i=>document.getElementById(i).value.trim(),uid=cloudAuth.currentUser.uid,ticket=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,'0')).join(''),rid=id;const item={id:rid,portalUid:uid,portalTicket:ticket,createdBy:CURRENT_USER.username,requester:val('nr-req')||CURRENT_USER.name,requesterPhone:CURRENT_USER.phone||'',loc,desc,type:val('nr-type'),dept:val('nr-dept'),pri,assetId:val('nr-ast'),reqDate:today,status:'\u0644\u0645 \u062a\u062a\u0645 \u0627\u0644\u0635\u064a\u0627\u0646\u0629',createdAt:Date.now()};try{await cloudDB.ref('portalRequests/'+uid+'/'+ticket).set(item);await loadOwnPortalRequests();toast('\u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0628\u0644\u0627\u063a '+rid);openApp(canAccess('workorders')?'workorders':'newreport');}catch(e){toast('\u062a\u0639\u0630\u0631 \u062d\u0641\u0638 \u0627\u0644\u0628\u0644\u0627\u063a',false);}return;}
   DB.workOrders.push({
-    id, type:document.getElementById('nr-type').value, cat2:'الصيانة', desc, tech:'', phone:'', opinion:'',
+    id, reportId:id, type:document.getElementById('nr-type').value, cat2:'الصيانة', desc, tech:'', phone:'', opinion:'',
     dept:document.getElementById('nr-dept').value, loc, assetId:document.getElementById('nr-ast').value,
     reqDate:today, pri, dueDate:calcDueDate(today,pri), status:'لم تتم الصيانة', doneDate:'', labor:0, matCost:0, totalCost:0,
     requester:document.getElementById('nr-req').value.trim(), createdBy:CURRENT_USER ? CURRENT_USER.username : '',
@@ -6225,53 +7137,495 @@ async function submitNewReport(today) {
 // =========================================================================
 // 10. APP 4 & 5 & 6: الصيانة الوقائية | جولات الفحص | الأعمال المؤجلة
 // =========================================================================
-function renderPreventive() {
-  const pms = DB.pmSchedules || [];
-  document.getElementById('ws-shell').innerHTML = `
-    ${shellHdr('الصيانة الوقائية', `<button class="btn btn-grn" onclick="openPMModal()">+ إضافة خطة وقائية</button><button class="btn btn-out" onclick="downloadTemplateExcel('preventive')">📥 فورمة Excel</button><button class="btn btn-teal" onclick="openImportModal('preventive')">📤 استيراد Excel</button>`)}
-    <div class="card"><div class="tbl-wrap"><table><thead><tr>
-      <th>الكود</th><th>المهمة الوقائية</th><th>المكان / الأصل</th><th>التكرار</th><th>الاستحقاق القادم</th><th>الفني</th><th>إجراء</th>
-    </tr></thead><tbody>
-      ${pms.map((p,i)=>`<tr>
-        <td><b>${esc(p.id)}</b></td>
-        <td><b>${esc(p.title)}</b><div style="font-size:10.5px;color:var(--muted)">آخر تنفيذ: ${esc(p.lastDone||'—')}</div></td>
-        <td>${esc(p.loc)} ${p.assetId?`<span class="badge b-pur">${esc(p.assetId)}</span>`:''}</td>
-        <td><span class="badge b-odo">كل ${p.freqDays} يوم</span></td>
-        <td><b>${esc(p.nextDate)}</b></td>
-        <td>${esc(p.tech||'—')}</td>
-        <td><button class="btn btn-sm btn-grn" onclick="generatePMWorkOrder(${i})">توليد أمر شغل</button></td>
-      </tr>`).join('')}
-    </tbody></table></div></div>
-  `;
+const PM_MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const PM_WEEK_LABELS = { 1:'الأسبوع 1 (1–7)', 2:'الأسبوع 2 (8–14)', 3:'الأسبوع 3 (15–21)', 4:'الأسبوع 4 (22–28)', 5:'الأسبوع 5 (29–31)' };
+let pmViewTab = 'calendar';
+let pmYear = new Date().getFullYear();
+let pmSelMonth = new Date().getMonth() + 1;
+let pmFilterQ = '';
+let pmEditIdx = -1;
+let pmFormOpen = false;
+function togglePMForm(openState) {
+  pmFormOpen = (typeof openState === 'boolean') ? openState : !pmFormOpen;
+  if (!pmFormOpen) pmEditIdx = -1;
+  renderPreventive();
+  if (pmFormOpen) setTimeout(() => { const inp = document.getElementById('pm-q-title'); if (inp) { inp.focus(); inp.scrollIntoView({ behavior:'smooth', block:'center' }); } }, 50);
 }
-function generatePMWorkOrder(idx) {
-  const p = DB.pmSchedules[idx], today = new Date().toISOString().slice(0,10), id = nextWOId(today);
+let pmDraftMonths = [new Date().getMonth() + 1];
+let pmDraftWeeks = [1];
+let pmDraftPreset = 'custom';
+
+function getPMCellKey(year, month, week) {
+  return `${year}-${String(month).padStart(2,'0')}-W${week}`;
+}
+function getPMPlanMonths(p, year) {
+  if (Array.isArray(p.months) && p.months.length) {
+    if (p.year && p.year !== 'all' && Number(p.year) !== Number(year)) return [];
+    return p.months.map(Number).filter(m => m >= 1 && m <= 12);
+  }
+  const d = parseAnyDate(p.nextDate);
+  if (d && d.getFullYear() === Number(year)) return [d.getMonth() + 1];
+  return [];
+}
+function getPMPlanWeeks(p, year) {
+  if (Array.isArray(p.weeks) && p.weeks.length) {
+    return p.weeks.map(Number).filter(w => w >= 1 && w <= 5);
+  }
+  const d = parseAnyDate(p.nextDate);
+  if (d && d.getFullYear() === Number(year)) return [Math.min(5, Math.ceil(d.getDate() / 7))];
+  return [1];
+}
+function formatPMPatternLabel(months, weeks) {
+  const ms = [...new Set((months||[]).map(Number))].filter(m=>m>=1&&m<=12).sort((a,b)=>a-b);
+  const ws = [...new Set((weeks||[]).map(Number))].filter(w=>w>=1&&w<=5).sort((a,b)=>a-b);
+  const wTxt = (ws.length >= 4 && [1,2,3,4].every(x=>ws.includes(x)))
+    ? (ws.includes(5) ? 'كل أسبوع (1–5)' : 'كل أسبوع (1–4)')
+    : ('الأسابيع: ' + ws.join('، '));
+  const mTxt = ms.length === 12
+    ? 'طوال السنة (كل الشهور)'
+    : (ms.length <= 4 ? ms.map(m => PM_MONTHS_AR[m-1]).join('، ') : `${ms.length} شهور (${ms.slice(0,3).map(m=>PM_MONTHS_AR[m-1]).join('، ')}...)`);
+  return `${wTxt} · ${mTxt}`;
+}
+function computePMNextDate(months, weeks, year) {
+  const ms = [...new Set((months||[]).map(Number))].filter(m=>m>=1&&m<=12).sort((a,b)=>a-b);
+  const ws = [...new Set((weeks||[]).map(Number))].filter(w=>w>=1&&w<=5).sort((a,b)=>a-b);
+  if (!ms.length || !ws.length) return new Date().toISOString().slice(0,10);
+  const yr = (year && year !== 'all') ? Number(year) : new Date().getFullYear();
+  const now = new Date();
+  for (const m of ms) {
+    for (const w of ws) {
+      const day = Math.min(28, (w - 1) * 7 + 1);
+      const dt = new Date(yr, m - 1, day);
+      if (dt >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+        return `${yr}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      }
+    }
+  }
+  const fm = ms[0], fd = Math.min(28, (ws[0] - 1) * 7 + 1);
+  return `${yr}-${String(fm).padStart(2,'0')}-${String(fd).padStart(2,'0')}`;
+}
+function applyPMQuickPreset(preset) {
+  pmDraftPreset = preset;
+  if (preset === 'every_week_year') {
+    pmDraftMonths = [1,2,3,4,5,6,7,8,9,10,11,12];
+    pmDraftWeeks = [1,2,3,4];
+  } else if (preset === 'every_week_months') {
+    if (!pmDraftMonths.length) pmDraftMonths = [pmSelMonth];
+    pmDraftWeeks = [1,2,3,4];
+  } else if (preset === 'week_each_month') {
+    pmDraftMonths = [1,2,3,4,5,6,7,8,9,10,11,12];
+    if (!pmDraftWeeks.length) pmDraftWeeks = [1];
+  }
+  syncPMQuickFormUI();
+}
+function togglePMDraftMonth(m) {
+  pmDraftPreset = 'custom';
+  const i = pmDraftMonths.indexOf(m);
+  if (i > -1) pmDraftMonths.splice(i, 1);
+  else pmDraftMonths.push(m);
+  pmDraftMonths.sort((a,b)=>a-b);
+  syncPMQuickFormUI();
+}
+function setPMDraftMonthsBatch(arr) {
+  pmDraftPreset = 'custom';
+  pmDraftMonths = arr.slice();
+  syncPMQuickFormUI();
+}
+function togglePMDraftWeek(w) {
+  pmDraftPreset = 'custom';
+  const i = pmDraftWeeks.indexOf(w);
+  if (i > -1) pmDraftWeeks.splice(i, 1);
+  else pmDraftWeeks.push(w);
+  pmDraftWeeks.sort((a,b)=>a-b);
+  syncPMQuickFormUI();
+}
+function setPMDraftWeeksBatch(arr) {
+  pmDraftWeeks = arr.slice();
+  syncPMQuickFormUI();
+}
+function syncPMQuickFormUI() {
+  document.querySelectorAll('[data-pm-preset]').forEach(b => b.classList.toggle('act', b.dataset.pmPreset === pmDraftPreset));
+  document.querySelectorAll('[data-pm-m]').forEach(b => b.classList.toggle('act', pmDraftMonths.includes(Number(b.dataset.pmM))));
+  document.querySelectorAll('[data-pm-w]').forEach(b => b.classList.toggle('act', pmDraftWeeks.includes(Number(b.dataset.pmW))));
+  const pv = document.getElementById('pm-quick-preview');
+  if (pv) {
+    if (!pmDraftMonths.length || !pmDraftWeeks.length) {
+      pv.innerHTML = '<span style="color:var(--red)">⚠️ اختر شهراً واحداً وأسبوعاً واحداً على الأقل</span>';
+    } else {
+      const cnt = pmDraftMonths.length * pmDraftWeeks.length;
+      pv.innerHTML = `📅 ستُجدول هذه الصيانة في: <b>${esc(formatPMPatternLabel(pmDraftMonths, pmDraftWeeks))}</b> <span class="badge b-inf">${cnt} موعد</span>`;
+    }
+  }
+}
+function quickAddForMonthWeek(month, week) {
+  pmEditIdx = -1;
+  pmFormOpen = true;
+  pmSelMonth = month;
+  pmDraftPreset = 'custom';
+  pmDraftMonths = [month];
+  pmDraftWeeks = [week];
+  renderPreventive();
+  setTimeout(() => {
+    const inp = document.getElementById('pm-q-title');
+    if (inp) { inp.focus(); inp.scrollIntoView({ behavior:'smooth', block:'center' }); }
+  }, 50);
+}
+function editPMPlanInTopForm(idx) {
+  const p = (DB.pmSchedules || [])[idx];
+  if (!p) return;
+  pmEditIdx = idx;
+  pmFormOpen = true;
+  pmDraftPreset = 'custom';
+  pmDraftMonths = getPMPlanMonths(p, pmYear);
+  if (!pmDraftMonths.length) pmDraftMonths = [pmSelMonth];
+  pmDraftWeeks = getPMPlanWeeks(p, pmYear);
+  if (!pmDraftWeeks.length) pmDraftWeeks = [1];
+  renderPreventive();
+  setTimeout(() => {
+    const inp = document.getElementById('pm-q-title');
+    if (inp) { inp.focus(); inp.scrollIntoView({ behavior:'smooth', block:'center' }); }
+  }, 50);
+}
+function cancelPMEdit() {
+  pmEditIdx = -1;
+  pmFormOpen = false;
+  pmDraftMonths = [pmSelMonth];
+  pmDraftWeeks = [1];
+  pmDraftPreset = 'custom';
+  renderPreventive();
+}
+function savePMFromTopForm() {
+  const title = (document.getElementById('pm-q-title')?.value || '').trim();
+  if (!title) return toast('أدخل اسم / عنوان الصيانة الدورية أولاً', false);
+  if (!pmDraftMonths.length) return toast('اختر شهراً واحداً على الأقل', false);
+  if (!pmDraftWeeks.length) return toast('اختر أسبوعاً واحداً على الأقل', false);
+  const loc = (document.getElementById('pm-q-loc')?.value || '').trim() || 'النادي';
+  const type = document.getElementById('pm-q-type')?.value || 'عامة';
+  const tech = (document.getElementById('pm-q-tech')?.value || '').trim();
+  const assetId = document.getElementById('pm-q-ast')?.value || '';
+  const yrScope = document.getElementById('pm-q-yr')?.value || String(pmYear);
+  const months = [...new Set(pmDraftMonths)].sort((a,b)=>a-b);
+  const weeks = [...new Set(pmDraftWeeks)].sort((a,b)=>a-b);
+  const freqDays = weeks.length >= 4 ? 7 : (months.length >= 12 ? 30 : Math.max(7, Math.round(365 / Math.max(1, months.length * weeks.length))));
+  const nextDate = computePMNextDate(months, weeks, yrScope === 'all' ? pmYear : Number(yrScope));
+  const patternLabel = formatPMPatternLabel(months, weeks);
+  DB.pmSchedules = DB.pmSchedules || [];
+
+  if (pmEditIdx >= 0 && DB.pmSchedules[pmEditIdx]) {
+    Object.assign(DB.pmSchedules[pmEditIdx], {
+      title, loc, type, tech, assetId,
+      scheduleType: 'calendar',
+      year: yrScope === 'all' ? 'all' : Number(yrScope),
+      months, weeks, patternLabel, freqDays, nextDate, active: true
+    });
+    toast('✅ تم تحديث خطة الصيانة الدورية بنجاح');
+  } else {
+    let mx = 0;
+    DB.pmSchedules.forEach(x => { const m = String(x.id||'').match(/PM-(\d+)/i); if (m) mx = Math.max(mx, parseInt(m[1], 10)); });
+    const newId = 'PM-' + String(mx + 1).padStart(3, '0');
+    DB.pmSchedules.push({
+      id: newId, title, loc, type, tech, assetId,
+      scheduleType: 'calendar',
+      year: yrScope === 'all' ? 'all' : Number(yrScope),
+      months, weeks, patternLabel,
+      completions: {},
+      freqDays, nextDate, active: true, lastDone: ''
+    });
+    pmSelMonth = months[0];
+    toast(`✅ تمت إضافة الصيانة الدورية (${newId}) إلى ${months.length} شهر × ${weeks.length} أسبوع`);
+  }
+  pmEditIdx = -1;
+  pmFormOpen = false;
+  saveAll();
+  renderPreventive();
+}
+function togglePMCellDone(idx, year, month, week) {
+  const p = (DB.pmSchedules || [])[idx];
+  if (!p) return;
+  p.completions = p.completions || {};
+  const key = getPMCellKey(year, month, week);
+  if (p.completions[key]) {
+    delete p.completions[key];
+    toast('↺ تم إلغاء علامة التنفيذ لهذا الأسبوع');
+  } else {
+    const today = new Date().toISOString().slice(0, 10);
+    p.completions[key] = { doneDate: today, by: CURRENT_USER?.name || '', woId: '' };
+    p.lastDone = today;
+    toast(`✅ تم تسجيل تنفيذ «${p.title}» (${PM_MONTHS_AR[month-1]} - الأسبوع ${week})`);
+  }
+  saveAll();
+  renderPreventive();
+}
+function removePMPlan(idx, onlyMonth, onlyWeek) {
+  const p = (DB.pmSchedules || [])[idx];
+  if (!p) return;
+  if (!confirm(`حذف خطة الصيانة الدورية «${p.title}»؟`)) return;
+  DB.pmSchedules.splice(idx, 1);
+  if (pmEditIdx === idx) pmEditIdx = -1;
+  saveAll();
+  toast('🗑️ تم حذف خطة الصيانة الدورية');
+  renderPreventive();
+}
+async function generatePMWorkOrder(idx, year, month, week) {
+  const p = (DB.pmSchedules || [])[idx];
+  if (!p) return;
+  const today = new Date().toISOString().slice(0, 10);
+  const id = await allocateAtomicOrderId('rm', today);
+  const tag = (month && week) ? ` (${PM_MONTHS_AR[month-1]} — الأسبوع ${week})` : '';
   const scheduledDue = p.nextDate || calcDueDate(today, 'عادية');
   DB.workOrders.push({
-    id, workType:'وقائية', pmId:p.id, type:p.type||'اخرى', cat2:'الصيانة', desc:'[صيانة وقائية] '+p.title,
-    tech:p.tech||'', phone:'', opinion:'مولّد من الخطة '+p.id, dept:'الصيانة', loc:p.loc, assetId:p.assetId||'',
+    id, reportId: id, workType:'وقائية', pmId:p.id, type:p.type||'عامة', cat2:'الصيانة',
+    desc: `[صيانة دورية${tag}] ${p.title}`,
+    tech: p.tech||'', phone:'', opinion:`مولّد من خطة الصيانة الدورية ${p.id}${tag}`,
+    dept:'الصيانة', loc:p.loc||'النادي', assetId:p.assetId||'',
     reqDate:today, pri:'عادية', dueDate:scheduledDue, status:'تحت التنفيذ', doneDate:'',
-    labor:0, matCost:0, totalCost:0, requester:CURRENT_USER.name, createdBy:CURRENT_USER?CURRENT_USER.username:'', receiver:'', invoiceNo:'', invoiceUrl:'', supplier:'', comments:[]
+    labor:0, matCost:0, otherCost:0, totalCost:0,
+    requester:CURRENT_USER?.name||'', createdBy:CURRENT_USER?.username||'',
+    receiver:'', invoiceNo:'', invoiceUrl:'', supplier:'', comments:[]
   });
   p.lastDone = today;
-  const nd = new Date(); nd.setDate(nd.getDate() + (Number(p.freqDays)||30));
-  p.nextDate = nd.toISOString().slice(0,10);
-  saveAll(); toast(`تم توليد أمر شغل وقائي ${id}`); openApp(CURRENT_APP);
+  if (year && month && week) {
+    p.completions = p.completions || {};
+    p.completions[getPMCellKey(year, month, week)] = { doneDate: today, by: CURRENT_USER?.name||'', woId: id };
+  } else {
+    const nd = new Date(); nd.setDate(nd.getDate() + (Number(p.freqDays)||30));
+    p.nextDate = nd.toISOString().slice(0, 10);
+  }
+  await saveAll();
+  toast(`✅ تم توليد بلاغ صيانة دورية ${id} (وعند إنهائه يتحول تلقائياً لـ CMR)`);
+  openApp(CURRENT_APP);
 }
 function openPMModal() {
-  showModal(`
-    <div class="modal-hd"><h3>إضافة خطة صيانة وقائية</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
-    <label>عنوان المهمة *</label><input id="pm-t">
-    <div class="g2">
-      <div><label>المكان</label><input id="pm-loc" list="dl-pml"><datalist id="dl-pml">${DB.lists.locations.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
-      <div><label>التخصص</label><select id="pm-type">${DB.lists.types.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>
-      <div><label>الفني المسؤول</label><input id="pm-tech" list="dl-pmt"><datalist id="dl-pmt">${DB.lists.techs.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
-      <div><label>التكرار (بالأيام)</label><input type="number" id="pm-fr" value="30" min="1"></div>
-      <div><label>الاستحقاق القادم</label><input type="date" id="pm-nd" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div><label>الأصل المرتبط</label><select id="pm-ast"><option value="">— عام —</option>${DB.assets.map(a=>`<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.name)}</option>`).join('')}</select></div>
+  pmEditIdx = -1;
+  pmFormOpen = true;
+  renderPreventive();
+  setTimeout(() => document.getElementById('pm-q-title')?.focus(), 50);
+}
+function renderPreventive() {
+  const pms = DB.pmSchedules || [];
+  const editingPlan = (pmEditIdx >= 0 && pms[pmEditIdx]) ? pms[pmEditIdx] : null;
+  const nowM = new Date().getMonth() + 1;
+  const nowY = new Date().getFullYear();
+  const q = (pmFilterQ || '').trim().toLowerCase();
+  const filteredEntries = pms.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+    if (!q) return true;
+    return `${p.id||''} ${p.title||''} ${p.loc||''} ${p.type||''} ${p.tech||''} ${p.assetId||''}`.toLowerCase().includes(q);
+  });
+
+  const monthStats = [];
+  for (let m = 1; m <= 12; m++) {
+    let sched = 0, done = 0;
+    filteredEntries.forEach(({ p }) => {
+      const ms = getPMPlanMonths(p, pmYear);
+      if (!ms.includes(m)) return;
+      const ws = getPMPlanWeeks(p, pmYear);
+      ws.forEach(w => {
+        sched++;
+        if (p.completions && p.completions[getPMCellKey(pmYear, m, w)]) done++;
+      });
+    });
+    monthStats.push({ m, sched, done });
+  }
+
+  const totalYearSched = monthStats.reduce((s, x) => s + x.sched, 0);
+  const totalYearDone = monthStats.reduce((s, x) => s + x.done, 0);
+  const daysInSelMonth = new Date(pmYear, pmSelMonth, 0).getDate();
+  const hasWeek5Tasks = filteredEntries.some(({ p }) => getPMPlanMonths(p, pmYear).includes(pmSelMonth) && getPMPlanWeeks(p, pmYear).includes(5));
+  const weeksToShow = (daysInSelMonth > 28 && hasWeek5Tasks) ? [1,2,3,4,5] : [1,2,3,4];
+
+  document.getElementById('ws-shell').innerHTML = `
+    ${shellHdr('📅 الصيانة الدورية والوقائية (شهور وأسابيع)', `
+      <button class="btn ${pmFormOpen?'btn-out':'btn-grn'}" onclick="togglePMForm()">${pmFormOpen ? '✕ إغلاق نموذج الإضافة' : '+ إضافة صيانة دورية'}</button>
+      <select style="width:auto;margin:0;padding:6px 10px;font-size:12.5px;font-weight:800" onchange="pmYear=Number(this.value);renderPreventive()">
+        ${[nowY-1, nowY, nowY+1, nowY+2].map(y => `<option value="${y}" ${pmYear===y?'selected':''}>سنة ${y}</option>`).join('')}
+      </select>
+      ${canExcelExport(CURRENT_USER) ? `<button class="btn btn-out" onclick="downloadTemplateExcel('preventive')">📥 فورمة Excel</button>` : ''}
+      ${canExcelImport(CURRENT_USER) ? `<button class="btn btn-teal" onclick="openImportModal('preventive')">📤 استيراد Excel</button>` : ''}
+    `)}
+
+    <div class="pm-quick-card ${pmFormOpen ? '' : 'hidden'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <b style="color:var(--p);font-size:14px">${editingPlan ? `✏️ تعديل خطة صيانة دورية (${esc(editingPlan.id)})` : '➕ إضافة صيانة دورية للجدول الشهري والأسبوعي'}</b>
+        <button type="button" class="btn btn-sm btn-out" onclick="cancelPMEdit()">${editingPlan ? 'إلغاء التعديل' : '✕ إغلاق'}</button>
+      </div>
+
+      <div class="g3" style="margin-bottom:6px">
+        <div style="grid-column:span 2"><label>اسم / وصف الصيانة الدورية *</label><input id="pm-q-title" value="${esc(editingPlan?editingPlan.title:'')}" placeholder="مثال: تنظيف فلاتر التكييف / فحص طلمبات حمام السباحة..."></div>
+        <div><label>التكرار السنوي</label><select id="pm-q-yr"><option value="all" ${!editingPlan||editingPlan.year==='all'?'selected':''}>تتكرر كل سنة</option><option value="${pmYear}" ${editingPlan&&Number(editingPlan.year)===pmYear?'selected':''}>لسنة ${pmYear} فقط</option></select></div>
+      </div>
+      <div class="g4" style="margin-bottom:8px">
+        <div><label>المكان</label><input id="pm-q-loc" list="dl-pml" value="${esc(editingPlan?editingPlan.loc:'')}" placeholder="المكان"><datalist id="dl-pml">${DB.lists.locations.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+        <div><label>التخصص</label><select id="pm-q-type">${DB.lists.types.map(t=>`<option ${editingPlan&&editingPlan.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+        <div><label>الفني المسؤول</label><input id="pm-q-tech" list="dl-pmt" value="${esc(editingPlan?editingPlan.tech:'')}" placeholder="الفني"><datalist id="dl-pmt">${DB.lists.techs.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+        <div><label>المعدة (اختياري)</label><select id="pm-q-ast"><option value="">— عام —</option>${DB.assets.map(a=>`<option value="${esc(a.id)}" ${editingPlan&&editingPlan.assetId===a.id?'selected':''}>${esc(a.id)} — ${esc(a.name)}</option>`).join('')}</select></div>
+      </div>
+
+      <div style="font-size:12px;font-weight:800;color:var(--p);margin-bottom:4px">⚡ نمط التكرار السريع:</div>
+      <div class="pm-pills-row">
+        <button type="button" class="pm-pill preset" data-pm-preset="every_week_year" onclick="applyPMQuickPreset('every_week_year')">🔁 كل أسبوع طوال السنة</button>
+        <button type="button" class="pm-pill preset" data-pm-preset="every_week_months" onclick="applyPMQuickPreset('every_week_months')">📆 كل أسبوع في شهور معينة</button>
+        <button type="button" class="pm-pill preset" data-pm-preset="week_each_month" onclick="applyPMQuickPreset('week_each_month')">📌 أسبوع محدد كل شهر</button>
+        <button type="button" class="pm-pill preset" data-pm-preset="custom" onclick="applyPMQuickPreset('custom')">🎯 اختيار مخصص (شهور وأسابيع)</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px">
+        <span style="font-size:12px;font-weight:800;color:var(--p)">1) اختر الشهر / الشهور:</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftMonthsBatch([1,2,3,4,5,6,7,8,9,10,11,12])">كل الشهور</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftMonthsBatch([1,2,3])">الربع 1</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftMonthsBatch([4,5,6])">الربع 2</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftMonthsBatch([7,8,9])">الربع 3</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftMonthsBatch([10,11,12])">الربع 4</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftMonthsBatch([])">مسح</button>
+        </div>
+      </div>
+      <div class="pm-pills-row">
+        ${PM_MONTHS_AR.map((nm, i) => `<button type="button" class="pm-pill" data-pm-m="${i+1}" onclick="togglePMDraftMonth(${i+1})">${i+1}. ${nm}</button>`).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="font-size:12px;font-weight:800;color:var(--p)">2) اختر الأسبوع / الأسابيع داخل الشهور المحددة:</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftWeeksBatch([1,2,3,4])">كل الأسابيع (1–4)</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftWeeksBatch([1,3])">الأسبوع 1 و 3</button>
+          <button type="button" class="btn btn-sm btn-out" onclick="setPMDraftWeeksBatch([2,4])">الأسبوع 2 و 4</button>
+        </div>
+      </div>
+      <div class="pm-pills-row">
+        ${[1,2,3,4,5].map(w => `<button type="button" class="pm-pill" data-pm-w="${w}" onclick="togglePMDraftWeek(${w})">${PM_WEEK_LABELS[w]}</button>`).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px;padding-top:10px;border-top:1px dashed #86efac">
+        <div id="pm-quick-preview" style="font-size:12.5px;color:var(--p)"></div>
+        <button type="button" class="btn btn-grn" onclick="savePMFromTopForm()">${editingPlan ? '💾 حفظ تعديل الخطة' : '+ إضافة الصيانة الدورية للجدول'}</button>
+      </div>
     </div>
-    <button class="btn btn-grn" onclick="if(!document.getElementById('pm-t').value.trim())return toast('أدخل العنوان',false);DB.pmSchedules.push({id:'PM-00'+(DB.pmSchedules.length+1),title:document.getElementById('pm-t').value.trim(),loc:document.getElementById('pm-loc').value.trim()||'النادي',type:document.getElementById('pm-type').value,tech:document.getElementById('pm-tech').value.trim(),freqDays:Number(document.getElementById('pm-fr').value)||30,nextDate:document.getElementById('pm-nd').value,assetId:document.getElementById('pm-ast').value,active:true,lastDone:''});saveAll();closeModal();renderPreventive();toast('تم الحفظ')">حفظ الخطة</button>
-  `);
+
+    <div class="kpi-strip">
+      <div class="kpi-box"><small>إجمالي الخطط الدورية</small><b>${pms.length}</b></div>
+      <div class="kpi-box k-blu"><small>مواعيد سنة ${pmYear}</small><b>${totalYearSched}</b></div>
+      <div class="kpi-box k-grn"><small>منجز خلال ${pmYear}</small><b>${totalYearDone}</b></div>
+      <div class="kpi-box k-amb"><small>متبقي في ${PM_MONTHS_AR[pmSelMonth-1]}</small><b>${Math.max(0, (monthStats[pmSelMonth-1]?.sched||0) - (monthStats[pmSelMonth-1]?.done||0))}</b></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div class="tabs" style="margin:0;border:0;padding:0">
+          <button class="tab-btn ${pmViewTab==='calendar'?'act':''}" onclick="pmViewTab='calendar';renderPreventive()">📅 الشهور والأسابيع</button>
+          <button class="tab-btn ${pmViewTab==='year'?'act':''}" onclick="pmViewTab='year';renderPreventive()">📊 نظرة السنة (12 شهر)</button>
+          <button class="tab-btn ${pmViewTab==='table'?'act':''}" onclick="pmViewTab='table';renderPreventive()">📋 كل الخطط (${pms.length})</button>
+        </div>
+        <input style="width:240px;margin:0" placeholder="بحث في الصيانات الدورية..." value="${esc(pmFilterQ)}" oninput="pmFilterQ=this.value;renderPreventive()">
+      </div>
+      <div id="pm-view-body"></div>
+    </div>
+  `;
+
+  syncPMQuickFormUI();
+  const body = document.getElementById('pm-view-body');
+
+  if (pmViewTab === 'calendar') {
+    body.innerHTML = `
+      <div class="pm-months-grid">
+        ${monthStats.map(st => {
+          const pct = st.sched ? Math.round((st.done / st.sched) * 100) : 0;
+          const isCur = (pmYear === nowY && st.m === nowM);
+          return `<div class="pm-m-card ${pmSelMonth===st.m?'act':''} ${isCur?'cur-month':''}" onclick="pmSelMonth=${st.m};renderPreventive()">
+            <div style="font-weight:900;font-size:13px;color:var(--p)">${st.m}. ${PM_MONTHS_AR[st.m-1]}</div>
+            <div style="font-size:11px;color:var(--muted);margin:3px 0">${st.sched ? `${st.done} / ${st.sched} منجز` : 'لا توجد صيانات'}</div>
+            <div class="pbar" style="height:5px;margin:4px 0 0"><div class="pbar-f" style="width:${pct}%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:var(--pl);border:1px solid #cce7e0">
+        <b style="color:var(--p);font-size:14px">📆 خطة شهر ${PM_MONTHS_AR[pmSelMonth-1]} ${pmYear} — مقسمة بالأسابيع</b>
+        <span style="font-size:12px;color:var(--teal);font-weight:800">المجدول: ${monthStats[pmSelMonth-1]?.sched||0} · المنجز: ${monthStats[pmSelMonth-1]?.done||0}</span>
+      </div>
+
+      <div class="pm-weeks-grid">
+        ${weeksToShow.map(wk => {
+          const wkTasks = filteredEntries.filter(({ p }) => getPMPlanMonths(p, pmYear).includes(pmSelMonth) && getPMPlanWeeks(p, pmYear).includes(wk));
+          const wkDone = wkTasks.filter(({ p }) => p.completions && p.completions[getPMCellKey(pmYear, pmSelMonth, wk)]).length;
+          return `<div class="pm-week-box">
+            <div class="pm-week-hd">
+              <div>
+                <b style="color:var(--p);font-size:13.5px">${PM_WEEK_LABELS[wk]} — ${PM_MONTHS_AR[pmSelMonth-1]}</b>
+                <span class="badge ${wkTasks.length && wkDone===wkTasks.length?'b-ok':'b-inf'}" style="margin-right:6px">${wkDone}/${wkTasks.length}</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-grn" onclick="quickAddForMonthWeek(${pmSelMonth},${wk})">+ إضافة لهذا الأسبوع</button>
+            </div>
+            <div class="pm-week-body">
+              ${wkTasks.map(({ p, idx }) => {
+                const cKey = getPMCellKey(pmYear, pmSelMonth, wk);
+                const comp = p.completions && p.completions[cKey];
+                return `<div class="pm-task-item ${comp?'done':''}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:4px">
+                    <div>
+                      <b style="font-size:13px;color:var(--txt)">${esc(p.title)}</b>
+                      <span class="badge b-odo" style="font-size:10px;margin-right:4px">${esc(p.id)}</span>
+                    </div>
+                    ${comp ? `<span class="badge b-ok">✅ منجزة ${esc(comp.doneDate||'')}</span>` : '<span class="badge b-warn">⏳ مجدولة</span>'}
+                  </div>
+                  <div style="font-size:11.5px;color:var(--muted);line-height:1.7">
+                    📍 ${esc(p.loc||'—')} · 🏷️ ${esc(p.type||'عامة')} · 👷 ${esc(p.tech||'غير محدد')} ${p.assetId?`· <span class="badge b-pur">${esc(p.assetId)}</span>`:''}
+                    ${p.patternLabel?`<div style="font-size:10.5px;color:var(--teal)">🔁 ${esc(p.patternLabel)}</div>`:''}
+                    ${comp && comp.woId ? `<div style="font-size:11px;color:var(--green);font-weight:800">🔧 مرتبطة بالطلب: ${fmtWOId(comp.woId)}</div>` : ''}
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">
+                    <button type="button" class="btn btn-sm ${comp?'btn-out':'btn-grn'}" onclick="togglePMCellDone(${idx},${pmYear},${pmSelMonth},${wk})">${comp?'↺ إلغاء التنفيذ':'✅ تم التنفيذ'}</button>
+                    <button type="button" class="btn btn-sm btn-teal" onclick="generatePMWorkOrder(${idx},${pmYear},${pmSelMonth},${wk})">🔧 توليد بلاغ/أمر</button>
+                    <button type="button" class="btn btn-sm btn-out" onclick="editPMPlanInTopForm(${idx})">✏️</button>
+                    <button type="button" class="btn btn-sm btn-red" onclick="removePMPlan(${idx},${pmSelMonth},${wk})">🗑️</button>
+                  </div>
+                </div>`;
+              }).join('') || `<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 8px">لا توجد صيانات مجدولة في هذا الأسبوع</div>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  } else if (pmViewTab === 'year') {
+    body.innerHTML = `<div class="tbl-wrap"><table><thead><tr>
+      <th>الصيانة الدورية</th><th>التكرار</th>
+      ${PM_MONTHS_AR.map((nm, i) => `<th style="text-align:center;cursor:pointer" onclick="pmSelMonth=${i+1};pmViewTab='calendar';renderPreventive()">${nm}</th>`).join('')}
+    </tr></thead><tbody>
+      ${filteredEntries.map(({ p, idx }) => {
+        const ms = getPMPlanMonths(p, pmYear);
+        const ws = getPMPlanWeeks(p, pmYear);
+        return `<tr>
+          <td><b>${esc(p.title)}</b><div style="font-size:10.5px;color:var(--muted)">${esc(p.loc||'—')} · ${esc(p.tech||'—')}</div></td>
+          <td><span class="badge b-odo" style="font-size:10.5px">${esc(p.patternLabel || ('كل ' + (p.freqDays||30) + ' يوم'))}</span></td>
+          ${PM_MONTHS_AR.map((_, mi) => {
+            const m = mi + 1;
+            if (!ms.includes(m)) return '<td style="text-align:center;color:#cbd5e1">—</td>';
+            return `<td style="text-align:center;white-space:nowrap">${ws.map(w => {
+              const done = !!(p.completions && p.completions[getPMCellKey(pmYear, m, w)]);
+              return `<span class="pm-year-dot ${done?'done':'sched'}" title="${PM_MONTHS_AR[mi]} - الأسبوع ${w}: ${done?'منجزة':'مجدولة'}" style="cursor:pointer" onclick="togglePMCellDone(${idx},${pmYear},${m},${w})">${w}</span>`;
+            }).join('')}</td>`;
+          }).join('')}
+        </tr>`;
+      }).join('') || '<tr><td colspan="14" style="text-align:center;padding:20px;color:var(--muted)">لا توجد خطط صيانة دورية بعد</td></tr>'}
+    </tbody></table></div>`;
+  } else {
+    body.innerHTML = `<div class="tbl-wrap"><table><thead><tr>
+      <th>الكود</th><th>المهمة الدورية</th><th>المكان / الأصل</th><th>الشهور والأسابيع</th><th>الاستحقاق القادم</th><th>الفني</th><th>إجراء</th>
+    </tr></thead><tbody>
+      ${filteredEntries.map(({ p, idx }) => `<tr>
+        <td><b>${esc(p.id)}</b></td>
+        <td><b>${esc(p.title)}</b><div style="font-size:10.5px;color:var(--muted)">آخر تنفيذ: ${esc(p.lastDone||'—')}</div></td>
+        <td>${esc(p.loc||'—')} ${p.assetId?`<span class="badge b-pur">${esc(p.assetId)}</span>`:''}</td>
+        <td><span class="badge b-odo">${esc(p.patternLabel || ('كل ' + (p.freqDays||30) + ' يوم'))}</span></td>
+        <td><b>${esc(p.nextDate||'—')}</b></td>
+        <td>${esc(p.tech||'—')}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sm btn-grn" onclick="generatePMWorkOrder(${idx})">توليد طلب</button>
+          <button class="btn btn-sm btn-out" onclick="editPMPlanInTopForm(${idx})">✏️</button>
+          <button class="btn btn-sm btn-red" onclick="removePMPlan(${idx})">🗑️</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">لا توجد خطط صيانة دورية بعد</td></tr>'}
+    </tbody></table></div>`;
+  }
 }
 
 // =========================================================================
