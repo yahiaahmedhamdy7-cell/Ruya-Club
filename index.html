@@ -1333,6 +1333,8 @@ const APPS = [
    svg:'<svg viewBox="0 0 40 40"><rect x="12" y="7" width="21" height="26" rx="3" fill="#22c55e"/><rect x="7" y="11" width="16" height="18" rx="2.5" fill="#15803d"/><path d="M12 16l6 8M18 16l-6 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="25" y="13" width="5" height="2.4" rx="1" fill="#dcfce7"/><rect x="25" y="18.5" width="5" height="2.4" rx="1" fill="#dcfce7"/><rect x="25" y="24" width="5" height="2.4" rx="1" fill="#dcfce7"/></svg>'},
   {id:'activity_monitor', sec:'الإدارة والمتابعة', name:'المتابعة وسجل الحركة',
    svg:'<svg viewBox="0 0 40 40"><rect x="6" y="7" width="28" height="22" rx="4" fill="#0e7c7b"/><rect x="9" y="10" width="22" height="14" rx="2" fill="#ecfdf5"/><polyline points="11,18 15,18 17.5,13 21,21 24,15 26,18 29,18" stroke="#059669" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="29" width="8" height="3" rx="1" fill="#0b4a3e"/><rect x="12" y="32" width="16" height="2.4" rx="1.2" fill="#0b4a3e"/><circle cx="32" cy="9" r="5" fill="#10b981" stroke="#fff" stroke-width="1.6"/></svg>'},
+  {id:'lists_mgr', sec:'الإدارة والمتابعة', name:'القوائم المنسدلة',
+   svg:'<svg viewBox="0 0 40 40"><rect x="6" y="7" width="28" height="26" rx="5" fill="#0e7c7b"/><rect x="10" y="12" width="13" height="3.2" rx="1.6" fill="#ecfdf5"/><rect x="10" y="18.5" width="16" height="3.2" rx="1.6" fill="#a7f3d0"/><rect x="10" y="25" width="11" height="3.2" rx="1.6" fill="#ecfdf5"/><circle cx="29" cy="13.6" r="2.2" fill="#fbbf24"/><circle cx="29" cy="26.6" r="2.2" fill="#fbbf24"/></svg>'},
   {id:'settings', sec:'الإدارة والمتابعة', name:'الإعدادات',
    svg:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="11" fill="#64748b"/><path d="M20 5v4M20 31v4M5 20h4M31 20h4M9.4 9.4l2.8 2.8M27.8 27.8l2.8 2.8M30.6 9.4l-2.8 2.8M12.2 27.8l-2.8 2.8" stroke="#475569" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="20" r="5" fill="#ffffff"/></svg>'}
 ];
@@ -1423,7 +1425,7 @@ let _fbReadyResolve = null;
 const _fbReadyPromise = new Promise(r => { _fbReadyResolve = r; });
 
 const CLOUD_CONFIG = {"apiKey":"AIzaSyB3FWF7I49c0ICAOPPedPitJOjN4ymlZm0","authDomain":"ruya-club-maintenance.firebaseapp.com","projectId":"ruya-club-maintenance","databaseURL":"https://ruya-club-maintenance-default-rtdb.europe-west1.firebasedatabase.app","storageBucket":"ruya-club-maintenance.firebasestorage.app","messagingSenderId":"572100097238","appId":"1:572100097238:web:15233ff1904385893c0577"};
-const COLLECTION_PERMISSIONS = {"workOrders":{"r":["dashboard","workorders","newreport","preventive","inspections","deferred","reports","team","assets","qrscan","sync","rm_tasks"],"w":["workorders","newreport","preventive","inspections","deferred","sync","rm_tasks"]},"invTxns":{"r":["dashboard","warehouses","movements","audit","purchases","reports","sync"],"w":["movements","purchases","sync","warehouses"]},"custodies":{"r":["custody","reports","sync"],"w":["custody","sync"]},"suppliers":{"r":["suppliers","purchases","reports","sync"],"w":["suppliers","sync"]},"followups":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"areaChecks":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"auditCounts":{"r":["audit","warehouses","reports","sync"],"w":["audit","sync"]},"assets":{"r":["assets","qrscan","workorders","newreport","preventive","reports","sync"],"w":["assets","sync"]},"lists":{"r":[],"w":["settings","sync"]},"pmSchedules":{"r":["preventive","dashboard","reports","sync"],"w":["preventive","sync"]},"deferred":{"r":["deferred","dashboard","reports","sync"],"w":["deferred","sync"]},"assetLogs":{"r":["assets","qrscan","reports","sync"],"w":["assets","workorders","sync"]},"techRatings":{"r":["team","reports","sync","rm_tasks"],"w":["team","sync"]},"notifications":{"r":[],"w":[]}};
+const COLLECTION_PERMISSIONS = {"workOrders":{"r":["dashboard","workorders","newreport","preventive","inspections","deferred","reports","team","assets","qrscan","sync","rm_tasks"],"w":["workorders","newreport","preventive","inspections","deferred","sync","rm_tasks"]},"invTxns":{"r":["dashboard","warehouses","movements","audit","purchases","reports","sync"],"w":["movements","purchases","sync","warehouses"]},"custodies":{"r":["custody","reports","sync"],"w":["custody","sync"]},"suppliers":{"r":["suppliers","purchases","reports","sync"],"w":["suppliers","sync"]},"followups":{"r":["inspections","lists_mgr","reports","sync"],"w":["inspections","lists_mgr","sync"]},"areaChecks":{"r":["inspections","reports","sync"],"w":["inspections","sync"]},"auditCounts":{"r":["audit","warehouses","reports","sync"],"w":["audit","sync"]},"assets":{"r":["assets","qrscan","workorders","newreport","preventive","reports","sync"],"w":["assets","sync"]},"lists":{"r":[],"w":["settings","lists_mgr","sync"]},"pmSchedules":{"r":["preventive","dashboard","reports","sync"],"w":["preventive","sync"]},"deferred":{"r":["deferred","dashboard","reports","sync"],"w":["deferred","sync"]},"assetLogs":{"r":["assets","qrscan","reports","sync"],"w":["assets","workorders","sync"]},"techRatings":{"r":["team","reports","sync","rm_tasks"],"w":["team","sync"]},"notifications":{"r":[],"w":[]}};
 let cloudApp, cloudAuth, cloudDB, cloudProfile=null, cloudReady=false, cloudQueue=Promise.resolve(), cloudPending=0, cloudBlocked=false;
 let cloudRev={}, cloudDesired={}, cloudConfigRev=0, cloudConfigDesired='', profileRef=null;
 let cloudWatchers=[],cloudInboxBusy=false,cloudWODrafts={},cloudCountersCache={},_myDraftLock=null,_woDraftCleanups=[];
@@ -1701,7 +1703,11 @@ function onMobileCloudClick(){
 function cloudLoginEmail(username){const u=String(username||'').normalize('NFKC').trim().toLowerCase().replace(/^[\p{M}\s]+/u,'');if(!u)throw Error('اسم المستخدم غير صالح');const alias=/^[a-z0-9][a-z0-9._-]{0,63}$/.test(u)?u:'u-'+Array.from(new TextEncoder().encode(u)).map(x=>x.toString(16).padStart(2,'0')).join('');if(alias.length>64)throw Error('اسم المستخدم طويل');return alias+'@ruya-club-maintenance.firebaseapp.com';}
 function getCloudApps(p){return Object.entries(p?.apps||{}).filter(kv=>kv[1]===true).map(kv=>kv[0]);}
 function isPrimaryAdmin(u){return !!(u&&u.active!==false&&u.role==='manager'&&String(u.username||'').trim().toLowerCase()==='admin');}
+function getUserRoleDisplay(u){if(!u)return '';const jt=String(u.jobTitle||'').trim();if(jt)return jt;return (CFG.roleLabels&&CFG.roleLabels[u.role])||u.role||'';}
+function resolveUserRoleDisplay(username, fallbackRole){const un=String(username||'').trim().toLowerCase();const found=(CFG.users||[]).find(x=>String(x.username||'').trim().toLowerCase()===un);if(found&&String(found.jobTitle||'').trim())return String(found.jobTitle).trim();if(CURRENT_USER&&String(CURRENT_USER.username||'').trim().toLowerCase()===un&&String(CURRENT_USER.jobTitle||'').trim())return String(CURRENT_USER.jobTitle).trim();return (CFG.roleLabels&&CFG.roleLabels[fallbackRole])||fallbackRole||'';}
 function canManageSettings(u){if(!u||u.active===false)return false;if(isPrimaryAdmin(u))return true;return u.role==='manager'&&canAccessSystem(u)&&getUserAllowedApps(u).includes('settings');}
+function canManageLists(u){if(!u||u.active===false)return false;if(isPrimaryAdmin(u))return true;if(canManageSettings(u))return true;if(u.role==='viewer')return false;return canAccessSystem(u)&&getUserAllowedApps(u).includes('lists_mgr');}
+function canManageInspSchedule(u){return canManageLists(u);}
 function cloudCan(k,w=false){if(!cloudProfile||cloudProfile.active!==true)return false;if(!canAccessSystem(cloudProfile))return false;if(k==='notifications')return false;if(isPrimaryAdmin(cloudProfile))return true;if(w&&cloudProfile.role==='viewer')return false;if(w&&cloudProfile.role==='staff'&&k==='workOrders')return false;if(k==='lists'&&!w)return true;return COLLECTION_PERMISSIONS[k]?.[w?'w':'r'].some(a=>cloudProfile.apps?.[a]===true)||false;}
 function cloudConfig(){const c={};for(const k of ['clubName','logo','customLogo','bgImage','customBg','whatsapp','roleLabels','roleDefaults','pageControls','stockMinLevels'])c[k]=CFG[k];return c;}
 function cloudReset(){DB=cloudClone(SEED_DB);CFG=cloudClone(DEFAULT_CONFIG);CFG.users=[];CFG.backendMode='firebase';CFG.backendUrl=CLOUD_CONFIG.databaseURL;invalidateStockCache();}
@@ -2002,10 +2008,12 @@ async function saveUser(idx){
   const canExcelExport = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-excel-exp')?.checked);
   const canExcelImport = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-excel-imp')?.checked);
   const canExcelIO = canExcelExport || canExcelImport;
-  const obj={username,name,role:isTargetAdmin?'manager':role,phone:document.getElementById('us-ph').value.trim(),techName:document.getElementById('us-tn').value.trim(),active:isTargetAdmin?true:active,apps,accessMode,canAssignTasks:isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-assign')?.checked),canViewAllTasks,canViewActivityLog,canExcelExport,canExcelImport,canExcelIO,mustChange};
+  const jobTitle=(document.getElementById('us-jt')?.value||'').trim().slice(0,100);
+  const obj={username,name,role:isTargetAdmin?'manager':role,jobTitle,phone:document.getElementById('us-ph').value.trim(),techName:document.getElementById('us-tn').value.trim(),active:isTargetAdmin?true:active,apps,accessMode,canAssignTasks:isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-assign')?.checked),canViewAllTasks,canViewActivityLog,canExcelExport,canExcelImport,canExcelIO,mustChange};
   await cloudDB.ref('members/'+uid).set(obj);await cloudDB.ref('directory/'+uid).set({username,name,role:obj.role,techName:obj.techName,active:obj.active,accessMode,canAssignTasks:obj.canAssignTasks});
   const ui={...obj,uid,customApps:getCloudApps(obj)};if(idx>=0)CFG.users[idx]=ui;else CFG.users.push(ui);
-  logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:(old?`عدّل بيانات وصلاحيات المستخدم ${name} (@${username})`:`أضاف مستخدم جديد ${name} (@${username})`), details:`الدور: ${CFG.roleLabels?.[obj.role]||obj.role} · التطبيقات: ${ui.customApps.length}${canViewActivityLog?' · صلاحية سجل النشاط: مفعّلة':''}${pwChanged?' · تم تغيير كلمة المرور':''}`, recordId:username});
+  if(isSelf&&CURRENT_USER){CURRENT_USER.jobTitle=jobTitle;if(cloudProfile)cloudProfile.jobTitle=jobTitle;}
+  logCloudActivity({action:'user', section:'members', sectionLabel:'إدارة المستخدمين', summary:(old?`عدّل بيانات وصلاحيات المستخدم ${name} (@${username})`:`أضاف مستخدم جديد ${name} (@${username})`), details:`الدور: ${getUserRoleDisplay(obj)} · التطبيقات: ${ui.customApps.length}${canViewActivityLog?' · صلاحية سجل النشاط: مفعّلة':''}${pwChanged?' · تم تغيير كلمة المرور':''}`, recordId:username});
   closeModal();renderSettings();
   toast(pwChanged?'✅ تم حفظ بيانات المستخدم وتغيير كلمة المرور بنجاح':'✅ تم حفظ المستخدم والصلاحيات على Firebase');
  }catch(e){
@@ -2036,21 +2044,104 @@ function formatWAPhone(ph){
  if(d.length === 11 && d.startsWith('0')) return '2' + d;
  return d;
 }
-function buildWAFaultUrl(phone, item, forRequester=false){
- const p = formatWAPhone(phone);
- if(!p || p === '201000000000') return '';
+function getWANotifyRecipients(raw){
+ const src = String(raw == null ? (CFG.whatsapp || '') : raw);
+ const parts = src.split(/[\n,;،]+/).map(s => s.trim()).filter(Boolean);
+ const seen = new Set(), out = [];
+ for (const part of parts) {
+  let label = '', rawPhone = part;
+  const idx = part.indexOf(':');
+  if (idx > -1) {
+   label = part.slice(0, idx).trim();
+   rawPhone = part.slice(idx + 1).trim();
+  } else {
+   const m = part.match(/^(.+?)\s+([+0-9][0-9\s\-]{7,})$/);
+   if (m && !/^\d+$/.test(m[1].trim())) { label = m[1].trim(); rawPhone = m[2].trim(); }
+  }
+  const phone = formatWAPhone(rawPhone);
+  if (!phone || phone === '201000000000' || seen.has(phone)) continue;
+  seen.add(phone);
+  out.push({ label, rawPhone: rawPhone || phone, phone });
+ }
+ return out;
+}
+function serializeWARecipients(list){
+ return (list || [])
+  .map(r => {
+   const ph = String(r.rawPhone || r.phone || '').trim();
+   if (!ph) return '';
+   const lbl = String(r.label || '').replace(/[:\n,;،]+/g, ' ').trim();
+   return lbl ? `${lbl}: ${ph}` : ph;
+  })
+  .filter(Boolean)
+  .join('\n');
+}
+function buildWAFaultText(item, forRequester=false){
  const title = forRequester
   ? `*✅ تأكيد تسجيل بلاغ صيانة (${item.id})*`
   : `*${item.pri==='طوارئ'?'🚨 بلاغ طوارئ جديد':'🔧 بلاغ صيانة جديد'} (${item.id})*`;
- const lines = [
+ return [
   title,
   `👤 مقدم البلاغ: ${item.requester || '—'}${item.requesterPhone ? ' (' + item.requesterPhone + ')' : ''}`,
   `📍 المكان: ${item.loc || '—'}`,
   `🏢 الإدارة: ${item.dept || '—'} | 🏷️ النوع: ${item.type || '—'}`,
   `⚡ الأولوية: ${item.pri || 'عادية'}`,
   `📝 الوصف: ${item.desc || '—'}`
- ];
- return `https://wa.me/${p}?text=${encodeURIComponent(lines.join('\n'))}`;
+ ].join('\n');
+}
+function buildWAFaultUrl(phone, item, forRequester=false){
+ const p = formatWAPhone(phone);
+ if(!p || p === '201000000000') return '';
+ return `https://wa.me/${p}?text=${encodeURIComponent(buildWAFaultText(item, forRequester))}`;
+}
+function markWASentBtn(el){
+ if(!el) return;
+ el.style.opacity = '0.82';
+ if(!el.dataset.sentDone){
+  el.dataset.sentDone = '1';
+  el.innerHTML = el.innerHTML + ' <span class="badge b-ok" style="margin-right:6px;background:#fff;color:#065f46">✓ تم الفتح</span>';
+ }
+}
+function copyWAFaultText(text){
+ try{
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('✅ تم نسخ نص البلاغ — يمكنك لصقه في أي محادثة أو جروب واتساب'));
+  else prompt('انسخ نص البلاغ:', text);
+ }catch(_e){ toast('تعذر النسخ التلقائي', false); }
+}
+function renderWAMultiRecipientButtons(item){
+ const waOn = CFG.pageControls?.showWhatsApp !== false;
+ if (!waOn) return { html: '', hasRecipients: false };
+ const recs = getWANotifyRecipients(CFG.whatsapp);
+ if (!recs.length) return { html: '', hasRecipients: false };
+ window._lastWAFaultText = buildWAFaultText(item, false);
+ const btns = recs.map((r, i) => {
+  const url = buildWAFaultUrl(r.phone, item, false);
+  const title = r.label ? `${r.label} (${r.rawPhone})` : (recs.length === 1 ? 'واتساب الصيانة' : `رقم الصيانة #${i+1} (${r.rawPhone})`);
+  return `<a class="btn btn-grn" style="width:100%;justify-content:center;padding:10px;font-size:13px;text-decoration:none" href="${url}" target="_blank" rel="noopener" onclick="markWASentBtn(this)">📲 إرسال البلاغ إلى: ${esc(title)}</a>`;
+ }).join('');
+ const extra = recs.length > 1
+  ? `<div style="font-size:11.5px;color:var(--teal);font-weight:800;margin-top:2px">💡 اضغط على كل زر لإرسال البلاغ للرقم المطلوب (${recs.length} أرقام مسجّلة)</div>
+     <button type="button" class="btn btn-out" style="width:100%;justify-content:center;padding:9px;font-size:12.5px" onclick="copyWAFaultText(window._lastWAFaultText||'')">📋 نسخ نص البلاغ للإرسال السريع لأكثر من رقم / جروب</button>`
+  : '';
+ return { html: btns + extra, hasRecipients: true };
+}
+function openWAMultiSendModal(messageText, title='📲 إرسال إشعار واتساب'){
+ const recs = getWANotifyRecipients(CFG.whatsapp);
+ if (!recs.length) return;
+ if (recs.length === 1) {
+  window.open(`https://wa.me/${recs[0].phone}?text=${encodeURIComponent(messageText)}`, '_blank');
+  return;
+ }
+ window._lastWAFaultText = messageText;
+ showModal(`<div style="text-align:center;padding:6px 4px">
+  <div class="modal-hd"><h3>${esc(title)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
+  <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">اختر الأرقام التي تريد إرسال الرسالة إليها (${recs.length} أرقام):</p>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   ${recs.map((r,i)=>`<a class="btn btn-grn" style="width:100%;justify-content:center;padding:10px;text-decoration:none" href="https://wa.me/${r.phone}?text=${encodeURIComponent(messageText)}" target="_blank" rel="noopener" onclick="markWASentBtn(this)">📲 إرسال إلى: ${esc(r.label ? `${r.label} (${r.rawPhone})` : `رقم #${i+1} (${r.rawPhone})`)}</a>`).join('')}
+   <button type="button" class="btn btn-out" style="width:100%;justify-content:center" onclick="copyWAFaultText(window._lastWAFaultText||'')">📋 نسخ نص الرسالة</button>
+   <button type="button" class="btn btn-out" style="width:100%;justify-content:center" onclick="closeModal()">إغلاق</button>
+  </div>
+ </div>`);
 }
 async function submitFaultPortal(today){
  if(!CURRENT_USER||!canAccessRequestPortal(CURRENT_USER))return toast('يرجى تسجيل الدخول بصلاحية تقديم البلاغات',false);
@@ -2062,17 +2153,17 @@ async function submitFaultPortal(today){
   logCloudActivity({action:'portal', section:'portalRequests', sectionLabel:'بوابة البلاغات', summary:`قدّم بلاغ عطل جديد (${id}) — ${loc}`, details:`${item.type} · ${item.pri} · ${desc.slice(0,140)}`, recordId:id});
   await loadOwnPortalRequests();faultPreAsset='';renderFaultPortal();
   const waOn = CFG.pageControls?.showWhatsApp !== false;
-  const waAdminUrl = waOn ? buildWAFaultUrl(CFG.whatsapp, item, false) : '';
+  const waMulti = renderWAMultiRecipientButtons(item);
   const waReqUrl = waOn ? buildWAFaultUrl(item.requesterPhone, item, true) : '';
-  const waNeedSetup = waOn && !waAdminUrl;
+  const waNeedSetup = waOn && !waMulti.hasRecipients;
   showModal(`<div style="text-align:center;padding:8px 4px">
     <div style="font-size:34px;margin-bottom:6px">✅</div>
     <h3 style="color:var(--p);margin-bottom:6px">تم تسجيل بلاغ العطل بنجاح</h3>
     <p style="font-size:13px;color:var(--muted);margin-bottom:12px">تم الحفظ على الموقع · رقم المتابعة: <b style="color:var(--p)">${esc(id)}</b></p>
     <div style="display:flex;flex-direction:column;gap:8px">
-      ${waAdminUrl ? `<a class="btn btn-grn" style="width:100%;justify-content:center;padding:11px;font-size:13.5px;text-decoration:none" href="${waAdminUrl}" target="_blank" rel="noopener">📲 إرسال تفاصيل البلاغ لواتساب الصيانة</a>` : ''}
-      ${waReqUrl ? `<a class="btn btn-out" style="width:100%;justify-content:center;padding:10px;font-size:13px;text-decoration:none;border-color:#10b981;color:#065f46" href="${waReqUrl}" target="_blank" rel="noopener">💬 إرسال تأكيد لواتساب مقدم البلاغ</a>` : ''}
-      ${waNeedSetup ? `<div style="font-size:11.5px;color:#92400e;background:var(--amber-bg);padding:8px 10px;border-radius:10px">💡 لإرسال البلاغات لواتساب الصيانة: أدخل رقم واتساب الصيانة من <b>الإعدادات ← الهوية والخلفية</b></div>` : ''}
+      ${waMulti.html}
+      ${waReqUrl ? `<a class="btn btn-out" style="width:100%;justify-content:center;padding:10px;font-size:13px;text-decoration:none;border-color:#10b981;color:#065f46" href="${waReqUrl}" target="_blank" rel="noopener" onclick="markWASentBtn(this)">💬 إرسال تأكيد لواتساب مقدم البلاغ</a>` : ''}
+      ${waNeedSetup ? `<div style="font-size:11.5px;color:#92400e;background:var(--amber-bg);padding:8px 10px;border-radius:10px">💡 لإرسال البلاغات لواتساب الصيانة: أدخل رقم أو أكثر من <b>الإعدادات ← الهوية والخلفية</b></div>` : ''}
       <button class="btn btn-teal" style="width:100%;justify-content:center;padding:10px" onclick="closeModal();faultPortalTab='mine';renderFaultPortal()">📂 عرض طلباتي</button>
     </div>
   </div>`);
@@ -3119,6 +3210,7 @@ function getUserAllowedApps(u) {
 function canAccess(appId) {
   const target = appId === 'reports' ? 'dashboard' : (appId === 'movements' ? 'warehouses' : appId);
   const allowed = getUserAllowedApps(CURRENT_USER);
+  if (target === 'lists_mgr') return !!(CURRENT_USER && CURRENT_USER.role !== 'viewer' && allowed.includes('lists_mgr'));
   if (allowed.includes(target)) return true;
   if (target === 'purchase_reqs') return allowed.includes('purchases') || allowed.includes('inspections') || allowed.includes('workorders');
   if (target === 'general_tasks') return allowed.includes('inspections') || allowed.includes('rm_tasks');
@@ -4099,7 +4191,7 @@ function toggleUserMenu() {
   pop.innerHTML = `
     <div style="padding:6px 8px;border-bottom:1px solid var(--bdr);margin-bottom:8px">
       <div style="font-weight:900;font-size:13.5px;color:var(--p)">${esc(CURRENT_USER.name)}</div>
-      <div style="font-size:11px;color:var(--muted)">${esc(CFG.roleLabels[CURRENT_USER.role]||CURRENT_USER.role)}</div>
+      <div style="font-size:11px;color:var(--muted)">${esc(getUserRoleDisplay(CURRENT_USER))}</div>
       <div style="font-size:10.5px;color:var(--teal);font-weight:800;margin-top:3px">● ${esc(cloudTxt)}</div>
     </div>
     <div style="margin-bottom:9px">
@@ -4205,7 +4297,7 @@ function openApp(appId) {
     assets: renderAssets, qrscan: renderQRScan, warehouses: renderWarehouses,
     movements: renderMovements, audit: renderAudit, purchases: renderPurchases, purchase_reqs: renderPurchaseRequests,
     suppliers: renderSuppliers, team: renderTeam, custody: renderCustody,
-    reports: renderDashboard, sync: renderSyncHub, activity_monitor: renderActivityMonitor, settings: renderSettings
+    reports: renderDashboard, sync: renderSyncHub, activity_monitor: renderActivityMonitor, lists_mgr: renderListsManager, settings: renderSettings
   };
   if (routes[appId]) routes[appId]();
   window.scrollTo({top:0, behavior:'smooth'});
@@ -4574,7 +4666,7 @@ function renderDashboard() {
         </tr></thead><tbody>
           ${allRows.map(r=>`<tr>
             <td><b>${esc(r.u.name)}</b>${r.isUser?`<div style="font-size:10.5px;color:var(--teal)" dir="ltr">@${esc(r.u.username)}</div>`:'<div style="font-size:10px;color:var(--muted)">فني بدون حساب دخول</div>'}</td>
-            <td><span class="badge b-odo">${esc(CFG.roleLabels[r.u.role]||r.u.role)}</span></td>
+            <td><span class="badge b-odo">${esc(getUserRoleDisplay(r.u))}</span></td>
             <td><b>${r.m.total}</b></td>
             <td><span class="badge b-ok">${r.m.done}</span></td>
             <td><span class="badge b-inf">${r.m.started + r.m.prog}</span></td>
@@ -5121,7 +5213,7 @@ function renderRMTasks() {
       </tr></thead><tbody>
         ${usersData.map(({u, m})=>`<tr>
           <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--teal)" dir="ltr">@${esc(u.username)}</span></td>
-          <td><span class="badge b-odo">${esc(CFG.roleLabels[u.role]||u.role)}</span></td>
+          <td><span class="badge b-odo">${esc(getUserRoleDisplay(u))}</span></td>
           <td><b>${m.total}</b></td>
           <td><span class="badge b-warn">${m.pend}</span></td>
           <td><span class="badge b-inf">${m.started}</span></td>
@@ -5303,8 +5395,8 @@ async function updateRMTaskStatus(woId, newStatus, note='') {
   if (newStatus === 'جاري شراء قطع الغيار') {
     if (note) w.partsNote = note;
     pushNotif('admin', `الطلب ${w.id} (${w.loc}): جاري شراء قطع الغيار ${note ? '— ' + note : ''}`, w.id);
-    if (CFG.pageControls.showWhatsApp && CFG.whatsapp) {
-      window.open(`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent('*🛒 جاري شراء قطع غيار ' + w.id + '*\n📍 ' + w.loc + '\n📝 ' + w.desc + (note ? '\n🔧 القطع: ' + note : ''))}`, '_blank');
+    if (CFG.pageControls.showWhatsApp && getWANotifyRecipients(CFG.whatsapp).length) {
+      openWAMultiSendModal('*🛒 جاري شراء قطع غيار ' + w.id + '*\n📍 ' + w.loc + '\n📝 ' + w.desc + (note ? '\n🔧 القطع: ' + note : ''), '📲 إرسال إشعار شراء قطع غيار');
     }
   }
   if (newStatus === 'مرفوض') {
@@ -5591,7 +5683,7 @@ function quickStatusWO(id, st, tech) {
   if (st === 'تمت الصيانة' && !w.doneDate) w.doneDate = new Date().toISOString().slice(0,10);
   if (st === 'محتاج قطع غيار') {
     pushNotif('admin', `الطلب ${id} (${w.loc}) محتاج قطع غيار`, id);
-    if (CFG.pageControls.showWhatsApp && CFG.whatsapp) window.open(`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent('*طلب قطع غيار ' + id + '*\nالمكان: ' + w.loc + '\nالوصف: ' + w.desc)}`, '_blank');
+    if (CFG.pageControls.showWhatsApp && getWANotifyRecipients(CFG.whatsapp).length) openWAMultiSendModal('*طلب قطع غيار ' + id + '*\nالمكان: ' + w.loc + '\nالوصف: ' + w.desc, '📲 إرسال طلب قطع غيار');
   }
   if (w.createdBy && w.createdBy !== (CURRENT_USER && CURRENT_USER.username) && prevSt !== st) {
     pushNotif(w.createdBy, `تم تحديث حالة طلبك ${id} (${w.loc}) إلى: ${st}`, id);
@@ -7119,16 +7211,16 @@ async function submitNewReport(today) {
   pushNotif('admin', `بلاغ جديد ${id} في ${loc}`, id);
   saveAll(); toast('تم تسجيل البلاغ رقم ' + id);
   const newItem = {id, requester:document.getElementById('nr-req').value.trim(), requesterPhone:CURRENT_USER?.phone||'', loc, dept:document.getElementById('nr-dept').value, type:document.getElementById('nr-type').value, pri, desc};
-  const waUrl = (CFG.pageControls.showWhatsApp && CFG.whatsapp) ? buildWAFaultUrl(CFG.whatsapp, newItem, false) : '';
+  const waMulti = renderWAMultiRecipientButtons(newItem);
   openApp('workorders');
-  if (waUrl) {
+  if (waMulti.hasRecipients) {
     showModal(`<div style="text-align:center;padding:8px 4px">
       <div style="font-size:32px;margin-bottom:6px">✅</div>
       <h3 style="color:var(--p);margin-bottom:6px">تم تسجيل البلاغ رقم ${esc(id)}</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">هل تريد إرسال تفاصيل البلاغ الآن على واتساب؟</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">اختر الأرقام التي تريد إرسال تفاصيل البلاغ إليها على واتساب:</p>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <a class="btn btn-grn" style="width:100%;justify-content:center;padding:11px;text-decoration:none" href="${waUrl}" target="_blank" rel="noopener" onclick="setTimeout(closeModal,200)">📲 إرسال تفاصيل البلاغ على واتساب</a>
-        <button class="btn btn-out" style="width:100%;justify-content:center" onclick="closeModal()">إغلاق بدون واتساب</button>
+        ${waMulti.html}
+        <button class="btn btn-out" style="width:100%;justify-content:center" onclick="closeModal()">إغلاق</button>
       </div>
     </div>`);
   }
@@ -7727,7 +7819,7 @@ function renderInspections() {
     ${shellHdr('جولات الفحص والمتابعة اليومية', `
       <button class="btn btn-grn" onclick="openAdhocInspModal()">+ إضافة فحص / عمل قمت به</button>
       <button class="btn btn-teal" onclick="inspTab='report';renderInspections()">📊 ملخص وتقرير اليوم</button>
-      ${isMgr ? `<button class="btn btn-out" onclick="setTab='inspections';openApp('settings')">⚙️ تعديل جدول الأيام</button>` : ''}
+      ${canManageInspSchedule(CURRENT_USER) ? `<button class="btn btn-out" onclick="openInspScheduleApp()">🔍 تعديل جدول الأيام</button>` : ''}
     `)}
 
     <div class="kpi-strip">
@@ -7808,7 +7900,7 @@ function renderInspections() {
         }).join('')}
       </tbody></table></div>` : `<div style="text-align:center;color:var(--muted);padding:20px;border:1.5px dashed var(--bdr);border-radius:12px">
         لا توجد بنود مجدولة ليوم <b>${esc(inspSelectedDay)}</b> حالياً.<br>
-        ${isMgr ? `<button class="btn btn-sm btn-grn" style="margin-top:8px" onclick="setTab='inspections';openApp('settings')">+ إضافة بنود لهذا اليوم من الإعدادات</button>` : ''}
+        ${canManageInspSchedule(CURRENT_USER) ? `<button class="btn btn-sm btn-grn" style="margin-top:8px" onclick="openInspScheduleApp()">+ إضافة بنود لهذا اليوم</button>` : ''}
       </div>`}
     `;
   } else if (inspTab === 'report') {
@@ -11301,7 +11393,7 @@ function renderOnlinePopoverBody() {
             <div style="display:flex;align-items:center;gap:6px">
               <span class="live-dot ${u.liveState==='active'?'pulse':'idle'}"></span>
               <b style="color:var(--p)">${esc(u.name)}</b>
-              <span style="font-size:10px;color:var(--muted)">(${esc(CFG.roleLabels?.[u.role]||u.role)})</span>
+              <span style="font-size:10px;color:var(--muted)">(${esc(resolveUserRoleDisplay(u.username, u.role))})</span>
             </div>
             <span style="font-size:10px;color:var(--muted)">${esc(fmtRelTime(u.lastSeen))}</span>
           </div>
@@ -11352,7 +11444,7 @@ function openActivityDetailModal(eid) {
       ${a.recordId ? `<span class="badge b-pur" dir="ltr">ID: ${esc(a.recordId)}</span>` : ''}
     </div>
     <div class="card" style="background:#f8faf9;padding:12px;margin-bottom:10px;font-size:12.5px;line-height:1.95">
-      <div>👤 <b>المستخدم:</b> ${esc(a.name || a.username)} (<span dir="ltr">@${esc(a.username)}</span>) · <span class="badge b-odo">${esc(CFG.roleLabels?.[a.role] || a.role || '')}</span></div>
+      <div>👤 <b>المستخدم:</b> ${esc(a.name || a.username)} (<span dir="ltr">@${esc(a.username)}</span>) · <span class="badge b-odo">${esc(resolveUserRoleDisplay(a.username, a.role))}</span></div>
       <div>🆔 <b>معرّف المستخدم (UID):</b> <code dir="ltr" style="font-size:11px">${esc(a.uid || '—')}</code></div>
       <div>🕒 <b>التاريخ والوقت:</b> ${esc(fmtFullDateTime(a.ts))} (${esc(fmtRelTime(a.ts))})</div>
       <div>🧭 <b>القسم / التبويب:</b> ${esc(a.sectionLabel || a.section || '—')} · ${esc(getAppDisplayLabel(a.app))}</div>
@@ -11424,7 +11516,7 @@ async function exportActivityLogExcel() {
       'الاسم': a.name || '',
       'اسم الدخول': a.username || '',
       'معرف المستخدم (UID)': a.uid || '',
-      'الدور': CFG.roleLabels?.[a.role] || a.role || '',
+      'الدور': resolveUserRoleDisplay(a.username, a.role),
       'العملية': getActivityActionMeta(a.action).lbl,
       'القسم': a.sectionLabel || a.section || '',
       'البيان / ملخص التغيير': a.summary || '',
@@ -11592,7 +11684,7 @@ function renderActivityMonitor() {
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <span class="live-dot ${u.liveState==='active'?'pulse':'idle'}"></span>
                   <b style="color:var(--p)">${esc(u.name)}</b>
-                  <span class="badge b-odo" style="font-size:10px">${esc(CFG.roleLabels?.[u.role]||u.role)}</span>
+                  <span class="badge b-odo" style="font-size:10px">${esc(resolveUserRoleDisplay(u.username, u.role))}</span>
                   ${u.sessionsCount > 1 ? `<span class="badge b-inf" style="font-size:10px">${u.sessionsCount} جلسات</span>` : ''}
                 </div>
                 <div style="font-size:11.5px;color:#334155;margin-top:3px">📍 ${esc(u.openTabs.join(' · ') || u.appLabel || '—')} · ${esc(u.devicesSummary || u.device || '')}</div>
@@ -11654,7 +11746,7 @@ function renderActivityMonitor() {
                 <div class="pres-av">${esc((u.name||'م').trim().slice(0,1))}<span class="av-dot"></span></div>
                 <div style="min-width:0">
                   <div style="font-weight:900;font-size:13.5px;color:var(--p);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</div>
-                  <div style="font-size:11px;color:var(--muted)"><span dir="ltr">@${esc(u.username)}</span> · ${esc(CFG.roleLabels?.[u.role]||u.role)}</div>
+                  <div style="font-size:11px;color:var(--muted)"><span dir="ltr">@${esc(u.username)}</span> · ${esc(resolveUserRoleDisplay(u.username, u.role))}</div>
                 </div>
               </div>
               ${stBadge}
@@ -11847,7 +11939,7 @@ function renderSettings() {
           const canAsg = canAssignTasks(u);
           return `<tr>
             <td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td>
-            <td><span class="badge b-odo">${esc(CFG.roleLabels[u.role]||u.role)}</span></td>
+            <td><span class="badge b-odo">${esc(getUserRoleDisplay(u))}</span></td>
             <td>${u.mustChange===true ? '<span class="badge b-warn">تغيير عند الدخول</span>' : '<span class="badge b-ok">مفعّلة (مباشرة)</span>'}</td>
             <td>${accessModeBadge(mode)}</td>
             <td>
@@ -11870,21 +11962,7 @@ function renderSettings() {
   }
 
   if (setTab === 'lists') {
-    const gs = [
-      {k:'types', t:'أنواع الصيانة'}, {k:'depts', t:'الإدارات المختصة'},
-      {k:'cats2', t:'التصنيف الرئيسي'}, {k:'stores', t:'المخازن'},
-      {k:'invCats', t:'تصنيفات المخزن'}, {k:'units', t:'الوحدات'},
-      {k:'techs', t:'فريق الفنيين'}, {k:'locations', t:'الأماكن والمواقع'}
-    ];
-    body.innerHTML = `<div class="g2">${gs.map(g=>`
-      <div class="card" style="margin:0;background:#f8faf9">
-        <div class="card-hd" style="margin-bottom:8px">${g.t} <span class="badge b-inf">${(DB.lists[g.k]||[]).length}</span></div>
-        <div style="display:flex;gap:6px;margin-bottom:9px">
-          <input id="add-${g.k}" style="margin:0" placeholder="أضف عنصر جديد..." onkeydown="if(event.key==='Enter')addListItem('${g.k}')">
-          <button class="btn btn-sm btn-grn" onclick="addListItem('${g.k}')">إضافة</button>
-        </div>
-        <div style="max-height:150px;overflow-y:auto">${(DB.lists[g.k]||[]).map((v,i)=>`<span class="tag-pill">${esc(v)} <button onclick="DB.lists['${g.k}'].splice(${i},1);saveAll();renderSettings()">×</button></span>`).join('')}</div>
-      </div>`).join('')}</div>`;
+    body.innerHTML = buildListsManagerGridHtml();
   }
 
   if (setTab === 'controls') {
@@ -11902,63 +11980,41 @@ function renderSettings() {
   }
 
   if (setTab === 'inspections') {
-    const tpls = getInspectionTemplates();
-    window._setInspDay = window._setInspDay || 'الكل';
-    const shown = tpls.filter(t => window._setInspDay === 'الكل' || normalizeArabicDay(t.day) === window._setInspDay);
-    body.innerHTML = `
-      <div style="background:var(--pl);border:1.5px solid #bfe3da;border-radius:12px;padding:12px;margin-bottom:12px">
-        <div style="font-weight:900;font-size:13.5px;color:var(--p);margin-bottom:8px">➕ إضافة بند جديد إلى جدول جولات الفحص</div>
-        <div class="g4">
-          <div>
-            <label>اليوم *</label>
-            <select id="si-day">
-              ${INSP_DAYS.map(d=>`<option value="${d}">${d}</option>`).join('')}
-              <option value="كل يوم">كل يوم</option>
-            </select>
-          </div>
-          <div><label>المنطقة / الموقع *</label><input id="si-area" list="dl-siloc" placeholder="مثال: حمام السباحة"><datalist id="dl-siloc">${(DB.lists.locations||[]).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
-          <div><label>البنود المطلوب فحصها *</label><input id="si-chk" placeholder="مثال: فحص المضخات واللوحة"></div>
-          <div><label>الفني المقترح (اختياري)</label><input id="si-tech" list="dl-sitech" placeholder="اسم الفني"><datalist id="dl-sitech">${(DB.lists.techs||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
-        </div>
-        <button class="btn btn-grn" onclick="addInspScheduleItem()">+ إضافة لليوم المحدد</button>
-      </div>
-
-      <div class="day-pills">
-        ${['الكل', ...INSP_DAYS, 'كل يوم'].map(d => {
-          const c = tpls.filter(t => d==='الكل' || normalizeArabicDay(t.day)===d).length;
-          return `<button type="button" class="day-pill ${window._setInspDay===d?'act':''}" onclick="window._setInspDay='${d}';renderSettings()">${d} <span class="dp-cnt">${c}</span></button>`;
-        }).join('')}
-      </div>
-
-      <div class="tbl-wrap"><table><thead><tr><th>اليوم</th><th>المنطقة</th><th>المطلوب فحصه</th><th>الفني</th><th>إجراء</th></tr></thead><tbody>
-        ${shown.map(t => {
-          const idx = DB.followups.indexOf(t);
-          return `<tr>
-            <td><span class="badge b-odo">${esc(t.day||'كل يوم')}</span></td>
-            <td><b>${esc(t.area||'—')}</b></td>
-            <td>${esc(t.checklist||'—')}</td>
-            <td>${esc(t.tech||'—')}</td>
-            <td style="white-space:nowrap">
-              <button class="btn btn-sm btn-out" onclick="editInspScheduleItem(${idx})">تعديل</button>
-              <button class="btn btn-sm btn-red" onclick="deleteInspScheduleItem(${idx})">حذف</button>
-            </td>
-          </tr>`;
-        }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">لا توجد بنود فحص مسجلة لهذا اليوم</td></tr>'}
-      </tbody></table></div>
-    `;
+    body.innerHTML = buildInspScheduleHtml();
   }
 
   if (setTab === 'brand') {
+    const waList = getWANotifyRecipients(CFG.whatsapp);
+    if (!waList.length) waList.push({ label: '', rawPhone: '', phone: '' });
+    window._brandWARows = waList.map(r => ({ label: r.label || '', rawPhone: r.rawPhone || '' }));
+    const rl = CFG.roleLabels || DEFAULT_CONFIG.roleLabels;
+    const roleMeta = [
+      { k:'manager',    hint:'الدور الإداري الأعلى (manager)' },
+      { k:'supervisor', hint:'دور المشرف (supervisor)' },
+      { k:'tech',       hint:'دور الفني (tech)' },
+      { k:'staff',      hint:'دور الموظف (staff)' },
+      { k:'viewer',     hint:'دور العرض والمتابعة (viewer)' }
+    ];
     body.innerHTML = `
-      <div class="g2">
+      <div class="g2" style="margin-bottom:14px">
         <div class="card" style="margin:0;background:#f8faf9">
-          <div class="card-hd">الهوية واللوجو والخلفية</div>
+          <div class="card-hd">الهوية واللوجو والخلفية وأرقام واتساب البلاغات</div>
           <label>اسم النظام في الشريط العلوي</label><input id="br-nm" value="${esc(CFG.clubName)}">
-          <label>رقم واتساب استقبال البلاغات والطوارئ (مثال: 2010XXXXXXXX)</label><input id="br-wa" value="${esc(CFG.whatsapp)}">
+
+          <div style="margin:8px 0 10px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--bdr)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+              <label style="margin:0;color:var(--p);font-weight:900">📲 أرقام واتساب استقبال البلاغات والطوارئ (يدعم أكثر من رقم)</label>
+              <button type="button" class="btn btn-sm btn-teal" onclick="addBrandWARow()">+ إضافة رقم آخر</button>
+            </div>
+            <div id="br-wa-list"></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">يمكنك إضافة أكثر من رقم مع اسم/صفة لكل رقم، وعند تسجيل أي بلاغ ستظهر أزرار الإرسال لكل الأرقام المضافة.</div>
+          </div>
+
           <label>تغيير اللوجو (اختياري)</label><input type="file" accept="image/*" onchange="uploadImgSetting(this.files[0],'logo')">
           <label>تغيير صورة الخلفية (اختياري)</label><input type="file" accept="image/*" onchange="uploadImgSetting(this.files[0],'bgImage')">
-          <button class="btn btn-grn" onclick="CFG.clubName=document.getElementById('br-nm').value.trim()||'إدارة الصيانة';CFG.whatsapp=document.getElementById('br-wa').value.trim();saveAll();applyVisuals();toast('تم الحفظ')">حفظ الهوية</button>
+          <button class="btn btn-grn" onclick="saveBrandIdentitySettings()">💾 حفظ الهوية وأرقام الواتساب</button>
         </div>
+
         <div class="card" style="margin:0;background:#f8faf9">
           <div class="card-hd">الاتصال بقاعدة البيانات وحجم العرض</div>
           <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px">قاعدة البيانات المشتركة: Firebase</p>
@@ -11969,27 +12025,195 @@ function renderSettings() {
             ${renderViewModeButtons()}
           </div>
         </div>
+      </div>
+
+      <div class="card" style="margin:0;background:#f8faf9">
+        <div class="card-hd"><span>🏷️ مسميات الأدوار الوظيفية (الاسم الظاهر في النظام)</span><span style="font-size:11px;color:var(--muted);font-weight:700">يغيّر الاسم المعروض فقط بدون التأثير على الصلاحيات أو قواعد Firebase</span></div>
+        <div class="g3" style="margin-bottom:10px">
+          ${roleMeta.map(r => `<div>
+            <label>${esc(r.hint)}</label>
+            <input id="rl-inp-${r.k}" value="${esc(rl[r.k] || DEFAULT_CONFIG.roleLabels[r.k] || r.k)}" placeholder="${esc(DEFAULT_CONFIG.roleLabels[r.k] || r.k)}">
+          </div>`).join('')}
+        </div>
+        <button class="btn btn-grn" onclick="saveRoleLabelsSettings()">💾 حفظ مسميات الأدوار الوظيفية</button>
       </div>`;
+    renderBrandWARows();
   }
 }
 
-function addListItem(k) {
+function renderBrandWARows() {
+  const wrap = document.getElementById('br-wa-list');
+  if (!wrap) return;
+  const rows = window._brandWARows || [];
+  wrap.innerHTML = rows.map((r, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;margin-bottom:6px">
+      <input style="margin:0" value="${esc(r.label||'')}" placeholder="الاسم / الصفة (مثال: مدير الصيانة)" oninput="if(window._brandWARows&&window._brandWARows[${i}])window._brandWARows[${i}].label=this.value">
+      <input style="margin:0" dir="ltr" value="${esc(r.rawPhone||'')}" placeholder="010XXXXXXXX أو 2010XXXXXXXX" oninput="if(window._brandWARows&&window._brandWARows[${i}])window._brandWARows[${i}].rawPhone=this.value">
+      <button type="button" class="inv-rm-btn" title="حذف الرقم" onclick="removeBrandWARow(${i})">✕</button>
+    </div>
+  `).join('');
+}
+function addBrandWARow() {
+  window._brandWARows = window._brandWARows || [];
+  window._brandWARows.push({ label: '', rawPhone: '' });
+  renderBrandWARows();
+}
+function removeBrandWARow(idx) {
+  if (!Array.isArray(window._brandWARows)) return;
+  window._brandWARows.splice(idx, 1);
+  if (!window._brandWARows.length) window._brandWARows.push({ label: '', rawPhone: '' });
+  renderBrandWARows();
+}
+function saveBrandIdentitySettings() {
   if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
-  const inp = document.getElementById('add-'+k), v = inp.value.trim();
-  if (v && !DB.lists[k].includes(v)) { DB.lists[k].push(v); saveAll(); renderSettings(); toast('تمت الإضافة'); }
+  CFG.clubName = document.getElementById('br-nm')?.value.trim() || 'إدارة الصيانة';
+  const validRows = (window._brandWARows || []).filter(r => formatWAPhone(r.rawPhone));
+  CFG.whatsapp = serializeWARecipients(validRows);
+  saveAll();
+  applyVisuals();
+  renderSettings();
+  toast(validRows.length > 1 ? `✅ تم حفظ الهوية و${validRows.length} أرقام واتساب بنجاح` : '✅ تم حفظ الهوية بنجاح');
+}
+function saveRoleLabelsSettings() {
+  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
+  CFG.roleLabels = CFG.roleLabels || { ...DEFAULT_CONFIG.roleLabels };
+  ['manager','supervisor','tech','staff','viewer'].forEach(k => {
+    const v = (document.getElementById('rl-inp-' + k)?.value || '').trim();
+    CFG.roleLabels[k] = v || DEFAULT_CONFIG.roleLabels[k] || k;
+  });
+  saveAll();
+  renderSettings();
+  toast('✅ تم حفظ مسميات الأدوار الوظيفية وتحديثها في النظام');
+}
+
+const SYSTEM_LIST_GROUPS = [
+  {k:'types', t:'أنواع الصيانة'}, {k:'depts', t:'الإدارات المختصة'},
+  {k:'cats2', t:'التصنيف الرئيسي'}, {k:'stores', t:'المخازن'},
+  {k:'invCats', t:'تصنيفات المخزن'}, {k:'units', t:'الوحدات'},
+  {k:'techs', t:'فريق الفنيين'}, {k:'locations', t:'الأماكن والمواقع'}
+];
+function buildListsManagerGridHtml() {
+  return `<div class="g2">${SYSTEM_LIST_GROUPS.map(g=>`
+    <div class="card" style="margin:0;background:#f8faf9">
+      <div class="card-hd" style="margin-bottom:8px">${g.t} <span class="badge b-inf">${(DB.lists[g.k]||[]).length}</span></div>
+      <div style="display:flex;gap:6px;margin-bottom:9px">
+        <input id="add-${g.k}" style="margin:0" placeholder="أضف عنصر جديد..." onkeydown="if(event.key==='Enter')addListItem('${g.k}')">
+        <button class="btn btn-sm btn-grn" onclick="addListItem('${g.k}')">إضافة</button>
+      </div>
+      <div style="max-height:175px;overflow-y:auto">${(DB.lists[g.k]||[]).map((v,i)=>`<span class="tag-pill">${esc(v)} <button type="button" onclick="removeListItem('${g.k}',${i})">×</button></span>`).join('') || '<span style="font-size:12px;color:var(--muted)">لا توجد عناصر بعد</span>'}</div>
+    </div>`).join('')}</div>`;
+}
+let listsMgrTab = 'lists';
+function renderListsManager() {
+  if (!canManageLists(CURRENT_USER)) {
+    toast('⛔ ليس لديك صلاحية لإدارة القوائم المنسدلة وجدول جولات الفحص', false);
+    openHome();
+    return;
+  }
+  const totalItems = SYSTEM_LIST_GROUPS.reduce((s, g) => s + ((DB.lists[g.k]||[]).length), 0);
+  const totalTpls = getInspectionTemplates().length;
+  document.getElementById('ws-shell').innerHTML = `
+    ${shellHdr('📑 القوائم المنسدلة وجدول جولات الفحص')}
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn ${listsMgrTab==='lists'?'act':''}" onclick="listsMgrTab='lists';renderListsManager()">📑 القوائم المنسدلة (${totalItems})</button>
+        <button class="tab-btn ${listsMgrTab==='inspections'?'act':''}" onclick="listsMgrTab='inspections';renderListsManager()">🔍 جدول جولات الفحص (${totalTpls})</button>
+      </div>
+      <div>${listsMgrTab==='inspections' ? buildInspScheduleHtml() : buildListsManagerGridHtml()}</div>
+    </div>`;
+}
+function refreshListsUI() {
+  if (CURRENT_APP === 'lists_mgr') { listsMgrTab = 'lists'; renderListsManager(); }
+  else if (CURRENT_APP === 'settings') renderSettings();
+}
+function addListItem(k) {
+  if (!canManageLists(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل القوائم المنسدلة', false);
+  if (!DB.lists || !Array.isArray(DB.lists[k])) return;
+  const inp = document.getElementById('add-'+k), v = (inp?.value || '').trim();
+  if (!v) return;
+  if (DB.lists[k].includes(v)) return toast('هذا العنصر موجود بالفعل في القائمة', false);
+  DB.lists[k].push(v);
+  saveAll();
+  refreshListsUI();
+  toast('✅ تمت الإضافة إلى القائمة');
+}
+function removeListItem(k, idx) {
+  if (!canManageLists(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل القوائم المنسدلة', false);
+  if (!DB.lists || !Array.isArray(DB.lists[k])) return;
+  const i = Number(idx);
+  if (!Number.isInteger(i) || i < 0 || i >= DB.lists[k].length) return;
+  DB.lists[k].splice(i, 1);
+  saveAll();
+  refreshListsUI();
+  toast('تم حذف العنصر من القائمة');
+}
+function buildInspScheduleHtml() {
+  const tpls = getInspectionTemplates();
+  window._setInspDay = window._setInspDay || 'الكل';
+  const shown = tpls.filter(t => window._setInspDay === 'الكل' || normalizeArabicDay(t.day) === window._setInspDay);
+  return `
+    <div style="background:var(--pl);border:1.5px solid #bfe3da;border-radius:12px;padding:12px;margin-bottom:12px">
+      <div style="font-weight:900;font-size:13.5px;color:var(--p);margin-bottom:8px">➕ إضافة بند جديد إلى جدول جولات الفحص</div>
+      <div class="g4">
+        <div>
+          <label>اليوم *</label>
+          <select id="si-day">
+            ${INSP_DAYS.map(d=>`<option value="${d}">${d}</option>`).join('')}
+            <option value="كل يوم">كل يوم</option>
+          </select>
+        </div>
+        <div><label>المنطقة / الموقع *</label><input id="si-area" list="dl-siloc" placeholder="مثال: حمام السباحة"><datalist id="dl-siloc">${(DB.lists.locations||[]).map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+        <div><label>البنود المطلوب فحصها *</label><input id="si-chk" placeholder="مثال: فحص المضخات واللوحة"></div>
+        <div><label>الفني المقترح (اختياري)</label><input id="si-tech" list="dl-sitech" placeholder="اسم الفني"><datalist id="dl-sitech">${(DB.lists.techs||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+      </div>
+      <button class="btn btn-grn" onclick="addInspScheduleItem()">+ إضافة لليوم المحدد</button>
+    </div>
+
+    <div class="day-pills">
+      ${['الكل', ...INSP_DAYS, 'كل يوم'].map(d => {
+        const c = tpls.filter(t => d==='الكل' || normalizeArabicDay(t.day)===d).length;
+        return `<button type="button" class="day-pill ${window._setInspDay===d?'act':''}" onclick="window._setInspDay='${d}';refreshInspScheduleUI()">${d} <span class="dp-cnt">${c}</span></button>`;
+      }).join('')}
+    </div>
+
+    <div class="tbl-wrap"><table><thead><tr><th>اليوم</th><th>المنطقة</th><th>المطلوب فحصه</th><th>الفني</th><th>إجراء</th></tr></thead><tbody>
+      ${shown.map(t => {
+        const idx = DB.followups.indexOf(t);
+        return `<tr>
+          <td><span class="badge b-odo">${esc(t.day||'كل يوم')}</span></td>
+          <td><b>${esc(t.area||'—')}</b></td>
+          <td>${esc(t.checklist||'—')}</td>
+          <td>${esc(t.tech||'—')}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm btn-out" onclick="editInspScheduleItem(${idx})">تعديل</button>
+            <button class="btn btn-sm btn-red" onclick="deleteInspScheduleItem(${idx})">حذف</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">لا توجد بنود فحص مسجلة لهذا اليوم</td></tr>'}
+    </tbody></table></div>
+  `;
+}
+function openInspScheduleApp() {
+  if (canAccess('lists_mgr')) { listsMgrTab = 'inspections'; return openApp('lists_mgr'); }
+  if (canManageSettings(CURRENT_USER)) { setTab = 'inspections'; return openApp('settings'); }
+  toast('⛔ ليس لديك صلاحية لإدارة جدول جولات الفحص', false);
+}
+function refreshInspScheduleUI() {
+  if (CURRENT_APP === 'lists_mgr') { listsMgrTab = 'inspections'; renderListsManager(); }
+  else if (CURRENT_APP === 'settings') renderSettings();
 }
 function addInspScheduleItem() {
-  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
+  if (!canManageInspSchedule(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل جدول جولات الفحص', false);
   const day = document.getElementById('si-day').value;
   const area = document.getElementById('si-area').value.trim();
   const checklist = document.getElementById('si-chk').value.trim();
   const tech = document.getElementById('si-tech').value.trim();
   if (!area || !checklist) return toast('أدخل المنطقة والبنود المطلوب فحصها', false);
   DB.followups.push({ day, area, checklist, tech, checked: false });
-  saveAll(); renderSettings(); toast('✅ تمت إضافة البند إلى يوم ' + day);
+  saveAll(); refreshInspScheduleUI(); toast('✅ تمت إضافة البند إلى يوم ' + day);
 }
 function editInspScheduleItem(idx) {
-  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
+  if (!canManageInspSchedule(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل جدول جولات الفحص', false);
   const t = DB.followups[idx];
   if (!t) return;
   showModal(`
@@ -12007,19 +12231,19 @@ function editInspScheduleItem(idx) {
   `);
 }
 function saveInspScheduleEdit(idx) {
-  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
+  if (!canManageInspSchedule(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل جدول جولات الفحص', false);
   const t = DB.followups[idx]; if (!t) return;
   const area = document.getElementById('ei-area').value.trim(), chk = document.getElementById('ei-chk').value.trim();
   if (!area || !chk) return toast('أدخل المنطقة وبنود الفحص', false);
   t.day = document.getElementById('ei-day').value;
   t.area = area; t.checklist = chk; t.tech = document.getElementById('ei-tech').value.trim();
-  saveAll(); closeModal(); renderSettings(); toast('✅ تم تعديل البند');
+  saveAll(); closeModal(); refreshInspScheduleUI(); toast('✅ تم تعديل البند');
 }
 function deleteInspScheduleItem(idx) {
-  if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
+  if (!canManageInspSchedule(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل جدول جولات الفحص', false);
   if (!confirm('حذف هذا البند من جدول جولات الفحص؟')) return;
   DB.followups.splice(idx, 1);
-  saveAll(); renderSettings(); toast('تم الحذف');
+  saveAll(); refreshInspScheduleUI(); toast('تم الحذف');
 }
 
 function openUserModal(idx) {
@@ -12039,8 +12263,9 @@ function openUserModal(idx) {
       <div><label>اسم المستخدم (للدخول) *</label><input id="us-un" value="${esc(u?u.username:"")}" ${u?"readonly":""} placeholder="مثال: ahmed"></div>
       <div><label>الاسم الظاهر *</label><input id="us-nm" value="${esc(u?u.name:'')}" placeholder="مثال: م. أحمد علي"></div>
       <div><label>رقم الهاتف (اختياري)</label><input id="us-ph" value="${esc(u?u.phone||'':'')}" placeholder="010XXXXXXXX"></div>
-      <div><label>الدور الوظيفي</label><select id="us-rl" ${isAdmin?'disabled':''} onchange="applyRolePresetsToCheckboxes(this.value)">${Object.entries(CFG.roleLabels).map(([k,v])=>`<option value="${k}" ${(u?u.role:'staff')===k?'selected':''}>${v}</option>`).join('')}</select></div>
-      <div style="grid-column:1 / -1"><label>ربط باسم فني (لعرض مهامه)</label><input id="us-tn" list="dl-ust" value="${esc(u?u.techName||'':'')}"><datalist id="dl-ust">${DB.lists.techs.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+      <div><label>مستوى الصلاحية (في النظام)</label><select id="us-rl" ${isAdmin?'disabled':''} onchange="applyRolePresetsToCheckboxes(this.value)">${Object.entries(CFG.roleLabels).map(([k,v])=>`<option value="${k}" ${(u?u.role:'staff')===k?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div><label>المسمى الوظيفي (كتابة يدوية — يظهر مكان الدور)</label><input id="us-jt" value="${esc(u?u.jobTitle||'':'')}" placeholder="مثال: مدير النادي / R&D / مهندس تشغيل / فني كهرباء"></div>
+      <div><label>ربط باسم فني (لعرض مهامه)</label><input id="us-tn" list="dl-ust" value="${esc(u?u.techName||'':'')}"><datalist id="dl-ust">${DB.lists.techs.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
     </div>
 
     <div class="pw-card">
@@ -12119,7 +12344,7 @@ function openUserModal(idx) {
       </div>
       <label style="margin-top:4px">التطبيقات والأيقونات التي تُفتح لهذا المستخدم داخل النظام:</label>
       <div class="apps-perm-grid">
-        ${APPS.filter(a=>a.id!=='activity_monitor').map(a=>`<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px"><input type="checkbox" name="us-app" value="${a.id}" style="width:auto;margin:0" ${allowed.includes(a.id)||isAdmin?'checked':''} ${isAdmin?'disabled':''}>${a.name}</label>`).join('')}
+        ${APPS.filter(a=>a.id!=='activity_monitor').map(a=>`<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px"><input type="checkbox" name="us-app" value="${a.id}" style="width:auto;margin:0" ${allowed.includes(a.id)||isAdmin?'checked':''} ${isAdmin?'disabled':''}>${a.id==='lists_mgr'?'القوائم المنسدلة (وجدول الفحص)':a.name}</label>`).join('')}
       </div>
     </div>
     <div id="us-reqonly-note" class="${curMode==='request_only'?'':'hidden'}" style="padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:#92400e;font-size:12px;font-weight:700;margin-bottom:12px">
