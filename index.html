@@ -5656,8 +5656,9 @@ function drawRMTaskCards() {
               ${custodyStageBadge(xC)}
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap">
-              ${xSt==='pending_approval' && !xAp.maint.approved && canMaintU && !isAdminU ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${xIdx},'maint')">🔧 اعتماد (صيانة)</button>` : ''}
-              ${xSt==='pending_approval' && xAp.maint.approved && !xAp.acct.approved && canAcctU && !isAdminU ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${xIdx},'acct')">✅ اعتماد (حسابات)</button>` : ''}
+              ${xSt==='pending_approval' && !xAp.maint.approved && canMaintU && !isAdminU ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${xIdx},'maint')">📋 قرار (صيانة)</button>` : ''}
+              ${xSt==='pending_approval' && xAp.maint.approved && !xAp.acct.approved && canAcctU && !isAdminU ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${xIdx},'acct')">📋 قرار (حسابات)</button>` : ''}
+              ${canStepBackCustody(xC, CURRENT_USER) ? `<button class="btn btn-sm btn-amb" onclick="openCustodyStepBackModal(${xIdx})">↩️ رجوع خطوة</button>` : ''}
               ${xSt==='approved' && canFinU ? `<button class="btn btn-sm btn-blu" onclick="openCustodyDisburseModal(${xIdx})">💵 صرف العهدة</button>` : ''}
               ${xSt==='disbursed' && (xOwner || isAdminU) ? `<button class="btn btn-sm btn-grn" onclick="confirmCustodyReceipt(${xIdx})">🤝 تأكيد استلام العهدة</button>` : ''}
               ${xSt==='received' && (xOwner || isAdminU || canFinU) ? `<button class="btn btn-sm btn-teal" onclick="openCustodySettlementModal(${xIdx})">🧾 تسوية العهدة وتحويل لـ CMR</button>` : ''}
@@ -5813,6 +5814,35 @@ async function convertDoneRMToCMR(woId) {
   } catch (e) {
     toast('تعذر التحويل إلى CMR: ' + (e?.message || e), false);
   }
+}
+
+async function revertCMRToRM(woId) {
+  if (!isPrimaryAdmin(CURRENT_USER)) return toast('⛔ إرجاع أمر CMR إلى أصل البلاغ RM متاح للأدمن الرئيسي فقط', false);
+  const w = DB.workOrders.find(x => String(x.id) === String(woId));
+  if (!w || !isCMROrder(w) || !w.reportId) return toast('لا يوجد أصل بلاغ RM مسجّل لهذا الأمر', false);
+  const reason = (prompt(`إرجاع أمر الصيانة ${w.id} إلى أصل البلاغ ${w.reportId} وإعادة فتحه كـ RM؟\nاكتب سبب الإرجاع:`) || '').trim();
+  if (!reason) return;
+  const oldCmrId = String(w.id);
+  const origRmId = String(w.reportId);
+  w.id = origRmId;
+  w.status = 'تحت التنفيذ';
+  w.doneDate = '';
+  w.completedTs = 0;
+  (DB.invTxns || []).forEach(t => { if (String(t.woId || '') === oldCmrId) t.woId = origRmId; });
+  (DB.custodies || []).forEach(c => { if (String(c.woId || '') === oldCmrId) c.woId = origRmId; });
+  addTaskHistory(w, '↩️ إرجاع من CMR إلى RM', `أُرجع من ${oldCmrId} إلى ${origRmId} — السبب: ${reason}`);
+  logCloudActivity({
+    action: 'edit', section: 'workOrders', sectionLabel: 'طلبات الصيانة',
+    summary: `أرجع أمر الصيانة ${oldCmrId} إلى أصل البلاغ ${origRmId}`,
+    details: `السبب: ${reason}`, recordId: origRmId
+  });
+  await saveAll();
+  await mirrorPortalStatuses([w]).catch(() => {});
+  closeModal();
+  toast(`↩️ تم إرجاع ${oldCmrId} إلى أصل البلاغ ${origRmId} وإعادة فتحه`);
+  if (CURRENT_APP === 'rm_tasks') renderRMTasks();
+  else if (CURRENT_APP === 'workorders') renderWorkOrders();
+  else openApp(CURRENT_APP);
 }
 
 function switchRMPartsSource(src) {
@@ -6279,6 +6309,7 @@ function openWODetailModal(id) {
         <span class="badge b-ok" style="font-size:12px">${isWORejected(w) ? '❌ طلب مرفوض' : (isCMR ? '✅ أمر صيانة منتهٍ (CMR)' : '✅ تمت الصيانة')}</span>
         ${isCMR && !isWODone(w) && !isWORejected(w) ? `<button class="btn btn-sm btn-grn" onclick="quickStatusWO('${esc(w.id)}','تمت الصيانة')">✅ تأكيد تمام الصيانة</button>` : ''}
         ${isWODone(w) && isPureRMReport(w) ? `<button class="btn btn-sm btn-grn" onclick="closeModal();convertDoneRMToCMR('${esc(w.id)}')">🔄 تحويل الآن إلى CMR</button>` : ''}
+        ${isCMR && w.reportId && isPrimaryAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-amb" onclick="revertCMRToRM('${esc(w.id)}')" title="إرجاع الأمر إلى أصل البلاغ RM وإعادة فتحه">↩️ إرجاع لـ RM</button>` : ''}
         <button class="btn btn-sm btn-out" onclick="closeModal();openWOModal('${esc(w.id)}', 2)">🧾 الفواتير والتكلفة</button>
         <button class="btn btn-sm btn-out" onclick="closeModal();openWOModal('${esc(w.id)}')">✏️ تعديل البيانات</button>
         ${CFG.pageControls.showPrintWO ? `<button class="btn btn-sm btn-blu" onclick="printWO('${esc(w.id)}')">🖨️ طباعة A5</button>` : ''}
@@ -12379,6 +12410,7 @@ function getCustodyStage(c) {
 function custodyStageBadge(c) {
   const st = getCustodyStage(c);
   if (st === 'rejected') return '<span class="badge b-urg">❌ مرفوضة</span>';
+  if (st === 'on_hold')  return '<span class="badge b-warn">⏸️ معلّقة مؤقتاً</span>';
   if (st === 'pending_approval') {
     const ap = getCustodyApprovals(c);
     if (ap.maint.approved && !ap.acct.approved) return '<span class="badge b-warn">⏳ اعتمدها الصيانة — بانتظار الحسابات</span>';
@@ -12429,6 +12461,7 @@ function syncCustodyLegacyFields(c) {
     received: 'مستلمة — مفتوحة للتسوية',
     settlement_pending: 'بانتظار تصديق التسوية',
     verified_settled: 'تم التسوية والتصديق',
+    on_hold: 'معلّقة مؤقتاً',
     rejected: 'مرفوضة'
   };
   c.paidStatus = map[st] || c.paidStatus || 'معلق';
@@ -12567,6 +12600,11 @@ function renderCustodyStepperHtml(c) {
       <b>❌ تم رفض الطلب</b> بواسطة <b>${esc(c.rejectedBy || 'الإدارة')}</b>${c.rejectedAt ? ` (${esc(c.rejectedAt)})` : ''}${c.rejectReason ? ` — السبب: <b>${esc(c.rejectReason)}</b>` : ''}
     </div>`;
   }
+  if (st === 'on_hold') {
+    return `<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:9px;padding:7px 10px;font-size:12px;color:#92400e;margin:8px 0">
+      <b>⏸️ الطلب معلّق مؤقتاً</b> بواسطة <b>${esc(c.heldBy || 'الإدارة')}</b>${c.heldAt ? ` (${esc(c.heldAt)})` : ''}${c.holdReason ? ` — السبب: <b>${esc(c.holdReason)}</b>` : ''}
+    </div>`;
+  }
   const curIdx = CUSTODY_STAGES.findIndex(x => x.k === st);
   return `<div style="display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px">
     ${CUSTODY_STAGES.map((s, idx) => {
@@ -12606,6 +12644,7 @@ function renderCustody() {
   const cReceived    = cntOf('received');
   const cSetPend     = cntOf('settlement_pending');
   const cSettled     = cntOf('verified_settled');
+  const cOnHold      = cntOf('on_hold');
   const cRejected    = cntOf('rejected');
 
   const activeList = allVisible.filter(({ c }) => getCustodyStage(c) !== 'rejected');
@@ -12668,6 +12707,7 @@ function renderCustody() {
         <button class="tab-btn ${custTab==='received'?'act':''}" onclick="custTab='received';renderCustody()">🤝 مستلمة — مفتوحة للتسوية (${cReceived})</button>
         <button class="tab-btn ${custTab==='settlement_pending'?'act':''}" onclick="custTab='settlement_pending';renderCustody()">📋 بانتظار تصديق الحسابات (${cSetPend})</button>
         <button class="tab-btn ${custTab==='verified_settled'?'act':''}" onclick="custTab='verified_settled';renderCustody()">🔒 اتسوّت واتصدّقت (${cSettled})</button>
+        ${cOnHold ? `<button class="tab-btn ${custTab==='on_hold'?'act':''}" onclick="custTab='on_hold';renderCustody()">⏸️ معلّقة مؤقتاً (${cOnHold})</button>` : ''}
         ${cRejected ? `<button class="tab-btn ${custTab==='rejected'?'act':''}" onclick="custTab='rejected';renderCustody()">❌ مرفوضة (${cRejected})</button>` : ''}
       </div>
 
@@ -12723,10 +12763,14 @@ function renderCustody() {
 
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr)">
               ${st === 'pending_approval' ? `
-                ${!ap.maint.approved && canApprMaint && !isAdmin ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${idx},'maint')">🔧 اعتماد (مدير الصيانة)</button>` : ''}
-                ${ap.maint.approved && !ap.acct.approved && canApprAcct && !isAdmin ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'acct')">✅ اعتماد (مدير الحسابات)</button>` : ''}
+                ${!ap.maint.approved && canApprMaint && !isAdmin ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${idx},'maint')">📋 مراجعة واتخاذ قرار (مدير الصيانة)</button>` : ''}
+                ${ap.maint.approved && !ap.acct.approved && canApprAcct && !isAdmin ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'acct')">📋 مراجعة واتخاذ قرار (مدير الحسابات)</button>` : ''}
                 ${!ap.maint.approved && canApprAcct && !canApprMaint && !isAdmin ? `<span class="badge b-warn">⏳ بانتظار اعتماد الصيانة أولاً</span>` : ''}
-                ${((!ap.maint.approved && canApprMaint) || (ap.maint.approved && !ap.acct.approved && canApprAcct)) && !isAdmin ? `<button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>` : ''}
+                ${((!ap.maint.approved && canApprMaint) || (ap.maint.approved && !ap.acct.approved && canApprAcct)) && !isAdmin ? `<button class="btn btn-sm btn-amb" onclick="openCustodyHoldModal(${idx})">⏸️ تعليق مؤقت</button><button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>` : ''}
+              ` : ''}
+              ${st === 'on_hold' && canAppr ? `
+                <button class="btn btn-sm btn-grn" onclick="resumeCustodyFromHold(${idx})">▶️ فك التعليق وإعادة للمراجعة</button>
+                <button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>
               ` : ''}
               ${st === 'approved' && canFin ? `
                 <button class="btn btn-sm btn-blu" onclick="openCustodyDisburseModal(${idx})">💵 تأكيد صرف العهدة (حسابات)</button>
@@ -12740,6 +12784,7 @@ function renderCustody() {
               ${st === 'settlement_pending' && canFin ? `
                 <button class="btn btn-sm btn-grn" onclick="openCustodyVerifyModal(${idx})">🔒 مراجعة وتصديق التسوية (حسابات)</button>
               ` : ''}
+              ${canStepBackCustody(c, CURRENT_USER) ? `<button class="btn btn-sm btn-amb" onclick="openCustodyStepBackModal(${idx})" title="الرجوع خطوة واحدة للخلف مع كتابة السبب">↩️ رجوع خطوة</button>` : ''}
               <button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${idx})">👁️ التفاصيل والسجل (${(c.history || []).length})</button>
               <button class="btn btn-sm btn-out" onclick="printCustodyVoucherA5(${idx})">🖨️ سند PDF</button>
               ${st === 'pending_approval' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','${ap.maint.approved ? 'maint_approved' : 'request'}')">📲 ${ap.maint.approved ? 'واتساب لمدير الحسابات' : 'واتساب لاعتماد الصيانة'}</button>` : ''}
@@ -12860,9 +12905,9 @@ function openCustodyApproveModal(idx, side = '', isAdminOverride = false) {
   if (!side) return toast('⛔ ليس لديك صلاحية اعتماد هذه العهدة أو لم يحن دورها بعد', false);
 
   const sideTitle = side === 'maint'
-    ? (isAdminOverride && isAdm ? '🔧 اعتماد بالنيابة (الصيانة)' : '🔧 اعتماد مدير الصيانة (المرحلة 1)')
+    ? (isAdminOverride && isAdm ? '🔧 قرار بالنيابة (الصيانة)' : '📋 مراجعة وقرار مدير الصيانة — موافقة / تعليق / رفض (المرحلة 1)')
     : (side === 'acct'
-      ? (isAdminOverride && isAdm ? '✅ اعتماد بالنيابة (مدير الحسابات)' : '✅ اعتماد مدير الحسابات (المرحلة 2)')
+      ? (isAdminOverride && isAdm ? '✅ قرار بالنيابة (مدير الحسابات)' : '📋 مراجعة وقرار مدير الحسابات — موافقة / تعليق / رفض (المرحلة 2)')
       : '⚡ اعتماد الطرفين (طوارئ)');
   const willComplete = (side === 'both') || (side === 'maint' && ap.acct.approved) || (side === 'acct' && ap.maint.approved);
 
@@ -12884,10 +12929,13 @@ function openCustodyApproveModal(idx, side = '', isAdminOverride = false) {
     <label>ملاحظة الاعتماد (اختياري)</label>
     <input id="ca-note" placeholder="مثال: معتمد للصرف حسب المراجعة">
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:10px">
-      <button class="btn btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>
+        <button class="btn btn-amb" onclick="openCustodyHoldModal(${idx})">⏸️ تعليق مؤقت</button>
+      </div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
-        <button class="btn btn-grn" onclick="confirmCustodyApproval(${idx},'${side}',${isAdminOverride?'true':'false'})">✅ تأكيد الاعتماد</button>
+        <button class="btn btn-grn" onclick="confirmCustodyApproval(${idx},'${side}',${isAdminOverride?'true':'false'})">✅ موافقة واعتماد</button>
       </div>
     </div>
   `);
@@ -12951,6 +12999,65 @@ function confirmCustodyApproval(idx, side = 'both', isAdminOverride = false) {
       openCustodyWAModal(c.id, 'maint_approved');
     }
   }
+}
+
+function openCustodyHoldModal(idx) {
+  if (!canApproveCustody(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية تعليق طلبات العُهد', false);
+  const c = DB.custodies[idx]; if (!c) return;
+  showModal(`
+    <div class="modal-hd"><h3 style="color:#b45309">⏸️ تعليق طلب العهدة مؤقتاً — ${esc(c.id)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
+    <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12.5px;color:#92400e">
+      👤 <b>${esc(c.holder)}</b> · 💰 <b>${fmtMoney(c.amount)}</b> — ${esc(c.reason || '')}
+      <div style="font-size:11.5px;margin-top:4px">ℹ️ التعليق المؤقت يوقف الطلب دون رفضه، ويحتفظ بأي موافقة سابقة، ويمكن فك التعليق واستكماله في أي وقت.</div>
+    </div>
+    <label>سبب التعليق المؤقت (إجباري) *</label>
+    <textarea id="chld-reason" placeholder="مثال: بانتظار عرض سعر إضافي / لحين المعاينة / مؤجل للأسبوع القادم...">${esc(c.holdReason || '')}</textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-amb" onclick="confirmCustodyHold(${idx})">⏸️ تأكيد التعليق المؤقت</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('chld-reason')?.focus(), 50);
+}
+
+function confirmCustodyHold(idx) {
+  if (!canApproveCustody(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية تعليق طلبات العُهد', false);
+  const c = DB.custodies[idx]; if (!c) return;
+  const reason = (document.getElementById('chld-reason')?.value || '').trim();
+  if (!reason) return toast('اكتب سبب التعليق المؤقت أولاً', false);
+  const ap = getCustodyApprovals(c);
+  c.maintApproval = ap.maint;
+  c.acctApproval = ap.acct;
+  c.workflowStatus = 'on_hold';
+  c.heldBy = CURRENT_USER.name;
+  c.heldByUsername = CURRENT_USER.username;
+  c.heldAt = new Date().toLocaleString('ar-EG');
+  c.holdReason = reason;
+  syncCustodyLegacyFields(c);
+  addCustodyLog(c, '⏸️ تعليق مؤقت للطلب', reason);
+  if (c.requesterUsername) pushNotif(c.requesterUsername, `⏸️ تم تعليق طلب العهدة ${c.id} مؤقتاً بواسطة ${CURRENT_USER.name} — السبب: ${reason}`, c.id);
+  logCloudActivity({ action: 'edit', section: 'custodies', sectionLabel: 'العُهد المالية', summary: `علّق طلب العهدة ${c.id} مؤقتاً`, details: `السبب: ${reason}`, recordId: c.id });
+  saveAll();
+  closeModal();
+  refreshAfterCustodyChange();
+  toast(`⏸️ تم تعليق طلب العهدة ${c.id} مؤقتاً`);
+}
+
+function resumeCustodyFromHold(idx) {
+  if (!canApproveCustody(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية فك تعليق العهدة', false);
+  const c = DB.custodies[idx]; if (!c || getCustodyStage(c) !== 'on_hold') return;
+  const ap = getCustodyApprovals(c);
+  c.maintApproval = ap.maint;
+  c.acctApproval = ap.acct;
+  c.workflowStatus = 'pending_approval';
+  c.heldBy = ''; c.heldByUsername = ''; c.heldAt = ''; c.holdReason = '';
+  syncCustodyLegacyFields(c);
+  addCustodyLog(c, '▶️ فك التعليق المؤقت', `أعاد ${CURRENT_USER.name} فتح الطلب لاستكمال المراجعة والاعتماد`);
+  if (c.requesterUsername) pushNotif(c.requesterUsername, `▶️ تم فك تعليق طلب العهدة ${c.id} بواسطة ${CURRENT_USER.name} وأُعيد لمسار الاعتماد`, c.id);
+  logCloudActivity({ action: 'edit', section: 'custodies', sectionLabel: 'العُهد المالية', summary: `فك تعليق طلب العهدة ${c.id} وأعاده للمراجعة`, recordId: c.id });
+  saveAll();
+  refreshAfterCustodyChange();
+  toast(`▶️ تم فك تعليق العهدة ${c.id} وإعادتها لمسار الاعتماد`);
 }
 
 function openCustodyRejectModal(idx) {
@@ -13390,6 +13497,134 @@ function returnCustodySettlement(idx) {
   toast('↩️ تم إرجاع التسوية للموظف مع الملاحظة');
 }
 
+// Step-Back / Rollback Engine: allows rolling back ANY custody stage to its exact previous stage with mandatory reason & audit trail
+function getCustodyPrevStepInfo(c) {
+  if (!c) return null;
+  const st = getCustodyStage(c);
+  const ap = getCustodyApprovals(c);
+  if (st === 'verified_settled') {
+    return { fromKey: 'verified_settled', fromLbl: 'مُسوّاة ومُصدّق عليها', toKey: 'settlement_pending', toLbl: 'بانتظار تصديق الحسابات (إلغاء التصديق النهائي)', who: 'finance' };
+  }
+  if (st === 'settlement_pending') {
+    return { fromKey: 'settlement_pending', fromLbl: 'بانتظار تصديق الحسابات', toKey: 'received', toLbl: 'مستلمة — مفتوحة للتسوية (لتعديل الفواتير)', who: 'owner_or_finance' };
+  }
+  if (st === 'received') {
+    return { fromKey: 'received', fromLbl: 'مستلمة — مفتوحة للتسوية', toKey: 'disbursed', toLbl: 'تم الصرف — بانتظار تأكيد الاستلام', who: 'owner_no_exp_or_admin' };
+  }
+  if (st === 'disbursed') {
+    return { fromKey: 'disbursed', fromLbl: 'تم الصرف — بانتظار الاستلام', toKey: 'approved', toLbl: 'معتمدة — جاهزة للصرف من الحسابات (إلغاء الصرف)', who: 'finance' };
+  }
+  if (st === 'approved') {
+    return { fromKey: 'approved', fromLbl: 'معتمدة — جاهزة للصرف', toKey: 'pending_acct', toLbl: 'اعتمدها الصيانة — بانتظار اعتماد مدير الحسابات (المرحلة 2)', who: 'acct_appr' };
+  }
+  if (st === 'pending_approval' && ap.maint.approved && !ap.acct.approved) {
+    return { fromKey: 'pending_acct', fromLbl: 'اعتمدها الصيانة — بانتظار الحسابات', toKey: 'pending_maint', toLbl: 'طلب جديد — بانتظار اعتماد مدير الصيانة (المرحلة 1)', who: 'maint_appr' };
+  }
+  if (st === 'on_hold') {
+    return { fromKey: 'on_hold', fromLbl: 'معلّقة مؤقتاً', toKey: 'reopen_pending', toLbl: 'فك التعليق وإعادة الطلب للمراجعة والاعتماد', who: 'any_appr' };
+  }
+  if (st === 'rejected') {
+    return { fromKey: 'rejected', fromLbl: 'مرفوضة', toKey: 'reopen_pending', toLbl: 'إعادة فتح الطلب (بانتظار الاعتماد)', who: 'any_appr' };
+  }
+  return null;
+}
+
+function canStepBackCustody(c, u) {
+  if (!c || !u || u.active === false || u.role === 'viewer') return false;
+  const info = getCustodyPrevStepInfo(c);
+  if (!info) return false;
+  if (isPrimaryAdmin(u)) return true;
+  if (info.who === 'finance') return canFinanceCustody(u);
+  if (info.who === 'owner_or_finance') return isCustodyOwner(c, u) || canFinanceCustody(u);
+  if (info.who === 'owner_no_exp_or_admin') {
+    const hasExp = Array.isArray(c.expenses) && c.expenses.length > 0;
+    return isCustodyOwner(c, u) && !hasExp;
+  }
+  if (info.who === 'acct_appr') return canApproveCustodyAcct(u);
+  if (info.who === 'maint_appr') return canApproveCustodyMaint(u);
+  if (info.who === 'any_appr') return canApproveCustody(u);
+  return false;
+}
+
+function openCustodyStepBackModal(idx) {
+  const c = DB.custodies[idx]; if (!c) return;
+  const info = getCustodyPrevStepInfo(c);
+  if (!info) return toast('هذه العهدة في الخطوة الأولى بالفعل ولا توجد خطوة سابقة للرجوع إليها', false);
+  if (!canStepBackCustody(c, CURRENT_USER)) return toast('⛔ ليس لديك صلاحية التراجع عن هذه الخطوة', false);
+  showModal(`
+    <div class="modal-hd"><h3>↩️ تراجع خطوة للخلف — ${esc(c.id)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
+    <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:11px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.85;color:#92400e">
+      <div>👤 <b>العهدة:</b> ${esc(c.id)} — ${esc(c.holder)} (${fmtMoney(c.amount)})</div>
+      <div>📍 <b>المرحلة الحالية:</b> ${esc(info.fromLbl)}</div>
+      <div>↩️ <b>سيتم الإرجاع إلى:</b> <b style="color:#065f46">${esc(info.toLbl)}</b></div>
+      <div style="font-size:11.5px;margin-top:4px">ℹ️ سيتم توثيق التراجع والسبب تلقائياً في سجل العهدة وسجل النشاط دون فقد أي بيانات أو فواتير.</div>
+    </div>
+    <label>سبب التراجع / الإرجاع للخطوة السابقة (إجباري) *</label>
+    <textarea id="csb-reason" placeholder="مثال: تم الضغط بالخطأ / لتعديل المبلغ المعتمد أو رقم السند أو إضافة فاتورة..."></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-amb" onclick="confirmCustodyStepBack(${idx})">↩️ تأكيد الإرجاع للخطوة السابقة</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('csb-reason')?.focus(), 50);
+}
+
+function confirmCustodyStepBack(idx) {
+  const c = DB.custodies[idx]; if (!c) return;
+  const info = getCustodyPrevStepInfo(c);
+  if (!info || !canStepBackCustody(c, CURRENT_USER)) return toast('⛔ غير مصرح بالتراجع عن هذه الخطوة', false);
+  const reason = (document.getElementById('csb-reason')?.value || '').trim();
+  if (!reason) return toast('اكتب سبب التراجع أولاً للتوثيق في السجل', false);
+
+  const prevAp = getCustodyApprovals(c);
+  if (info.toKey === 'settlement_pending') {
+    c.workflowStatus = 'settlement_pending';
+    c.verifiedBy = ''; c.verifiedByUsername = ''; c.verifiedAt = ''; c.verifyNote = '';
+  } else if (info.toKey === 'received') {
+    c.workflowStatus = 'received';
+    c.returnReason = reason;
+    c.settledSubmittedAt = '';
+  } else if (info.toKey === 'disbursed') {
+    c.workflowStatus = 'disbursed';
+    c.receivedBy = ''; c.receivedAt = '';
+  } else if (info.toKey === 'approved') {
+    c.workflowStatus = 'approved';
+    c.disbursedBy = ''; c.disbursedByUsername = ''; c.disbursedAt = ''; c.voucherNo = ''; c.disburseNote = '';
+    c.receivedBy = ''; c.receivedAt = '';
+  } else if (info.toKey === 'pending_acct') {
+    c.workflowStatus = 'pending_approval';
+    c.maintApproval = prevAp.maint;
+    c.acctApproval = { approved: false, by: '', username: '', at: '', note: '' };
+    c.approvedBy = prevAp.maint.approved ? ('الصيانة: ' + prevAp.maint.by) : '';
+  } else if (info.toKey === 'pending_maint') {
+    c.workflowStatus = 'pending_approval';
+    c.maintApproval = { approved: false, by: '', username: '', at: '', note: '' };
+    c.acctApproval  = { approved: false, by: '', username: '', at: '', note: '' };
+    c.approvedBy = ''; c.approvedByUsername = ''; c.approvedAt = ''; c.approvalNote = '';
+  } else if (info.toKey === 'reopen_pending') {
+    c.workflowStatus = 'pending_approval';
+    c.maintApproval = prevAp.maint;
+    c.acctApproval = prevAp.acct;
+    c.rejectedBy = ''; c.rejectedAt = ''; c.rejectReason = '';
+    c.heldBy = ''; c.heldByUsername = ''; c.heldAt = ''; c.holdReason = '';
+  }
+
+  syncCustodyLegacyFields(c);
+  addCustodyLog(c, `↩️ تراجع خطوة (${info.fromLbl} ← ${info.toLbl})`, reason);
+  if (c.requesterUsername && c.requesterUsername !== CURRENT_USER?.username) {
+    pushNotif(c.requesterUsername, `↩️ تم إرجاع العهدة ${c.id} خطوة للخلف إلى «${info.toLbl}» بواسطة ${CURRENT_USER.name}: ${reason}`, c.id);
+  }
+  logCloudActivity({
+    action: 'edit', section: 'custodies', sectionLabel: 'العُهد المالية',
+    summary: `أرجع العهدة ${c.id} خطوة للخلف (${info.fromLbl} ← ${info.toLbl})`,
+    details: `السبب: ${reason}`, recordId: c.id
+  });
+  saveAll();
+  closeModal();
+  refreshAfterCustodyChange();
+  toast(`↩️ تم إرجاع العهدة ${c.id} بنجاح إلى: ${info.toLbl}`);
+}
+
 function openCustodyDetailModal(idx) {
   const c = DB.custodies[idx]; if (!c) return;
   const exps = Array.isArray(c.expenses) ? c.expenses : [];
@@ -13430,12 +13665,14 @@ function openCustodyDetailModal(idx) {
               ${!ap.maint.approved ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${idx},'maint',true)">🔧 اعتماد بالنيابة (الصيانة)</button>` : ''}
               ${!ap.acct.approved ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'acct',true)">✅ اعتماد بالنيابة (مدير الحسابات)</button>` : ''}
               ${!ap.bothDone ? `<button class="btn btn-sm btn-blu" onclick="openCustodyApproveModal(${idx},'both',true)">⚡ اعتماد الطرفين (طوارئ)</button>` : ''}
+              <button class="btn btn-sm btn-amb" onclick="openCustodyHoldModal(${idx})">⏸️ تعليق مؤقت</button>
               <button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض</button>
             </div>
           </details>
         ` : ''}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${canStepBackCustody(c, CURRENT_USER) ? `<button class="btn btn-amb" onclick="openCustodyStepBackModal(${idx})">↩️ رجوع خطوة للخلف</button>` : ''}
         <button class="btn btn-out" onclick="copyCustodyDeepLink('${esc(c.id)}')">🔗 نسخ رابط العهدة</button>
         <button class="btn btn-blu" onclick="printCustodyVoucherA5(${idx})">🖨️ سند العهدة (PDF / A5)</button>
         <button class="btn btn-out" onclick="closeModal()">إغلاق</button>
