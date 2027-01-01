@@ -1340,6 +1340,8 @@ const APPS = [
    svg:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="#f59e0b"/><circle cx="20" cy="20" r="9.5" fill="#fef3c7"/><path d="M20 13v7l4.5 2.5" stroke="#b45309" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="29" cy="29" r="6" fill="#dc2626"/><rect x="26.8" y="26.5" width="1.8" height="5" rx=".8" fill="#fff"/><rect x="29.6" y="26.5" width="1.8" height="5" rx=".8" fill="#fff"/></svg>'},
   {id:'team', sec:'الإدارة والمتابعة', name:'فريق العمل',
    svg:'<svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="5" fill="#7c3aed"/><path d="M11 31c0-5 4-8 9-8s9 3 9 8z" fill="#6d28d9"/><circle cx="10.5" cy="17" r="3.5" fill="#0ea5e9"/><path d="M5 30c0-3.5 2.5-5.5 6-5.5" stroke="#0ea5e9" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="29.5" cy="17" r="3.5" fill="#f97316"/><path d="M35 30c0-3.5-2.5-5.5-6-5.5" stroke="#f97316" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'},
+  {id:'approvals', sec:'الإدارة والمتابعة', name:'الاعتمادات',
+   svg:'<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="8" fill="#0d9488"/><path d="M13 20.5l4.8 4.8L27.5 15" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
   {id:'custody', sec:'الإدارة والمتابعة', name:'العُهد المالية',
    svg:'<svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="20" rx="4" fill="#059669"/><path d="M9 11l16-4 3 4z" fill="#10b981"/><rect x="24" y="18" width="10" height="7" rx="2" fill="#fbbf24"/><circle cx="28" cy="21.5" r="1.5" fill="#fff"/></svg>'},
   {id:'sync', sec:'الإدارة والمتابعة', name:'مزامنة Excel',
@@ -1365,6 +1367,7 @@ const DEFAULT_CONFIG = {
   custodyWAStage1: '',
   custodyWAStage2: '',
   custodyWAStage3: '',
+  siteUrl: '',
   backendMode: 'local',
   backendUrl: '',
   roleLabels: {manager:'مدير الصيانة', supervisor:'مشرف صيانة', tech:'فني صيانة', staff:'موظف', viewer:'إدارة عليا'},
@@ -1728,7 +1731,7 @@ function canManageSettings(u){if(!u||u.active===false)return false;if(isPrimaryA
 function canManageLists(u){if(!u||u.active===false)return false;if(isPrimaryAdmin(u))return true;if(canManageSettings(u))return true;if(u.role==='viewer')return false;return canAccessSystem(u)&&getUserAllowedApps(u).includes('lists_mgr');}
 function canManageInspSchedule(u){return canManageLists(u);}
 function cloudCan(k,w=false){if(!cloudProfile||cloudProfile.active!==true)return false;if(!canAccessSystem(cloudProfile))return false;if(k==='notifications')return false;if(isPrimaryAdmin(cloudProfile))return true;if(w&&cloudProfile.role==='viewer')return false;if(w&&cloudProfile.role==='staff'&&k==='workOrders')return false;if(k==='lists'&&!w)return true;return COLLECTION_PERMISSIONS[k]?.[w?'w':'r'].some(a=>cloudProfile.apps?.[a]===true)||false;}
-function cloudConfig(){const c={};for(const k of ['clubName','logo','customLogo','bgImage','customBg','whatsapp','custodyWhatsapp','custodyWAStage1','custodyWAStage2','custodyWAStage3','roleLabels','roleDefaults','pageControls','stockMinLevels'])c[k]=CFG[k];return c;}
+function cloudConfig(){const c={};for(const k of ['clubName','logo','customLogo','bgImage','customBg','whatsapp','custodyWhatsapp','custodyWAStage1','custodyWAStage2','custodyWAStage3','siteUrl','roleLabels','roleDefaults','pageControls','stockMinLevels'])c[k]=CFG[k];return c;}
 function cloudReset(){if(typeof cloudAdminVault!=='undefined'){cloudAdminVault={};cloudTrashMap={};_vaultLoaded=false;_trashLoaded=false;_vaultRevealed={};}DB=cloudClone(SEED_DB);CFG=cloudClone(DEFAULT_CONFIG);CFG.users=[];CFG.backendMode='firebase';CFG.backendUrl=CLOUD_CONFIG.databaseURL;invalidateStockCache();}
 async function fetchCloudPublicMeta(){if(!cloudDB)return;try{const m=(await cloudDB.ref('publicMeta').once('value')).val();if(!m)return;for(const k of ['types','depts','locations'])if(Array.isArray(m.lists?.[k]))DB.lists[k]=m.lists[k];if(Array.isArray(m.assets))DB.assets=m.assets;if(typeof m.enabled==='boolean')CFG.pageControls.enablePublicFault=m.enabled;applyVisuals();}catch(e){}}
 async function publishCloudPublicMeta(){if(!canManageSettings(cloudProfile))return;const m={enabled:CFG.pageControls.enablePublicFault!==false,lists:Object.fromEntries(['types','depts','locations'].map(k=>[k,Array.isArray(DB.lists[k])?DB.lists[k].map(String):[]])),assets:(DB.assets||[]).map(a=>({id:String(a.id||''),name:String(a.name||'')}))};await cloudDB.ref('publicMeta').set(m);}
@@ -1767,7 +1770,7 @@ async function cloudLoadUser(user){
  const portalPromise=cloudDB.ref('portalRequests/'+user.uid).once('value').then(s=>Object.values(s.val()||{})).catch(()=>{cloudStatus('تعذر تحميل طلباتي',true);return [];});
  const pubMetaPromise=!canSys?fetchCloudPublicMeta():Promise.resolve();
  const [c, , loadedUsers, loadedPortal]=await Promise.all([configPromise, colsPromise, usersPromise, portalPromise, pubMetaPromise]);
- if(c){Object.assign(CFG,JSON.parse(c.json));cloudConfigRev=c.rev||0;}CFG.users=loadedUsers;CFG.backendMode='firebase';CFG.backendUrl=CLOUD_CONFIG.databaseURL;
+ if(c){Object.assign(CFG,JSON.parse(c.json));cloudConfigRev=c.rev||0;}if(!CFG.siteUrl&&(location.protocol==='https:'||location.protocol==='http:')){CFG.siteUrl=location.origin+location.pathname;}CFG.users=loadedUsers;CFG.backendMode='firebase';CFG.backendUrl=CLOUD_CONFIG.databaseURL;
  cloudConfigDesired=cloudJSON(cloudConfig());
  ownPortalRequests=loadedPortal;
  CURRENT_USER=cloudProfile;cloudReady=true;if(!canSys)DB.workOrders=ownPortalRequests.slice();
@@ -1991,7 +1994,7 @@ async function saveUser(idx){
  if(isTargetAdmin && !isPrimaryAdmin(cloudProfile))return toast('⛔ لا يمكن تعديل حساب الأدمن الرئيسي إلا من خلال حساب الأدمن نفسه',false);
  const isSelf = !!(old && old.uid === cloudProfile.uid);
  if(isSelf && (!active || role!=='manager'))return toast('لا يمكن إلغاء أو تغيير دور المدير الحالي',false);if(old&&username!==old.username)return toast('اسم الدخول ثابت؛ أضف حسابًا جديدًا',false);
- const selected=[...document.querySelectorAll('input[name="us-app"]:checked')].map(c=>c.value).filter(x=>x!=='activity_monitor');
+ const selected=[...document.querySelectorAll('input[name="us-app"]:checked')].map(c=>c.value).filter(x=>x!=='activity_monitor'&&x!=='approvals');
  const accessMode=isTargetAdmin?'both':document.getElementById('us-mode').value;
  if(isSelf && !isTargetAdmin && (accessMode==='request_only' || !selected.includes('settings')))return toast('لا يمكنك إزالة صلاحية الإعدادات أو النظام عن حسابك الحالي حتى لا يُغلق عليك النظام',false);
  const canViewActivityLog = isTargetAdmin||(accessMode!=='request_only'&&!!document.getElementById('us-view-activity')?.checked);
@@ -2099,7 +2102,7 @@ async function confirmDeleteCloudUser(uid){
   toast('تعذر الحذف النهائي: '+(e?.message||e)+' — تأكد من نشر قواعد Firebase المحدثة',false);
  }
 }
-async function cloudImportBackup(file){if(!isPrimaryAdmin(cloudProfile)&&!(canManageSettings(cloudProfile)&&canExcelImport(cloudProfile)))return toast('⛔ غير مصرح باستيراد النسخة الاحتياطية',false);if(!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','custodyWhatsapp','custodyWAStage1','custodyWAStage2','custodyWAStage3','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
+async function cloudImportBackup(file){if(!isPrimaryAdmin(cloudProfile)&&!(canManageSettings(cloudProfile)&&canExcelImport(cloudProfile)))return toast('⛔ غير مصرح باستيراد النسخة الاحتياطية',false);if(!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','custodyWhatsapp','custodyWAStage1','custodyWAStage2','custodyWAStage3','siteUrl','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
 
 
 
@@ -3306,6 +3309,7 @@ function canAccess(appId) {
   const target = appId === 'reports' ? 'dashboard' : (appId === 'movements' ? 'warehouses' : appId);
   const allowed = getUserAllowedApps(CURRENT_USER);
   if (target === 'lists_mgr') return !!(CURRENT_USER && CURRENT_USER.role !== 'viewer' && allowed.includes('lists_mgr'));
+  if (target === 'approvals') return !!(CURRENT_USER && CURRENT_USER.role !== 'viewer' && typeof canApproveCustody === 'function' && canApproveCustody(CURRENT_USER) && allowed.includes('custody'));
   if (allowed.includes(target)) return true;
   if (target === 'purchase_reqs') return allowed.includes('purchases') || allowed.includes('inspections') || allowed.includes('workorders');
   if (target === 'general_tasks') return allowed.includes('inspections') || allowed.includes('rm_tasks');
@@ -4389,9 +4393,10 @@ function drawMyRequestsList() {
         ${w.rejectReason ? `<div style="color:var(--red);font-weight:800">❌ سبب الرفض: ${esc(w.rejectReason)}</div>` : ''}
         ${w.opinion && !w.rejectReason ? `<div>📝 ملاحظات الصيانة: <b>${esc(w.opinion)}</b></div>` : ''}
       </div>
-      ${CFG.pageControls.enableRatings && w.status==='تمت الصيانة' ? `<div style="margin-top:8px">
-        ${w.rating ? `<span class="badge b-ok">تقييمك للخدمة: ${starsStr(w.rating)}</span>` : ((w.tech||w.assignedName) ? `<button class="btn btn-sm btn-amb" onclick="openRateModal('${esc(w.id)}','${esc(w.tech||w.assignedName)}')">⭐ تقييم جودة الصيانة</button>` : '')}
-      </div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        ${CFG.pageControls.enableRatings && w.status==='تمت الصيانة' ? (w.rating ? `<span class="badge b-ok">تقييمك للخدمة: ${starsStr(w.rating)}</span>` : ((w.tech||w.assignedName) ? `<button class="btn btn-sm btn-amb" onclick="openRateModal('${esc(w.id)}','${esc(w.tech||w.assignedName)}')">⭐ تقييم جودة الصيانة</button>` : '')) : ''}
+        ${isPrimaryAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-red" onclick="deleteWO('${esc(w.id)}','${esc(w.portalUid||'')}','${esc(w.portalTicket||'')}')">🗑️ حذف الطلب (وإرجاع الترقيم)</button>` : ''}
+      </div>
     </div>`;
   }).join('');
 }
@@ -4503,7 +4508,8 @@ function renderHomeApps() {
   const openGTasks = typeof getGeneralTasks === 'function' ? getGeneralTasks().filter(t => !isGTaskClosed(t) && (canAssignTasks(CURRENT_USER) || isGTaskMine(t))).length : 0;
   const openInspCarry = typeof getInspectionRuns === 'function' ? getInspectionRuns().filter(r => isInspRunOpen(r)).length : 0;
   const pendingCustodyAct = typeof getPendingCustodyActionCount === 'function' ? getPendingCustodyActionCount(CURRENT_USER) : 0;
-  const badges = {rm_tasks: openRM, workorders: openWO, preventive: duePM, warehouses: lowStock, purchase_reqs: pendingPurReqs, general_tasks: openGTasks, inspections: openInspCarry, custody: pendingCustodyAct, activity_monitor: canMonitorActivity(CURRENT_USER) ? getOnlineUsersCount() : 0};
+  const pendingApprCnt = typeof getPendingApprovalsBadgeCount === 'function' ? getPendingApprovalsBadgeCount(CURRENT_USER) : 0;
+  const badges = {rm_tasks: openRM, workorders: openWO, preventive: duePM, warehouses: lowStock, purchase_reqs: pendingPurReqs, general_tasks: openGTasks, inspections: openInspCarry, approvals: pendingApprCnt, custody: pendingCustodyAct, activity_monitor: canMonitorActivity(CURRENT_USER) ? getOnlineUsersCount() : 0};
 
   const sections = ['إدارة الصيانة', 'الأصول والمخازن', 'الإدارة والمتابعة'];
   let html = '';
@@ -4559,7 +4565,7 @@ function openApp(appId) {
     preventive: renderPreventive, inspections: renderInspections, general_tasks: renderGeneralTasks, deferred: renderDeferred,
     assets: renderAssets, qrscan: renderQRScan, warehouses: renderWarehouses,
     movements: renderMovements, audit: renderAudit, purchases: renderPurchases, purchase_reqs: renderPurchaseRequests,
-    suppliers: renderSuppliers, team: renderTeam, custody: renderCustody,
+    suppliers: renderSuppliers, team: renderTeam, approvals: renderApprovals, custody: renderCustody,
     reports: renderDashboard, sync: renderSyncHub, activity_monitor: renderActivityMonitor, lists_mgr: renderListsManager, settings: renderSettings
   };
   if (routes[appId]) routes[appId]();
@@ -5700,6 +5706,7 @@ function drawRMTaskCards() {
         ` : `<span class="badge b-odo">👁️ للعرض فقط — التنفيذ متاح للمكلف فقط</span>`}
         <button class="btn btn-sm btn-out" onclick="openRMHistoryModal('${esc(w.id)}')">📜 السجل (${hist.length})</button>
         ${canAccess('workorders') ? `<button class="btn btn-sm btn-out" onclick="openWODetailModal('${esc(w.id)}')">💬 التفاصيل</button>` : ''}
+        ${isPrimaryAdmin(CURRENT_USER) ? `<button class="btn btn-sm btn-red" onclick="deleteWO('${esc(w.id)}','${esc(w.portalUid||'')}','${esc(w.portalTicket||'')}')" title="حذف الطلب وإرجاع الترقيم إن كان آخر رقم">🗑️</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -6234,6 +6241,7 @@ function drawWOList() {
           <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}', 2)">🧾 الفواتير${Array.isArray(w.purchaseInvoices)&&w.purchaseInvoices.length?` (${w.purchaseInvoices.length})`:''}</button>${!isWODone(w)&&!isWORejected(w)?(isCMROrder(w)?`<button class="btn btn-sm btn-grn" onclick="quickStatusWO('${esc(w.id)}','تمت الصيانة')">✅ تأكيد تمام الصيانة</button>`:`<button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء${isPureRMReport(w)?' → CMR':''}</button>`):(isWODone(w)&&isPureRMReport(w)?`<button class="btn btn-sm btn-grn" onclick="convertDoneRMToCMR('${esc(w.id)}')">🔄 تحويل الآن إلى CMR</button>`:'')}
           ${wCust && canAccess('custody') ? `<button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${wCust.idx})">💵 متابعة العهدة</button>` : ''}
           ${CFG.pageControls.showPrintWO?`<button class="btn btn-sm btn-blu" onclick="printWO('${esc(w.id)}')">🖨️ طباعة A5</button>`:''}
+          ${(isPrimaryAdmin(CURRENT_USER)||(CFG.pageControls.allowDelete&&CURRENT_USER.role==='manager'))?`<button class="btn btn-sm btn-red" onclick="deleteWO('${esc(w.id)}','${esc(w.portalUid||'')}','${esc(w.portalTicket||'')}')" title="حذف الطلب">🗑️</button>`:''}
         </div>
       </div>`;
     }).join('') || '<div style="text-align:center;color:var(--muted);padding:20px">لا توجد طلبات</div>';
@@ -8789,13 +8797,85 @@ function confirmWOIssue() {
   printWO(woId);
 }
 
-function deleteWO(id) {
-  if (!CFG.pageControls.allowDelete || CURRENT_USER?.role !== 'manager') return toast('⛔ غير مصرح بحذف طلبات الصيانة', false);
-  if (!confirm('حذف الطلب ' + id + '؟ (سيُحفظ في سلة المحذوفات ويمكن للأدمن استرجاعه)')) return;
-  const target = DB.workOrders.find(x => String(x.id)===String(id));
-  if (target) archiveToTrash('workOrders', 'طلبات الصيانة', `${target.id} — ${target.loc || target.dept || ''}`, target, { summary: String(target.desc || '').slice(0, 140) });
-  DB.workOrders = DB.workOrders.filter(x => String(x.id)!==String(id));
-  saveAll(); toast('تم الحذف (محفوظ في سلة المحذوفات)'); if (CURRENT_APP === 'workorders') drawWOList();
+async function syncCounterAfterDelete(deletedRec) {
+  if (!deletedRec) return '';
+  const pairs = [];
+  const checkId = (raw) => {
+    const m = String(raw || '').trim().match(/^(RM|CMR)-(\d+)\/(\d{4})$/i);
+    if (m) pairs.push({ kind: m[1].toLowerCase(), num: parseInt(m[2], 10), yr: m[3] });
+  };
+  checkId(deletedRec.id);
+  if (deletedRec.reportId && String(deletedRec.reportId) !== String(deletedRec.id)) checkId(deletedRec.reportId);
+
+  const rewoundLabels = [];
+  const seen = new Set();
+  for (const p of pairs) {
+    const key = p.kind + '_' + p.yr;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const newMax = getLocalMaxSeq(p.kind, p.yr);
+    if (p.num > newMax) {
+      cloudCountersCache[key] = newMax;
+      if (isPrimaryAdmin(CURRENT_USER) && cloudDB && cloudAuth?.currentUser) {
+        try {
+          const curVal = Number((await cloudDB.ref('counters/' + key).once('value')).val()) || 0;
+          if (curVal > newMax) {
+            await cloudDB.ref('counters/' + key).set(newMax);
+          }
+        } catch (_e) {}
+      }
+      const pref = p.kind === 'cmr' ? 'CMR' : 'RM';
+      rewoundLabels.push(`${pref}-${String(newMax + 1).padStart(4, '0')}/${p.yr}`);
+    }
+  }
+  return rewoundLabels.join(' / ');
+}
+
+async function deleteWO(id, portalUid='', portalTicket='') {
+  const isAdm = isPrimaryAdmin(CURRENT_USER);
+  if (!isAdm && (!CFG.pageControls.allowDelete || CURRENT_USER?.role !== 'manager')) {
+    return toast('⛔ غير مصرح بحذف طلبات الصيانة', false);
+  }
+  if (!confirm(`حذف الطلب ${id}؟ (سيُحفظ في سلة المحذوفات ويمكن للأدمن استرجاعه، وإذا كان آخر رقم سيُعاد الترقيم تلقائياً للرقم الذي قبله)`)) return;
+
+  const target = DB.workOrders.find(x => String(x.id)===String(id) || (x.reportId && String(x.reportId)===String(id)));
+  const ownMatch = (ownPortalRequests || []).find(x => String(x.id)===String(id) || (x.reportId && String(x.reportId)===String(id)) || (portalTicket && x.portalTicket===portalTicket));
+  const recForTrash = target || ownMatch;
+  if (recForTrash) {
+    archiveToTrash('workOrders', 'طلبات الصيانة', `${recForTrash.id} — ${recForTrash.loc || recForTrash.dept || ''}`, recForTrash, { summary: String(recForTrash.desc || '').slice(0, 140) });
+  }
+
+  DB.workOrders = DB.workOrders.filter(x => String(x.id)!==String(id) && (!target || String(x.id)!==String(target.id)));
+  ownPortalRequests = (ownPortalRequests || []).filter(x => String(x.id)!==String(id) && (!portalTicket || x.portalTicket!==portalTicket));
+
+  // Also remove from Firebase portalRequests/$uid/$ticket so it disappears cleanly from 'طلباتي'!
+  const pUid = portalUid || target?.portalUid || ownMatch?.portalUid || '';
+  const pTkt = portalTicket || target?.portalTicket || ownMatch?.portalTicket || '';
+  if (isAdm && cloudDB && pUid && pTkt) {
+    try { await cloudDB.ref('portalRequests/' + pUid + '/' + pTkt).remove(); } catch (_e) {}
+  } else if (isAdm && cloudDB) {
+    // Search portalRequests in case an older request didn't store portalUid/portalTicket on workOrder
+    try {
+      const allP = (await cloudDB.ref('portalRequests').once('value')).val() || {};
+      for (const [uKey, tickets] of Object.entries(allP)) {
+        for (const [tKey, tVal] of Object.entries(tickets || {})) {
+          if (tVal && (String(tVal.id||'')===String(id) || String(tVal.reportId||'')===String(id))) {
+            await cloudDB.ref('portalRequests/' + uKey + '/' + tKey).remove().catch(() => {});
+          }
+        }
+      }
+    } catch (_e) {}
+  }
+
+  await saveAll();
+  const nextLabel = await syncCounterAfterDelete(recForTrash || { id });
+  toast(nextLabel
+    ? `🗑️ تم حذف ${id} وإرجاع الترقيم القادم إلى ${nextLabel} (محفوظ في سلة المحذوفات)`
+    : `🗑️ تم حذف ${id} بنجاح (محفوظ في سلة المحذوفات)`);
+
+  if (CURRENT_APP === 'fault_portal') renderFaultPortal();
+  else if (CURRENT_APP === 'rm_tasks') renderRMTasks();
+  else if (CURRENT_APP === 'workorders') renderWorkOrders();
 }
 
 function printWO(id) {
@@ -12478,13 +12558,35 @@ function addCustodyLog(c, step, note = '') {
   });
 }
 
+function getEffectiveSiteBaseUrl() {
+  const cfgUrl = String(CFG?.siteUrl || '').trim();
+  if (/^https?:\/\//i.test(cfgUrl)) return cfgUrl.split('?')[0].split('#')[0];
+  try {
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      return location.origin + location.pathname;
+    }
+  } catch (_e) {}
+  return '';
+}
+
 function getCustodyDeepLink(custodyId) {
   try {
-    const base = (location.origin && location.origin !== 'null')
-      ? (location.origin + location.pathname)
-      : String(location.href || '').split('?')[0].split('#')[0];
-    return base + '?custody=' + encodeURIComponent(String(custodyId || ''));
+    const cleanId = String(custodyId || '').trim().replace(/\//g, '-');
+    if (!cleanId) return '';
+    const liveBase = getEffectiveSiteBaseUrl();
+    const base = liveBase || String(location.href || '').split('?')[0].split('#')[0];
+    return base + '?custody=' + encodeURIComponent(cleanId);
   } catch (_e) { return ''; }
+}
+
+function saveQuickSiteUrlForWA(custodyId, eventKind) {
+  const inp = document.getElementById('wa-quick-site-url');
+  const val = (inp?.value || '').trim();
+  if (!/^https?:\/\//i.test(val)) return toast('أدخل رابط الموقع الصحيح بحيث يبدأ بـ https://', false);
+  CFG.siteUrl = val.split('?')[0].split('#')[0];
+  if (canManageSettings(CURRENT_USER)) saveAll();
+  toast('✅ تم حفظ رابط الموقع وتحديث اللينك في رسالة الواتساب');
+  openCustodyWAModal(custodyId, eventKind);
 }
 
 function copyCustodyDeepLink(custodyId) {
@@ -12501,8 +12603,11 @@ function openCustodyFromDeepLink(custodyId) {
     openHome();
     return;
   }
-  openApp('custody');
-  const idx = (DB.custodies || []).findIndex(x => String(x?.id || '').trim().toLowerCase() === String(custodyId || '').trim().toLowerCase());
+  const normCid = s => String(s || '').trim().toLowerCase().replace(/[-\/]/g, '/');
+  const targetNorm = normCid(custodyId);
+  if (canAccess('approvals') && !isPrimaryAdmin(CURRENT_USER)) openApp('approvals');
+  else openApp('custody');
+  const idx = (DB.custodies || []).findIndex(x => normCid(x?.id) === targetNorm);
   if (idx < 0) return toast('لم يتم العثور على العهدة رقم: ' + custodyId, false);
   const c = DB.custodies[idx];
   const st = getCustodyStage(c);
@@ -12545,7 +12650,7 @@ function buildCustodyWAText(c, eventKind = 'request') {
   const ap = getCustodyApprovals(c);
   const woLine = c.woId ? `\n🔧 طلب الصيانة: ${c.woId}${c.reportId && c.reportId !== c.woId ? ' (أصل البلاغ ' + c.reportId + ')' : ''}` : '';
   const link = getCustodyDeepLink(c.id);
-  const linkLine = link ? `\n🔗 رابط الموافقة / المتابعة المباشر:\n${link}` : '';
+  const linkLine = link ? `\n\n🔗 رابط المراجعة والموافقة أو الرفض المباشر:\n${link}` : '';
 
   if (eventKind === 'maint_approved') {
     return `*✅ تم اعتماد الصيانة (${ap.maint.by || 'الصيانة'}) — عهدة ${c.id}*\n👤 الموظف: ${c.holder}${c.dept ? '\n🏢 الإدارة: ' + c.dept : ''}\n💰 المبلغ المعتمد: ${amt}\n📝 الغرض: ${c.reason || '—'}${woLine}\n⏳ بانتظار موافقة أو رفض مدير الحسابات (المرحلة 2)${linkLine}`;
@@ -12566,6 +12671,8 @@ function openCustodyWAModal(custodyId, eventKind = 'request') {
   const c = (DB.custodies || []).find(x => String(x.id) === String(custodyId));
   if (!c) return;
   const text = buildCustodyWAText(c, eventKind);
+  const link = getCustodyDeepLink(c.id);
+  const isLiveHttpLink = /^https?:\/\//i.test(link);
   const { recs, hint } = getCustodyStageWARecipients(eventKind);
   const titleMap = {
     request: '📲 المرحلة 1: إرسال طلب العهدة عبر واتساب لاعتماد الصيانة',
@@ -12578,7 +12685,17 @@ function openCustodyWAModal(custodyId, eventKind = 'request') {
   window._lastWAFaultText = text;
   showModal(`
     <div class="modal-hd"><h3>${titleMap[eventKind] || '📲 إشعار واتساب للعُهد'}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
-    <div style="background:#f8faf9;border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;white-space:pre-line;line-height:1.8">${esc(text)}</div>
+    ${!isLiveHttpLink ? `
+      <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12px;color:#92400e">
+        <div style="font-weight:900;margin-bottom:5px">⚠️ تنبيه: أنت تفتح النسخة المحلية — ليظهر اللينك قابلاً للضغط باللون الأزرق في واتساب:</div>
+        <div style="margin-bottom:6px">افتح النظام من رابط الإنترنت (GitHub Pages) أو الصق رابط الموقع هنا مرة واحدة (يبدأ بـ <code dir="ltr">https://</code>):</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="wa-quick-site-url" dir="ltr" style="margin:0;flex:1;min-width:180px;background:#fff" placeholder="https://username.github.io/Ruya-Club/">
+          <button type="button" class="btn btn-sm btn-teal" onclick="saveQuickSiteUrlForWA('${esc(c.id)}','${esc(eventKind)}')">💾 حفظ وتحديث اللينك</button>
+        </div>
+      </div>
+    ` : ''}
+    <div style="background:#f8faf9;border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;white-space:pre-line;line-height:1.8;word-break:break-word">${esc(text)}</div>
     ${recs.length ? `
       <div style="font-size:12px;font-weight:900;color:var(--p);margin-bottom:8px">${esc(hint)}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -12619,7 +12736,8 @@ function renderCustodyStepperHtml(c) {
 }
 
 function refreshAfterCustodyChange() {
-  if (CURRENT_APP === 'custody') renderCustody();
+  if (CURRENT_APP === 'approvals') renderApprovals();
+  else if (CURRENT_APP === 'custody') renderCustody();
   else if (CURRENT_APP === 'rm_tasks') renderRMTasks();
   else if (CURRENT_APP === 'workorders') renderWorkOrders();
 }
@@ -12681,6 +12799,7 @@ function renderCustody() {
 
   document.getElementById('ws-shell').innerHTML = `
     ${shellHdr('💵 العُهد المالية — الاعتماد المزدوج والصرف والتسوية مع RM/CMR', `
+      ${canAppr ? `<button class="btn btn-teal" onclick="openApp('approvals')">✅ مركز الاعتمادات</button>` : ''}
       ${!isViewer ? `<button class="btn btn-grn" onclick="openCustodyRequestModal()">+ طلب عهدة جديدة</button>` : ''}
       ${canExcelExport(CURRENT_USER) ? `<button class="btn btn-out" onclick="downloadTemplateExcel('custody')">📥 تصدير Excel</button>` : ''}
       ${canExcelImport(CURRENT_USER) ? `<button class="btn btn-teal" onclick="openImportModal('custody')">📤 استيراد Excel</button>` : ''}
@@ -12699,7 +12818,7 @@ function renderCustody() {
 
     <div class="card">
       <div class="tabs">
-        ${myActionCnt > 0 ? `<button class="tab-btn ${custTab==='my_action'?'act':''}" onclick="custTab='my_action';renderCustody()" style="${custTab==='my_action'?'':'background:#fef2f2;color:#b91c1c;border-color:#fecaca'}">📌 تحتاج إجراء مني (${myActionCnt})</button>` : ''}
+        ${myActionCnt > 0 ? `<button class="tab-btn ${custTab==='my_action'?'act':''}" onclick="custTab='my_action';renderCustody()" style="${custTab==='my_action'?'':'background:#fef2f2;color:#b91c1c;border-color:#fecaca'}">${canAppr ? '✅ الاعتمادات المطلوبة مني' : '📌 تحتاج إجراء مني'} (${myActionCnt})</button>` : ''}
         <button class="tab-btn ${custTab==='all'?'act':''}" onclick="custTab='all';renderCustody()">الكل (${allVisible.length})</button>
         <button class="tab-btn ${custTab==='pending_approval'?'act':''}" onclick="custTab='pending_approval';renderCustody()">⏳ بانتظار الموافقات (${cPendingAppr})</button>
         <button class="tab-btn ${custTab==='approved'?'act':''}" onclick="custTab='approved';renderCustody()">✅ اتوافقت للصرف (${cApproved})</button>
@@ -13728,6 +13847,150 @@ function deleteCustodyRecord(idx) {
 function openCustodyModal(idx) {
   if (idx === undefined) return openCustodyRequestModal();
   return openCustodySettlementModal(idx);
+}
+
+// =========================================================================
+// 13C. APP: مركز الاعتمادات (تابة مستقلة للمديرين لاعتماد/تعليق/رفض العُهد بدون الحاجة للينك)
+// =========================================================================
+let apprTab = 'my_queue';
+
+function getPendingApprovalsBadgeCount(u) {
+  if (!u || u.active === false || !canApproveCustody(u) || !canAccess('custody')) return 0;
+  const isAdm = isPrimaryAdmin(u);
+  const canM = canApproveCustodyMaint(u);
+  const canA = canApproveCustodyAcct(u);
+  return (DB.custodies || []).filter(c => {
+    const st = getCustodyStage(c);
+    if (st !== 'pending_approval') return false;
+    const ap = getCustodyApprovals(c);
+    if (isAdm) return !ap.bothDone;
+    if (!ap.maint.approved && canM) return true;
+    if (ap.maint.approved && !ap.acct.approved && canA) return true;
+    return false;
+  }).length;
+}
+
+function renderApprovals() {
+  if (!canAccess('approvals')) {
+    toast('⛔ شاشة الاعتمادات متاحة للمديرين المخولين بالاعتماد فقط', false);
+    openHome();
+    return;
+  }
+  const isAdm = isPrimaryAdmin(CURRENT_USER);
+  const canM = canApproveCustodyMaint(CURRENT_USER);
+  const canA = canApproveCustodyAcct(CURRENT_USER);
+  const myUn = String(CURRENT_USER?.username || '').trim().toLowerCase();
+
+  const allC = (DB.custodies || []).map((c, idx) => ({ c, idx }));
+  const myQueue = allC.filter(({ c }) => {
+    if (getCustodyStage(c) !== 'pending_approval') return false;
+    const ap = getCustodyApprovals(c);
+    if (isAdm) return !ap.bothDone;
+    if (!ap.maint.approved && canM) return true;
+    if (ap.maint.approved && !ap.acct.approved && canA) return true;
+    return false;
+  }).reverse();
+
+  const waitingOther = allC.filter(({ c }) => {
+    if (getCustodyStage(c) !== 'pending_approval') return false;
+    const ap = getCustodyApprovals(c);
+    if (isAdm) return false;
+    const inMine = (!ap.maint.approved && canM) || (ap.maint.approved && !ap.acct.approved && canA);
+    return !inMine;
+  }).reverse();
+
+  const heldList = allC.filter(({ c }) => getCustodyStage(c) === 'on_hold').reverse();
+
+  const myHistory = allC.filter(({ c }) => {
+    const st = getCustodyStage(c);
+    const ap = getCustodyApprovals(c);
+    if (isAdm) return ['approved', 'disbursed', 'received', 'settlement_pending', 'verified_settled', 'rejected'].includes(st);
+    const didMaint = ap.maint.approved && String(ap.maint.username || '').toLowerCase() === myUn;
+    const didAcct  = ap.acct.approved  && String(ap.acct.username  || '').toLowerCase() === myUn;
+    const didRej   = st === 'rejected' && String(c.rejectedBy || '') === String(CURRENT_USER?.name || '');
+    return didMaint || didAcct || didRej;
+  }).reverse();
+
+  const curList = apprTab === 'on_hold' ? heldList : (apprTab === 'waiting_other' ? waitingOther : (apprTab === 'history' ? myHistory : myQueue));
+  const roleDesc = isAdm
+    ? '🛡️ متابعة جميع العُهد بانتظار الاعتماد (الصيانة والحسابات) — مع إمكانية المراجعة أو فتح «التفاصيل» لخيارات الطوارئ.'
+    : (canM && !canA
+      ? '🔧 دورك: الاعتماد الأول (مدير الصيانة) — كل عهدة جديدة تظهر لك هنا فوراً للموافقة أو التعليق أو الرفض، وبعد موافقتك تنتقل لمدير الحسابات.'
+      : (canA && !canM
+        ? '✅ دورك: الاعتماد الثاني (مدير الحسابات) — تظهر هنا العُهد التي اعتمدها مدير الصيانة أولاً للموافقة أو التعليق أو الرفض قبل الصرف.'
+        : '✅ لديك صلاحية اعتماد العُهد — راجع الطلبات واتخذ قرارك مباشرة من هنا.'));
+
+  document.getElementById('ws-shell').innerHTML = `
+    ${shellHdr('✅ مركز الاعتمادات — مراجعة واعتماد العُهد', `
+      <button class="btn btn-out" onclick="openApp('custody')">💵 شاشة العُهد الكاملة</button>
+    `)}
+
+    <div style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:11px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;color:#115e59;font-weight:800">${roleDesc}</div>
+
+    <div class="kpi-strip">
+      <div class="kpi-box k-amb" style="cursor:pointer" onclick="apprTab='my_queue';renderApprovals()"><small>⏳ بانتظار قراري الآن</small><b>${myQueue.length}</b></div>
+      <div class="kpi-box k-pur" style="cursor:pointer" onclick="apprTab='on_hold';renderApprovals()"><small>⏸️ معلّقة مؤقتاً</small><b>${heldList.length}</b></div>
+      ${!isAdm ? `<div class="kpi-box k-blu" style="cursor:pointer" onclick="apprTab='waiting_other';renderApprovals()"><small>🕒 بانتظار مرحلة أخرى</small><b>${waitingOther.length}</b></div>` : ''}
+      <div class="kpi-box k-grn" style="cursor:pointer" onclick="apprTab='history';renderApprovals()"><small>📜 سجل القرارات السابقة</small><b>${myHistory.length}</b></div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn ${apprTab==='my_queue'?'act':''}" onclick="apprTab='my_queue';renderApprovals()">⏳ بانتظار قراري الآن (${myQueue.length})</button>
+        <button class="tab-btn ${apprTab==='on_hold'?'act':''}" onclick="apprTab='on_hold';renderApprovals()">⏸️ معلّقة مؤقتاً (${heldList.length})</button>
+        ${!isAdm ? `<button class="tab-btn ${apprTab==='waiting_other'?'act':''}" onclick="apprTab='waiting_other';renderApprovals()">🕒 بانتظار مرحلة أخرى (${waitingOther.length})</button>` : ''}
+        <button class="tab-btn ${apprTab==='history'?'act':''}" onclick="apprTab='history';renderApprovals()">📜 قراراتي السابقة (${myHistory.length})</button>
+      </div>
+
+      <div id="appr-cards-wrap">
+        ${curList.map(({ c, idx }) => {
+          const st = getCustodyStage(c);
+          const ap = getCustodyApprovals(c);
+          const mySide = (!ap.maint.approved && canM) ? 'maint' : ((ap.maint.approved && !ap.acct.approved && canA) ? 'acct' : '');
+          const linkedWO = findLinkedWOForCustody(c);
+          const woShowId = linkedWO ? linkedWO.id : (c.woId || '');
+          const cardCls = st === 'on_hold' ? 'parts' : (st === 'rejected' ? 'urg' : (['approved','disbursed','received','settlement_pending','verified_settled'].includes(st) ? 'done' : ''));
+          return `<div class="wo-card ${cardCls}" style="padding:13px 15px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="badge b-odo" style="font-size:12.5px" dir="ltr">${esc(c.id)}</span>
+                <b style="font-size:14.5px;color:var(--p)">👤 ${esc(c.holder)}</b>
+                ${c.dept ? `<span class="badge b-inf">${esc(c.dept)}</span>` : ''}
+                ${woShowId ? `<span class="badge b-pur" dir="ltr">🔧 ${esc(woShowId)}</span>` : ''}
+              </div>
+              ${custodyStageBadge(c)}
+            </div>
+
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:5px">📝 ${esc(c.reason || '—')}</div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:6px 0;padding:8px 10px;background:#f8faf9;border:1px solid var(--bdr);border-radius:9px">
+              <div>💰 المبلغ المطلوب: <b style="color:var(--p);font-size:14px">${fmtMoney(c.amount)}</b></div>
+              <div>📅 تاريخ الطلب: <b>${esc(c.issueDate || '—')}</b></div>
+            </div>
+
+            ${st !== 'rejected' ? renderDualApprovalPills(c) : ''}
+            ${renderCustodyStepperHtml(c)}
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr)">
+              ${st === 'pending_approval' && mySide && !isAdm ? `
+                <button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'${mySide}')">✅ مراجعة وموافقة</button>
+                <button class="btn btn-sm btn-amb" onclick="openCustodyHoldModal(${idx})">⏸️ تعليق مؤقت</button>
+                <button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>
+              ` : ''}
+              ${st === 'pending_approval' && !mySide && !isAdm ? `<span class="badge b-warn">⏳ بانتظار اعتماد الصيانة أولاً</span>` : ''}
+              ${st === 'on_hold' ? `
+                <button class="btn btn-sm btn-grn" onclick="resumeCustodyFromHold(${idx})">▶️ فك التعليق وإعادة للمراجعة</button>
+                <button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>
+              ` : ''}
+              ${canStepBackCustody(c, CURRENT_USER) ? `<button class="btn btn-sm btn-amb" onclick="openCustodyStepBackModal(${idx})">↩️ رجوع خطوة</button>` : ''}
+              <button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${idx})">👁️ التفاصيل والسجل (${(c.history || []).length})</button>
+              ${st === 'pending_approval' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','${ap.maint.approved ? 'maint_approved' : 'request'}')">📲 واتساب باللينك</button>` : ''}
+              ${st === 'approved' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','approved')">📲 واتساب للحسابات</button>` : ''}
+            </div>
+          </div>`;
+        }).join('') || `<div style="text-align:center;color:var(--muted);padding:34px 12px"><div style="font-size:34px;margin-bottom:6px">✅</div><div style="font-weight:800">لا توجد طلبات عُهد في هذا القسم حالياً</div></div>`}
+      </div>
+    </div>
+  `;
 }
 
 
@@ -15227,6 +15490,7 @@ function renderSettings() {
         <div class="card" style="margin:0;background:#f8faf9">
           <div class="card-hd">الهوية واللوجو والخلفية وأرقام واتساب البلاغات</div>
           <label>اسم النظام في الشريط العلوي</label><input id="br-nm" value="${esc(CFG.clubName)}">
+          <label>🌐 رابط الموقع الرسمي على الإنترنت (لروابط واتساب القابلة للضغط وملصقات QR)</label><input id="br-site-url" dir="ltr" value="${esc(CFG.siteUrl || ((location.protocol==='https:'||location.protocol==='http:') ? (location.origin+location.pathname) : ''))}" placeholder="مثال: https://username.github.io/Ruya-Club/">
 
           <div style="margin:8px 0 10px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--bdr)">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
@@ -15645,6 +15909,9 @@ function removeBrandCustodyWARow(idx) {
 function saveBrandIdentitySettings() {
   if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
   CFG.clubName = document.getElementById('br-nm')?.value.trim() || 'إدارة الصيانة';
+  const su = (document.getElementById('br-site-url')?.value || '').trim();
+  if (su && /^https?:\/\//i.test(su)) CFG.siteUrl = su.split('?')[0].split('#')[0];
+  else if (!su) CFG.siteUrl = '';
   const validRows = (window._brandWARows || []).filter(r => formatWAPhone(r.rawPhone));
   CFG.whatsapp = serializeWARecipients(validRows);
   const s1 = (window._brandCWAStage1 || []).filter(r => formatWAPhone(r.rawPhone));
@@ -15951,7 +16218,7 @@ function openUserModal(idx) {
       </div>` : ''}
       <label style="margin-top:4px">التطبيقات والأيقونات التي تُفتح لهذا المستخدم داخل النظام:</label>
       <div class="apps-perm-grid">
-        ${APPS.filter(a=>a.id!=='activity_monitor').map(a=>`<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px"><input type="checkbox" name="us-app" value="${a.id}" style="width:auto;margin:0" ${allowed.includes(a.id)||isAdmin?'checked':''} ${isAdmin?'disabled':''}>${a.id==='lists_mgr'?'القوائم المنسدلة (وجدول الفحص)':a.name}</label>`).join('')}
+        ${APPS.filter(a=>a.id!=='activity_monitor'&&a.id!=='approvals').map(a=>`<label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:12px"><input type="checkbox" name="us-app" value="${a.id}" style="width:auto;margin:0" ${allowed.includes(a.id)||isAdmin?'checked':''} ${isAdmin?'disabled':''}>${a.id==='lists_mgr'?'القوائم المنسدلة (وجدول الفحص)':a.name}</label>`).join('')}
       </div>
     </div>
     <div id="us-reqonly-note" class="${curMode==='request_only'?'':'hidden'}" style="padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:#92400e;font-size:12px;font-weight:700;margin-bottom:12px">
