@@ -1218,6 +1218,9 @@ body.force-mobile .stock-pick-row{grid-template-columns:1fr}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
       <span class="tb-badge hidden" id="tasks-cnt">0</span>
     </button>
+    <button class="tb-icon" id="tb-push-btn" onclick="toggleMobileNotifications()" title="تفعيل إشعارات الموبايل والصوت">
+      <span id="tb-push-ico" style="font-size:16px;line-height:1">🔕</span>
+    </button>
     <button class="tb-icon" onclick="toggleNotifPanel()" title="الإشعارات">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       <span class="tb-badge hidden" id="notif-cnt">0</span>
@@ -1359,6 +1362,9 @@ const DEFAULT_CONFIG = {
   customBg: false,
   whatsapp: '201000000000',
   custodyWhatsapp: '',
+  custodyWAStage1: '',
+  custodyWAStage2: '',
+  custodyWAStage3: '',
   backendMode: 'local',
   backendUrl: '',
   roleLabels: {manager:'مدير الصيانة', supervisor:'مشرف صيانة', tech:'فني صيانة', staff:'موظف', viewer:'إدارة عليا'},
@@ -1659,8 +1665,10 @@ function cloudWatchCollection(k){
       if(!v||v.rev<=(cloudRev[k]||0))return;
       if(!safeRefresh()||cloudJSON(DB[k])!==cloudDesired[k]){cloudStatus('تحديث جديد على السيرفر؛ اسحب التحديثات بعد الحفظ',true);return;}
       try{
+        const _prevCol=DB[k];
         DB[k]=JSON.parse(v.json);cloudRev[k]=v.rev;cloudDesired[k]=v.json;
         if(k==='invTxns')invalidateStockCache();
+        if(typeof checkLiveBrowserNotifications==='function')checkLiveBrowserNotifications(k,_prevCol,DB[k]);
         cloudStatus('Firebase: تم التحديث');scheduleCloudRefresh();
       }catch(e){cloudStatus('تعذر تحديث '+k,true);}
     };
@@ -1720,7 +1728,7 @@ function canManageSettings(u){if(!u||u.active===false)return false;if(isPrimaryA
 function canManageLists(u){if(!u||u.active===false)return false;if(isPrimaryAdmin(u))return true;if(canManageSettings(u))return true;if(u.role==='viewer')return false;return canAccessSystem(u)&&getUserAllowedApps(u).includes('lists_mgr');}
 function canManageInspSchedule(u){return canManageLists(u);}
 function cloudCan(k,w=false){if(!cloudProfile||cloudProfile.active!==true)return false;if(!canAccessSystem(cloudProfile))return false;if(k==='notifications')return false;if(isPrimaryAdmin(cloudProfile))return true;if(w&&cloudProfile.role==='viewer')return false;if(w&&cloudProfile.role==='staff'&&k==='workOrders')return false;if(k==='lists'&&!w)return true;return COLLECTION_PERMISSIONS[k]?.[w?'w':'r'].some(a=>cloudProfile.apps?.[a]===true)||false;}
-function cloudConfig(){const c={};for(const k of ['clubName','logo','customLogo','bgImage','customBg','whatsapp','custodyWhatsapp','roleLabels','roleDefaults','pageControls','stockMinLevels'])c[k]=CFG[k];return c;}
+function cloudConfig(){const c={};for(const k of ['clubName','logo','customLogo','bgImage','customBg','whatsapp','custodyWhatsapp','custodyWAStage1','custodyWAStage2','custodyWAStage3','roleLabels','roleDefaults','pageControls','stockMinLevels'])c[k]=CFG[k];return c;}
 function cloudReset(){if(typeof cloudAdminVault!=='undefined'){cloudAdminVault={};cloudTrashMap={};_vaultLoaded=false;_trashLoaded=false;_vaultRevealed={};}DB=cloudClone(SEED_DB);CFG=cloudClone(DEFAULT_CONFIG);CFG.users=[];CFG.backendMode='firebase';CFG.backendUrl=CLOUD_CONFIG.databaseURL;invalidateStockCache();}
 async function fetchCloudPublicMeta(){if(!cloudDB)return;try{const m=(await cloudDB.ref('publicMeta').once('value')).val();if(!m)return;for(const k of ['types','depts','locations'])if(Array.isArray(m.lists?.[k]))DB.lists[k]=m.lists[k];if(Array.isArray(m.assets))DB.assets=m.assets;if(typeof m.enabled==='boolean')CFG.pageControls.enablePublicFault=m.enabled;applyVisuals();}catch(e){}}
 async function publishCloudPublicMeta(){if(!canManageSettings(cloudProfile))return;const m={enabled:CFG.pageControls.enablePublicFault!==false,lists:Object.fromEntries(['types','depts','locations'].map(k=>[k,Array.isArray(DB.lists[k])?DB.lists[k].map(String):[]])),assets:(DB.assets||[]).map(a=>({id:String(a.id||''),name:String(a.name||'')}))};await cloudDB.ref('publicMeta').set(m);}
@@ -1766,12 +1774,12 @@ async function cloudLoadUser(user){
  cloudNotices().catch(()=>cloudStatus('تعذر تحميل الإشعارات',true));
  document.getElementById('l-pass').value='';setLoginBusy(false,'');
  document.getElementById('entry-screen').classList.add('hidden');document.getElementById('top-bar').classList.remove('hidden');document.getElementById('tb-user-name').textContent=p.name;document.getElementById('tb-avatar').textContent=(p.name||'م').trim().slice(0,1);
- applyVisuals();cloudStatus('Firebase متصل');updateNotifBadge();
+ applyVisuals();cloudStatus('Firebase متصل');updateNotifBadge();if(typeof updateMobileNotifBtn==='function')updateMobileNotifBtn();
  startCloudPresence();
  startCloudMonitorWatch();
  startWODraftsWatch();
  routeAfterCloudLogin();
- profileRef=cloudDB.ref('members/'+user.uid);profileRef.on('value',s=>{const x=s.val();if(!x||x.active!==true||x.mustChange===true||x.role!==cloudProfile?.role||cloudJSON(x.apps||{})!==cloudJSON(cloudProfile?.apps||{})||getUserAccessMode(x)!==getUserAccessMode(cloudProfile)||!!x.canAssignTasks!==!!cloudProfile?.canAssignTasks||!!x.canViewAllTasks!==!!cloudProfile?.canViewAllTasks||!!x.canViewActivityLog!==!!cloudProfile?.canViewActivityLog||!!x.canExcelIO!==!!cloudProfile?.canExcelIO||!!x.canExcelExport!==!!cloudProfile?.canExcelExport||!!x.canExcelImport!==!!cloudProfile?.canExcelImport){cloudAuth.signOut();}});
+ profileRef=cloudDB.ref('members/'+user.uid);profileRef.on('value',s=>{const x=s.val();if(!x||x.active!==true||x.mustChange===true||x.role!==cloudProfile?.role||cloudJSON(x.apps||{})!==cloudJSON(cloudProfile?.apps||{})||getUserAccessMode(x)!==getUserAccessMode(cloudProfile)||!!x.canAssignTasks!==!!cloudProfile?.canAssignTasks||!!x.canViewAllTasks!==!!cloudProfile?.canViewAllTasks||!!x.canViewActivityLog!==!!cloudProfile?.canViewActivityLog||!!x.canExcelIO!==!!cloudProfile?.canExcelIO||!!x.canExcelExport!==!!cloudProfile?.canExcelExport||!!x.canExcelImport!==!!cloudProfile?.canExcelImport||!!x.canApproveCustodyMaint!==!!cloudProfile?.canApproveCustodyMaint||!!x.canApproveCustodyAcct!==!!cloudProfile?.canApproveCustodyAcct||!!x.canApproveCustody!==!!cloudProfile?.canApproveCustody||!!x.canFinanceCustody!==!!cloudProfile?.canFinanceCustody){cloudAuth.signOut();}});
  if(['manager','supervisor'].includes(p.role)){syncAssignmentIndex(DB.workOrders);cloudWatch();}
  watchOwnPortalRequests();
  logCloudActivity({action:'login', section:'auth', sectionLabel:'تسجيل الدخول', summary:`سجّل الدخول إلى النظام (${getDeviceLabel()})`, details:`الدور: ${CFG.roleLabels?.[p.role]||p.role}`});
@@ -2091,13 +2099,13 @@ async function confirmDeleteCloudUser(uid){
   toast('تعذر الحذف النهائي: '+(e?.message||e)+' — تأكد من نشر قواعد Firebase المحدثة',false);
  }
 }
-async function cloudImportBackup(file){if(!isPrimaryAdmin(cloudProfile)&&!(canManageSettings(cloudProfile)&&canExcelImport(cloudProfile)))return toast('⛔ غير مصرح باستيراد النسخة الاحتياطية',false);if(!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','custodyWhatsapp','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
+async function cloudImportBackup(file){if(!isPrimaryAdmin(cloudProfile)&&!(canManageSettings(cloudProfile)&&canExcelImport(cloudProfile)))return toast('⛔ غير مصرح باستيراد النسخة الاحتياطية',false);if(!file)return;try{const item=JSON.parse(await file.text());if(!item.db||!item.cfg)throw Error('الملف ليس نسخة احتياطية من رؤية');if(!confirm('استيراد بيانات التشغيل إلى Firebase؟ لن يتم نقل كلمات المرور.'))return;for(const k of Object.keys(SEED_DB)){if(k==='notifications')continue;if(Object.hasOwn(item.db,k)){const v=item.db[k];if(Array.isArray(SEED_DB[k])?!Array.isArray(v):!v||Array.isArray(v)||typeof v!=='object')throw Error('شكل البيانات غير صحيح: '+k);DB[k]=v;}}for(const k of ['clubName','customLogo','customBg','logo','bgImage','whatsapp','custodyWhatsapp','custodyWAStage1','custodyWAStage2','custodyWAStage3','roleLabels','roleDefaults','pageControls'])if(Object.hasOwn(item.cfg,k))CFG[k]=item.cfg[k];const ok=await saveAll();if(!ok||cloudBlocked)throw Error('لم يكتمل الحفظ');logCloudActivity({action:'import', section:'backup', sectionLabel:'النسخ الاحتياطي', summary:'استورد نسخة احتياطية JSON إلى Firebase', details:'اسم الملف: '+String(file.name||'backup.json').slice(0,120)});applyVisuals();openHome();toast('تم نقل البيانات؛ أضف المستخدمين بكلمات مرور جديدة.');}catch(e){toast('تعذر الاستيراد: '+e.message,false);}}
 
 
 
 let ownPortalRequests=[],portalWatchRefs=[],portalBusy=false;
 function unwatchPortal(){for(const f of portalWatchRefs.splice(0))f();ownPortalRequests=[];}
-function routeAfterCloudLogin(){if(PENDING_QR_ASSET){const ast=PENDING_QR_ASSET;PENDING_QR_ASSET='';if(canAccessRequestPortal(CURRENT_USER)){openFaultPortal('new',ast);return;}if(canAccess('newreport')){_preNewReportAsset=ast;openApp('newreport');return;}}const mode=getUserAccessMode(CURRENT_USER);if(mode==='both')openPortalChoice();else if(mode==='request_only')openFaultPortal('new');else openHome();}
+function routeAfterCloudLogin(){if(PENDING_CUSTODY_LINK){const cid=PENDING_CUSTODY_LINK;PENDING_CUSTODY_LINK='';try{const u=new URL(location.href);if(u.searchParams.has('custody')){u.searchParams.delete('custody');history.replaceState(null,'',u.pathname+u.search+u.hash);}}catch(_e){}if(typeof openCustodyFromDeepLink==='function'){openCustodyFromDeepLink(cid);return;}}if(PENDING_QR_ASSET){const ast=PENDING_QR_ASSET;PENDING_QR_ASSET='';if(canAccessRequestPortal(CURRENT_USER)){openFaultPortal('new',ast);return;}if(canAccess('newreport')){_preNewReportAsset=ast;openApp('newreport');return;}}const mode=getUserAccessMode(CURRENT_USER);if(mode==='both')openPortalChoice();else if(mode==='request_only')openFaultPortal('new');else openHome();}
 function refreshCloudView(){if(!CURRENT_USER||!safeRefresh())return;if(CURRENT_APP==='choice')openPortalChoice();else if(CURRENT_APP==='fault_portal')renderFaultPortal();else if(CURRENT_APP==='home')openHome();else openApp(CURRENT_APP);}
 async function loadOwnPortalRequests(){if(!cloudAuth?.currentUser)return;try{const s=(await cloudDB.ref('portalRequests/'+cloudAuth.currentUser.uid).once('value')).val()||{};ownPortalRequests=Object.values(s);if(!canAccessSystem(CURRENT_USER))DB.workOrders=ownPortalRequests.slice();}catch(e){cloudStatus('تعذر تحميل طلباتي',true);}}
 function watchOwnPortalRequests(){for(const f of portalWatchRefs.splice(0))f();if(!CURRENT_USER)return;const ref=cloudDB.ref('portalRequests/'+cloudAuth.currentUser.uid);let first=true;const cb=s=>{if(first){first=false;return;}ownPortalRequests=Object.values(s.val()||{});if(!canAccessSystem(CURRENT_USER))DB.workOrders=ownPortalRequests.slice();if(CURRENT_APP==='fault_portal'&&safeRefresh())renderFaultPortal();};ref.on('value',cb);portalWatchRefs.push(()=>ref.off('value',cb));}
@@ -3102,8 +3110,20 @@ function isWOInProgress(w) { return w && (w.status === 'تم البدء' || w.st
 function isWOOpen(w) { return w && !isWODone(w) && !isWORejected(w); }
 function isCMROrder(w) { return !!(w && /^CMR-/i.test(String(w.id||'').trim())); }
 function isPureRMReport(w) { return !!(w && /^RM-/i.test(String(w.id||'').trim())); }
-function isRMOrder(w) { if (!w) return false; if (isCMROrder(w)) return false; return /^RM-/i.test(String(w.id||'').trim()) || !!(w.assignedTo||'').trim(); }
+function isRMOrder(w) {
+  if (!w) return false;
+  if (isCMROrder(w)) return false;
+  if (isPureRMReport(w)) return true;
+  // Legacy numeric orders (e.g. #2727) that are already completed or rejected belong in CMR/Archive, NOT active RM!
+  return !!(w.assignedTo||'').trim() && !isWODone(w) && !isWORejected(w);
+}
 function isRMTrackable(w) { return !!(w && (isRMOrder(w) || /^RM-/i.test(String(w.reportId||'').trim()))); }
+function partsSourceBadge(w) {
+  const ps = w?.partsSource;
+  if (ps === 'external') return '<span class="badge b-warn">💵 قطع غيار خارجية (عهدة)</span>';
+  if (ps === 'internal') return '<span class="badge b-pur">📦 قطع غيار داخلية (مخزن)</span>';
+  return '';
+}
 function materialSourceBadge(w) {
   const ms = w?.materialSource;
   if (ms === 'purchase') return '<span class="badge b-inf">🛒 مشتريات خارجية</span>';
@@ -3351,7 +3371,7 @@ function getTechMetrics(techName) {
 }
 function noticeTarget(n){return String(n||'admin').normalize('NFKC').trim().toLowerCase().replace(/^[\p{M}\s]+/u,'').replace(/[.#$\[\]\/]/g,'_');}
 let noticeRefs=[];function unwatchNotices(){for(const f of noticeRefs.splice(0))f();}
-async function cloudNotices(){if(!CURRENT_USER)return;unwatchNotices();const uid=cloudAuth.currentUser.uid, targets=new Set([noticeTarget(CURRENT_USER.username),'all']);if(CURRENT_USER.role==='manager')targets.add('admin');const read=(await cloudDB.ref('noticeReads/'+uid).once('value')).val()||{}, buckets={};for(const t of targets){const ref=cloudDB.ref('notices/'+t);const cb=s=>{buckets[t]=s.val()||{};DB.notifications=Object.values(buckets).flatMap(o=>Object.entries(o).map(([id,n])=>({...n,id,read:read[id]===true}))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));updateNotifBadge();};ref.on('value',cb);noticeRefs.push(()=>ref.off('value',cb));}}
+async function cloudNotices(){if(!CURRENT_USER)return;unwatchNotices();const uid=cloudAuth.currentUser.uid, targets=new Set([noticeTarget(CURRENT_USER.username),'all']);if(CURRENT_USER.role==='manager')targets.add('admin');const read=(await cloudDB.ref('noticeReads/'+uid).once('value')).val()||{}, buckets={}, readyBuckets={};const startTs=Date.now();for(const t of targets){const ref=cloudDB.ref('notices/'+t);const cb=s=>{const val=s.val()||{};if(readyBuckets[t]){Object.entries(val).forEach(([id,n])=>{if(!buckets[t]?.[id]&&n&&!read[id]&&n.fromUid!==uid&&(n.createdAt||0)>=startTs-5000){fireLiveMobileNotif('🔔 إشعار جديد — نادي رؤية',n.text||'',{dedupeKey:'ntc-'+id,tag:'ntc-'+id,onClick:()=>{if(n.woId&&/^CUST-/i.test(n.woId))openCustodyFromDeepLink(n.woId);else toggleNotifPanel();}});}});}else{readyBuckets[t]=true;}buckets[t]=val;DB.notifications=Object.values(buckets).flatMap(o=>Object.entries(o).map(([id,n])=>({...n,id,read:read[id]===true}))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));updateNotifBadge();};ref.on('value',cb);noticeRefs.push(()=>ref.off('value',cb));}}
 async function markCloudNoticesRead(){if(!cloudAuth?.currentUser)return;try{const u={};(DB.notifications||[]).forEach(n=>{if(n.id)u[n.id]=true;n.read=true;});if(Object.keys(u).length)await cloudDB.ref('noticeReads/'+cloudAuth.currentUser.uid).update(u);updateNotifBadge();document.getElementById('notif-pop').classList.add('hidden');}catch(e){toast('تعذر تحديث الإشعارات',false);}}
 function pushNotif(toU,text,woId=''){if(!cloudAuth?.currentUser||!cloudReady)return;const to=noticeTarget(toU),ref=cloudDB.ref('notices/'+to).push();const n={to,from:CURRENT_USER.name,fromUid:cloudAuth.currentUser.uid,text:String(text),woId:String(woId||''),time:new Date().toLocaleString('ar-EG'),createdAt:Date.now(),read:false};ref.set(n).catch(()=>cloudStatus('تعذر إرسال الإشعار',true));}
 
@@ -3361,6 +3381,172 @@ function updateNotifBadge() {
   const el = document.getElementById('notif-cnt');
   if (el) { el.textContent = unread; el.classList.toggle('hidden', unread===0); }
   if (typeof updateMyTasksBadge === 'function') updateMyTasksBadge();
+}
+
+// =========================================================================
+// LIVE MOBILE BROWSER NOTIFICATIONS + WEB AUDIO CHIME (100% FREE / NO SERVER)
+// =========================================================================
+const _liveNotifiedKeys = new Set();
+
+function isMobileNotifEnabled() {
+  try { return localStorage.getItem('ruya_web_notif') === '1'; } catch (_e) { return false; }
+}
+
+function updateMobileNotifBtn() {
+  const btn = document.getElementById('tb-push-btn');
+  const ico = document.getElementById('tb-push-ico');
+  if (!btn || !ico) return;
+  const granted = (typeof Notification !== 'undefined' && Notification.permission === 'granted');
+  const on = isMobileNotifEnabled() && (granted || typeof Notification === 'undefined');
+  ico.textContent = on ? '🔔' : '🔕';
+  btn.title = on ? 'إشعارات الموبايل والصوت مفعّلة (اضغط للإيقاف)' : 'تفعيل إشعارات الموبايل والصوت';
+  btn.style.background = on ? 'rgba(16,185,129,.25)' : '';
+  btn.style.borderColor = on ? 'rgba(16,185,129,.55)' : '';
+}
+
+function playNotifChime() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    [[880, 0, 0.12], [1174.66, 0.13, 0.18]].forEach(([freq, delay, dur]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(0.001, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.14, now + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + delay); osc.stop(now + delay + dur + 0.02);
+    });
+    setTimeout(() => ctx.close().catch(() => {}), 500);
+  } catch (_e) {}
+}
+
+function fireLiveMobileNotif(title, body, opts = {}) {
+  const key = opts.dedupeKey || (title + '|' + body);
+  if (_liveNotifiedKeys.has(key)) return;
+  _liveNotifiedKeys.add(key);
+  if (_liveNotifiedKeys.size > 200) {
+    const first = _liveNotifiedKeys.values().next().value;
+    if (first) _liveNotifiedKeys.delete(first);
+  }
+  if (!isMobileNotifEnabled()) return;
+  playNotifChime();
+  toast(`${title}: ${body}`);
+  try {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      const n = new Notification(title, {
+        body: String(body || '').slice(0, 180),
+        icon: (CFG && CFG.logo) ? CFG.logo : undefined,
+        tag: opts.tag || key,
+        dir: 'rtl',
+        lang: 'ar'
+      });
+      n.onclick = () => {
+        try { window.focus(); } catch (_e) {}
+        if (typeof opts.onClick === 'function') opts.onClick();
+        n.close();
+      };
+    }
+  } catch (_e) {}
+}
+
+async function toggleMobileNotifications() {
+  if (isMobileNotifEnabled()) {
+    try { localStorage.setItem('ruya_web_notif', '0'); } catch (_e) {}
+    updateMobileNotifBtn();
+    toast('🔕 تم إيقاف إشعارات المتصفح والصوت على هذا الجهاز');
+    return;
+  }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+
+  if (typeof Notification === 'undefined') {
+    try { localStorage.setItem('ruya_web_notif', '1'); } catch (_e) {}
+    updateMobileNotifBtn();
+    playNotifChime();
+    if (isIOS && !isStandalone) {
+      toast('🔔 تم تفعيل التنبيه الصوتي! وعلى iPhone لإشعارات الشاشة: اضغط «مشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية»');
+    } else {
+      toast('🔔 تم تفعيل التنبيه الصوتي والإشعارات الفورية داخل المتصفح');
+    }
+    return;
+  }
+  try {
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (perm === 'granted') {
+      try { localStorage.setItem('ruya_web_notif', '1'); } catch (_e) {}
+      updateMobileNotifBtn();
+      fireLiveMobileNotif('✅ تم تفعيل إشعارات نادي رؤية', 'ستصلك التنبيهات الصوتية وإشعارات الموبايل فورياً عند البلاغات أو العُهد.', { dedupeKey: 'notif-test-' + Date.now() });
+    } else if (perm === 'denied') {
+      toast('⛔ تم رفض إذن الإشعارات من المتصفح — اسمح بالإشعارات من إعدادات الموقع في المتصفح ثم أعد المحاولة', false);
+    } else {
+      toast('ℹ️ لم يتم قبول إذن الإشعارات بعد');
+    }
+  } catch (_e) {
+    try { localStorage.setItem('ruya_web_notif', '1'); } catch (__e) {}
+    updateMobileNotifBtn();
+    playNotifChime();
+    toast('🔔 تم تفعيل التنبيه الصوتي والإشعارات الحية');
+  }
+}
+
+function checkLiveBrowserNotifications(col, prevArr, nextArr) {
+  if (!CURRENT_USER || !isMobileNotifEnabled() || !Array.isArray(nextArr)) return;
+  const prev = Array.isArray(prevArr) ? prevArr : [];
+  const myUn = String(CURRENT_USER.username || '').trim().toLowerCase();
+
+  if (col === 'workOrders') {
+    const prevIds = new Set(prev.map(w => String(w?.id || '')));
+    nextArr.forEach(w => {
+      if (!w || !w.id || prevIds.has(String(w.id))) return;
+      if (String(w.createdBy || '').trim().toLowerCase() === myUn) return;
+      if (!isPureRMReport(w)) return;
+      if (canAssignTasks(CURRENT_USER) || isTaskForUser(w, CURRENT_USER)) {
+        fireLiveMobileNotif(
+          `🔧 بلاغ صيانة جديد ${w.id}`,
+          `${w.loc || ''} (${w.dept || ''}) — ${(w.desc || '').slice(0, 70)}`,
+          { dedupeKey: 'wo-new-' + w.id, tag: 'wo-' + w.id, onClick: () => openApp('rm_tasks') }
+        );
+      }
+    });
+  }
+
+  if (col === 'custodies' && canAccess('custody')) {
+    const prevMap = new Map(prev.map(c => [String(c?.id || ''), c]));
+    nextArr.forEach(c => {
+      if (!c || !c.id) return;
+      const old = prevMap.get(String(c.id));
+      const newSt = getCustodyStage(c);
+      const oldSt = old ? getCustodyStage(old) : '';
+      const newAp = getCustodyApprovals(c);
+      const oldAp = old ? getCustodyApprovals(old) : { maint: { approved: false }, acct: { approved: false } };
+      const changed = !old || newSt !== oldSt || newAp.maint.approved !== oldAp.maint.approved || newAp.acct.approved !== oldAp.acct.approved;
+      if (!changed) return;
+
+      const lastBy = String(c.history?.[0]?.username || c.requesterUsername || '').trim().toLowerCase();
+      if (lastBy && lastBy === myUn) return;
+
+      const needsMe = isCustodyNeedingMyAction(c, CURRENT_USER);
+      const isMine = isCustodyOwner(c, CURRENT_USER);
+      if (needsMe) {
+        fireLiveMobileNotif(
+          `💵 عهدة تحتاج إجراء منك — ${c.id}`,
+          `${c.holder} (${fmtMoney(c.amount)}) — ${c.paidStatus || ''}`,
+          { dedupeKey: `cust-act-${c.id}-${newSt}-${newAp.maint.approved}-${newAp.acct.approved}`, tag: 'cust-' + c.id, onClick: () => openCustodyFromDeepLink(c.id) }
+        );
+      } else if (isMine && old && (newSt !== oldSt || newAp.maint.approved !== oldAp.maint.approved || newAp.acct.approved !== oldAp.acct.approved)) {
+        fireLiveMobileNotif(
+          `💵 تحديث على عهدتك ${c.id}`,
+          `${c.paidStatus || newSt} (${fmtMoney(c.amount)})`,
+          { dedupeKey: `cust-own-${c.id}-${newSt}-${newAp.maint.approved}-${newAp.acct.approved}`, tag: 'cust-' + c.id, onClick: () => openCustodyFromDeepLink(c.id) }
+        );
+      }
+    });
+  }
 }
 
 // =========================================================================
@@ -3724,6 +3910,7 @@ function printProductivityReportA5() {
 // 5. AUTHENTICATION, POST-LOGIN CHOICE & FAULT / MY REQUESTS PORTAL
 // =========================================================================
 let PENDING_QR_ASSET = '';
+let PENDING_CUSTODY_LINK = '';
 let _preNewReportAsset = '';
 let faultPortalTab = 'new';
 let faultPreAsset = '';
@@ -4315,7 +4502,8 @@ function renderHomeApps() {
   const pendingPurReqs = typeof getAllPurchaseRequests === 'function' ? getAllPurchaseRequests().filter(x => !x.purchased).length : 0;
   const openGTasks = typeof getGeneralTasks === 'function' ? getGeneralTasks().filter(t => !isGTaskClosed(t) && (canAssignTasks(CURRENT_USER) || isGTaskMine(t))).length : 0;
   const openInspCarry = typeof getInspectionRuns === 'function' ? getInspectionRuns().filter(r => isInspRunOpen(r)).length : 0;
-  const badges = {rm_tasks: openRM, workorders: openWO, preventive: duePM, warehouses: lowStock, purchase_reqs: pendingPurReqs, general_tasks: openGTasks, inspections: openInspCarry, activity_monitor: canMonitorActivity(CURRENT_USER) ? getOnlineUsersCount() : 0};
+  const pendingCustodyAct = typeof getPendingCustodyActionCount === 'function' ? getPendingCustodyActionCount(CURRENT_USER) : 0;
+  const badges = {rm_tasks: openRM, workorders: openWO, preventive: duePM, warehouses: lowStock, purchase_reqs: pendingPurReqs, general_tasks: openGTasks, inspections: openInspCarry, custody: pendingCustodyAct, activity_monitor: canMonitorActivity(CURRENT_USER) ? getOnlineUsersCount() : 0};
 
   const sections = ['إدارة الصيانة', 'الأصول والمخازن', 'الإدارة والمتابعة'];
   let html = '';
@@ -5418,17 +5606,14 @@ function drawRMTaskCards() {
     const canAct = canAsg || isMine;
     const assignedLbl = w.assignedTo ? `👤 ${esc(w.assignedName || w.assignedTo)} <span dir="ltr" style="color:var(--teal)">(@${esc(w.assignedTo)})</span>` : (w.tech ? `👷 ${esc(w.tech)} <span style="color:var(--amber)">(غير مربوط بيوزر)</span>` : '<span style="color:var(--red);font-weight:800">⚠️ لم يتم التكليف بعد</span>');
     const hist = w.statusHistory || [];
-    const linkedCust = findActiveCustodyForWO(w);
-    const lc = linkedCust ? linkedCust.c : null;
-    const lcIdx = linkedCust ? linkedCust.idx : -1;
-    const lcSt = lc ? getCustodyStage(lc) : '';
-    const lcOwner = lc ? isCustodyOwner(lc, CURRENT_USER) : false;
+    const linkedCusts = typeof findAllActiveCustodiesForWO === 'function' ? findAllActiveCustodiesForWO(w) : (findActiveCustodyForWO(w) ? [findActiveCustodyForWO(w)] : []);
+    const lc = linkedCusts.length ? linkedCusts[0].c : null;
     const canCust = canAccess('custody') && CURRENT_USER?.role !== 'viewer';
 
     return `<div class="wo-card ${cls}">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="badge b-odo" style="font-size:12.5px">${fmtWOId(w.id)}</span>${w.reportId && String(w.reportId)!==String(w.id) ? `<span class="badge b-ok" style="font-size:11px">أصل البلاغ: ${fmtWOId(w.reportId)}</span>` : ''} ${materialSourceBadge(w)}
+          <span class="badge b-odo" style="font-size:12.5px">${fmtWOId(w.id)}</span>${w.reportId && String(w.reportId)!==String(w.id) ? `<span class="badge b-ok" style="font-size:11px">أصل البلاغ: ${fmtWOId(w.reportId)}</span>` : ''} ${partsSourceBadge(w)} ${materialSourceBadge(w)}
           <span class="badge b-inf">${esc(w.type)}</span>
           ${w.cat2 ? `<span class="badge b-odo">${esc(w.cat2)}</span>` : ''}
           <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-odo'}">${esc(w.pri)}</span>
@@ -5455,29 +5640,62 @@ function drawRMTaskCards() {
         <button class="btn btn-sm btn-teal" onclick="assignRMTask('${esc(w.id)}', document.getElementById('asg-${esc(w.id)}').value)">حفظ التكليف</button>
       </div>` : ''}
 
-      ${lc ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#ecfdf5;border:1.5px solid #a7f3d0;font-size:12px">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <b style="color:#065f46">💵 عهدة مرتبطة <span dir="ltr">${esc(lc.id)}</span> (${fmtMoney(lc.amount)})</b>
-          ${custodyStageBadge(lc)}
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          ${lcSt==='disbursed' && (lcOwner || isPrimaryAdmin(CURRENT_USER)) ? `<button class="btn btn-sm btn-grn" onclick="confirmCustodyReceipt(${lcIdx})">🤝 تأكيد استلام العهدة</button>` : ''}
-          ${lcSt==='received' && (lcOwner || isPrimaryAdmin(CURRENT_USER) || canFinanceCustody(CURRENT_USER)) ? `<button class="btn btn-sm btn-teal" onclick="openCustodySettlementModal(${lcIdx})">🧾 تسوية العهدة وتحويل لـ CMR</button>` : ''}
-          ${canCust ? `<button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${lcIdx})">👁️ متابعة العهدة</button>` : ''}
-        </div>
-      </div>` : ''}
+      ${linkedCusts.map(({ c: xC, idx: xIdx }) => {
+        const xSt = getCustodyStage(xC);
+        const xAp = getCustodyApprovals(xC);
+        const xOwner = isCustodyOwner(xC, CURRENT_USER);
+        const isAdminU = isPrimaryAdmin(CURRENT_USER);
+        const canFinU = canFinanceCustody(CURRENT_USER);
+        const canMaintU = canApproveCustodyMaint(CURRENT_USER);
+        const canAcctU = canApproveCustodyAcct(CURRENT_USER);
+        const expT = calcCustodyExpensesTotal(xC);
+        return `<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:#f0fdf4;border:1.5px solid #86efac;font-size:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <b style="color:#065f46">💵 عهدة <span dir="ltr">${esc(xC.id)}</span> (${fmtMoney(xC.amount)})</b>
+              ${custodyStageBadge(xC)}
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              ${xSt==='pending_approval' && !xAp.maint.approved && canMaintU && !isAdminU ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${xIdx},'maint')">🔧 اعتماد (صيانة)</button>` : ''}
+              ${xSt==='pending_approval' && xAp.maint.approved && !xAp.acct.approved && canAcctU && !isAdminU ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${xIdx},'acct')">✅ اعتماد (حسابات)</button>` : ''}
+              ${xSt==='approved' && canFinU ? `<button class="btn btn-sm btn-blu" onclick="openCustodyDisburseModal(${xIdx})">💵 صرف العهدة</button>` : ''}
+              ${xSt==='disbursed' && (xOwner || isAdminU) ? `<button class="btn btn-sm btn-grn" onclick="confirmCustodyReceipt(${xIdx})">🤝 تأكيد استلام العهدة</button>` : ''}
+              ${xSt==='received' && (xOwner || isAdminU || canFinU) ? `<button class="btn btn-sm btn-teal" onclick="openCustodySettlementModal(${xIdx})">🧾 تسوية العهدة وتحويل لـ CMR</button>` : ''}
+              ${xSt==='settlement_pending' && canFinU ? `<button class="btn btn-sm btn-grn" onclick="openCustodyVerifyModal(${xIdx})">🔒 تصديق التسوية</button>` : ''}
+              ${canCust ? `<button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${xIdx})">👁️ متابعة العهدة</button>` : ''}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:5px;font-size:11px">
+            <div style="padding:4px 7px;border-radius:7px;background:${xAp.bothDone?'#dcfce7':'#fef3c7'};color:${xAp.bothDone?'#166534':'#92400e'}">
+              <b>1. الموافقات:</b> صيانة ${xAp.maint.approved?'✅':'⏳'} · حسابات ${xAp.acct.approved?'✅':'⏳'}
+            </div>
+            <div style="padding:4px 7px;border-radius:7px;background:${xC.disbursedBy?'#dcfce7':'#f1f5f9'};color:${xC.disbursedBy?'#166534':'#475569'}">
+              <b>2. الصرف:</b> ${xC.disbursedBy ? ('اتصرفت ✅' + (xC.voucherNo ? ' (' + esc(xC.voucherNo) + ')' : '')) : '⏳ لم تُصرف بعد'}
+            </div>
+            <div style="padding:4px 7px;border-radius:7px;background:${xC.receivedAt?'#dcfce7':(xSt==='disbursed'?'#fef3c7':'#f1f5f9')};color:${xC.receivedAt?'#166534':(xSt==='disbursed'?'#92400e':'#475569')}">
+              <b>3. الاستلام:</b> ${xC.receivedAt ? 'استُلمت ✅' : (xSt==='disbursed' ? '⏳ بانتظار تأكيدك' : '—')}
+            </div>
+            <div style="padding:4px 7px;border-radius:7px;background:${xSt==='verified_settled'?'#dcfce7':(xSt==='settlement_pending'?'#e0f2fe':'#f1f5f9')};color:${xSt==='verified_settled'?'#166534':(xSt==='settlement_pending'?'#075985':'#475569')}">
+              <b>4. التسوية:</b> ${xSt==='verified_settled' ? '🔒 اتسوّت واتصدّقت' : (xSt==='settlement_pending' ? `📋 قُدّمت (${fmtMoney(expT)})` : (xSt==='received' ? 'مفتوحة للتسوية' : '—'))}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px">
         ${canAct ? `
           ${!isWODone(w) && !isWORejected(w) ? `
             <button class="btn btn-sm btn-blu" onclick="updateRMTaskStatus('${esc(w.id)}','تم البدء')">🚀 بدء العمل</button>
             <button class="btn btn-sm btn-teal" onclick="updateRMTaskStatus('${esc(w.id)}','تحت التنفيذ')">⚙️ تحت التنفيذ</button>
-            <button class="btn btn-sm btn-pur" onclick="openRMStatusNoteModal('${esc(w.id)}','جاري شراء قطع الغيار')">🛒 جاري شراء قطع غيار</button>
+            <button class="btn btn-sm btn-pur" onclick="openRMStatusNoteModal('${esc(w.id)}','جاري شراء قطع الغيار')">🛒 قطع غيار / بدء عهدة</button>
             ${!lc && canCust ? `<button class="btn btn-sm btn-amb" onclick="openCustodyRequestModal('${esc(w.id)}')">💵 طلب عهدة لهذا البلاغ</button>` : ''}
             <button class="btn btn-sm btn-amb" onclick="openRMStatusNoteModal('${esc(w.id)}','معلق')">⏸️ تعليق مؤقت</button>
             <button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء وتحويل لـ CMR</button>
             <button class="btn btn-sm btn-red" onclick="openRMStatusNoteModal('${esc(w.id)}','مرفوض')">❌ مرفوض</button>
-          ` : (canAsg ? `<button class="btn btn-sm btn-out" onclick="updateRMTaskStatus('${esc(w.id)}','تحت التنفيذ','إعادة فتح الطلب')">↺ إعادة فتح</button>` : '')}
+          ` : `
+            ${isWODone(w) && isPureRMReport(w) ? `<button class="btn btn-sm btn-grn" onclick="convertDoneRMToCMR('${esc(w.id)}')">🔄 تحويل الآن إلى CMR</button>` : ''}
+            ${canAsg ? `<button class="btn btn-sm btn-out" onclick="updateRMTaskStatus('${esc(w.id)}','تحت التنفيذ','إعادة فتح الطلب')">↺ إعادة فتح</button>` : ''}
+          `}
         ` : `<span class="badge b-odo">👁️ للعرض فقط — التنفيذ متاح للمكلف فقط</span>`}
         <button class="btn btn-sm btn-out" onclick="openRMHistoryModal('${esc(w.id)}')">📜 السجل (${hist.length})</button>
         ${canAccess('workorders') ? `<button class="btn btn-sm btn-out" onclick="openWODetailModal('${esc(w.id)}')">💬 التفاصيل</button>` : ''}
@@ -5518,7 +5736,7 @@ function assignRMTask(woId, username) {
   renderRMTasks();
 }
 
-async function updateRMTaskStatus(woId, newStatus, note='') {
+async function updateRMTaskStatus(woId, newStatus, note='', opts={}) {
   if(!cloudCan('workOrders',true))return queueOwnTaskUpdate(woId,newStatus,note);
   const w = DB.workOrders.find(x => String(x.id)===String(woId));
   if (!w) return;
@@ -5529,11 +5747,12 @@ async function updateRMTaskStatus(woId, newStatus, note='') {
     w.completedTs = Date.now();
     if (note) w.opinion = note;
   }
-  if (newStatus === 'جاري شراء قطع الغيار') {
+  if (newStatus === 'جاري شراء قطع الغيار' || newStatus === 'محتاج قطع غيار') {
     if (note) w.partsNote = note;
-    pushNotif('admin', `الطلب ${w.id} (${w.loc}): جاري شراء قطع الغيار ${note ? '— ' + note : ''}`, w.id);
-    if (CFG.pageControls.showWhatsApp && getWANotifyRecipients(CFG.whatsapp).length) {
-      openWAMultiSendModal('*🛒 جاري شراء قطع غيار ' + w.id + '*\n📍 ' + w.loc + '\n📝 ' + w.desc + (note ? '\n🔧 القطع: ' + note : ''), '📲 إرسال إشعار شراء قطع غيار');
+    if (opts.partsSource) w.partsSource = opts.partsSource;
+    pushNotif('admin', `الطلب ${w.id} (${w.loc}): ${newStatus}${opts.partsSource==='external'?' (خارجي — عهدة)':(opts.partsSource==='internal'?' (داخلي — مخزن)':'')} ${note ? '— ' + note : ''}`, w.id);
+    if (!opts.skipWA && CFG.pageControls.showWhatsApp && getWANotifyRecipients(CFG.whatsapp).length) {
+      openWAMultiSendModal('*🛒 ' + newStatus + ' ' + w.id + '*\n📍 ' + w.loc + '\n📝 ' + w.desc + (note ? '\n🔧 القطع: ' + note : ''), '📲 إرسال إشعار قطع الغيار');
     }
   }
   if (newStatus === 'مرفوض') {
@@ -5556,10 +5775,69 @@ async function updateRMTaskStatus(woId, newStatus, note='') {
   if (CURRENT_USER && CURRENT_USER.role !== 'manager' && newStatus === 'تمت الصيانة') {
     pushNotif('admin', `أنهى ${CURRENT_USER.name} الطلب ${w.id} (${w.loc})`, w.id);
   }
-  saveAll();
-  toast(`✅ تم تحديث حالة ${w.id} إلى: ${newStatus}`);
-  if (CURRENT_APP === 'rm_tasks') renderRMTasks();
-  else openApp(CURRENT_APP);
+  await saveAll();
+  if (!opts.silentToast) toast(`✅ تم تحديث حالة ${w.id} إلى: ${newStatus}`);
+  if (!opts.skipRefresh) {
+    if (CURRENT_APP === 'rm_tasks') renderRMTasks();
+    else if (CURRENT_APP === 'workorders') renderWorkOrders();
+    else openApp(CURRENT_APP);
+  }
+}
+
+async function convertDoneRMToCMR(woId) {
+  if (!cloudCan('workOrders', true)) return toast('⛔ ليس لديك صلاحية تحويل البلاغ إلى CMR', false);
+  const w = DB.workOrders.find(x => String(x.id) === String(woId));
+  if (!w || !isPureRMReport(w)) return;
+  const oldId = String(w.id);
+  const doneDate = w.doneDate || new Date().toISOString().slice(0, 10);
+  try {
+    const newId = await allocateAtomicOrderId('cmr', doneDate);
+    if (!w.reportId) w.reportId = oldId;
+    w.id = newId;
+    w.status = 'تمت الصيانة';
+    w.doneDate = doneDate;
+    w.convertedAt = new Date().toISOString();
+    (DB.invTxns || []).forEach(t => { if (String(t.woId || '') === oldId) t.woId = newId; });
+    (DB.custodies || []).forEach(c => {
+      if (String(c.woId || '') === oldId) {
+        if (!c.reportId) c.reportId = oldId;
+        c.woId = newId;
+      }
+    });
+    addTaskHistory(w, 'تحويل إلى CMR', `تم تحويل البلاغ المنتهي ${oldId} إلى أمر الصيانة ${newId}`);
+    await saveAll();
+    await mirrorPortalStatuses([w]).catch(() => {});
+    toast(`✅ تم تحويل البلاغ ${oldId} إلى أمر الصيانة ${newId}`);
+    if (CURRENT_APP === 'rm_tasks') renderRMTasks();
+    else if (CURRENT_APP === 'workorders') renderWorkOrders();
+  } catch (e) {
+    toast('تعذر التحويل إلى CMR: ' + (e?.message || e), false);
+  }
+}
+
+function switchRMPartsSource(src) {
+  const inp = document.getElementById('rm-parts-src');
+  if (inp) inp.value = src;
+  const bInt = document.getElementById('rm-ps-btn-int');
+  const bExt = document.getElementById('rm-ps-btn-ext');
+  const boxInt = document.getElementById('rm-ps-box-int');
+  const boxExt = document.getElementById('rm-ps-box-ext');
+  const saveBtn = document.getElementById('rm-st-save-btn');
+  if (bInt) {
+    bInt.style.background = src === 'internal' ? '#f5f3ff' : '#fff';
+    bInt.style.borderColor = src === 'internal' ? '#7c3aed' : 'var(--bdr)';
+  }
+  if (bExt) {
+    bExt.style.background = src === 'external' ? '#ecfdf5' : '#fff';
+    bExt.style.borderColor = src === 'external' ? '#059669' : 'var(--bdr)';
+  }
+  if (boxInt) boxInt.classList.toggle('hidden', src !== 'internal');
+  if (boxExt) boxExt.classList.toggle('hidden', src !== 'external');
+  if (saveBtn) {
+    saveBtn.textContent = src === 'external'
+      ? '💵 حفظ الحالة + بدء طلب العهدة وإرسال للموافقات'
+      : '📦 حفظ قطع الغيار الداخلية (المخزن)';
+  }
 }
 
 function openRMStatusNoteModal(woId, targetStatus) {
@@ -5567,15 +5845,91 @@ function openRMStatusNoteModal(woId, targetStatus) {
   const isRej = targetStatus === 'مرفوض';
   const isParts = targetStatus === 'جاري شراء قطع الغيار';
   const isDone = targetStatus === 'تمت الصيانة';
+
+  if (isParts) {
+    const canCust = canAccess('custody') && CURRENT_USER?.role !== 'viewer';
+    const canInv = cloudCan('invTxns', true);
+    const today = new Date().toISOString().slice(0, 10);
+    const existingCusts = typeof findAllActiveCustodiesForWO === 'function' ? findAllActiveCustodiesForWO(w) : [];
+    const defSrc = w.partsSource || (canCust ? 'external' : 'internal');
+    const stockList = (typeof computeStockBalances === 'function' ? computeStockBalances() : []).filter(x => x.balance > 0);
+    const stores = DB.lists?.stores || ['الإدارة'];
+
+    showModal(`
+      <div class="modal-hd"><h3>🛒 قطع الغيار المطلوبة — داخلي (مخزن) أم خارجي (عهدة)؟</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
+      <div style="margin-bottom:10px;font-size:12.5px;color:var(--muted)">البلاغ: <b>${fmtWOId(w.id)}</b> — 📍 ${esc(w.loc)} (${esc(w.dept)}) · ${esc(w.desc)}</div>
+
+      <input type="hidden" id="rm-parts-src" value="${defSrc}">
+      <div class="g2" style="margin-bottom:10px">
+        <button type="button" id="rm-ps-btn-ext" onclick="switchRMPartsSource('external')" style="text-align:right;padding:11px 12px;border-radius:12px;border:2px solid ${defSrc==='external'?'#059669':'var(--bdr)'};background:${defSrc==='external'?'#ecfdf5':'#fff'};cursor:pointer">
+          <div style="font-weight:900;font-size:13.5px;color:#065f46">💵 خارجية — شراء خارجي (بدء صرف عهدة)</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">تكتب المبلغ المطلوب ويُفتح طلب عهدة تلقائياً للموافقات (الصيانة + الحسابات) ثم الصرف والتسوية لـ CMR.</div>
+        </button>
+        <button type="button" id="rm-ps-btn-int" onclick="switchRMPartsSource('internal')" style="text-align:right;padding:11px 12px;border-radius:12px;border:2px solid ${defSrc==='internal'?'#7c3aed':'var(--bdr)'};background:${defSrc==='internal'?'#f5f3ff':'#fff'};cursor:pointer">
+          <div style="font-weight:900;font-size:13.5px;color:#5b21b6">📦 داخلية — من المخزن الداخلي (بدون عهدة)</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">تحديد أو صرف القطع المتاحة من مخزن النادي مباشرة بدون طلب عهدة مالية.</div>
+        </button>
+      </div>
+
+      <label>تفاصيل قطع الغيار المطلوبة *</label>
+      <textarea id="rm-st-note" placeholder="مثال: كشاف LED 50W + قاطع 16 أمبير أو طلمبة فلاتر 2 حصان...">${esc(w.partsNote || '')}</textarea>
+
+      <div id="rm-ps-box-ext" class="${defSrc==='external'?'':'hidden'}" style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:11px;padding:10px 12px;margin-bottom:10px">
+        <div style="font-weight:900;font-size:12.5px;color:#065f46;margin-bottom:6px">💵 بيانات طلب العهدة المالية المرتبط بالبلاغ ${fmtWOId(w.id)}</div>
+        ${existingCusts.length ? `
+          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:12px;color:#92400e">
+            <b>⚠️ تنبيه:</b> يوجد بالفعل ${existingCusts.length} عهدة فعّالة لهذا البلاغ:
+            ${existingCusts.map(x => `<div>• <b dir="ltr">${esc(x.c.id)}</b> (${fmtMoney(x.c.amount)}) — ${esc(x.c.paidStatus || '')}</div>`).join('')}
+            <label style="display:flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;font-weight:800;color:#92400e">
+              <input type="checkbox" id="rm-cust-extra" style="width:16px;height:16px;margin:0">
+              أريد فتح عهدة تكميلية إضافية جديدة لهذا البلاغ
+            </label>
+          </div>
+        ` : ''}
+        ${canCust ? `
+          <div class="g2">
+            <div><label>المبلغ المطلوب للعهدة (ج.م) *</label><input type="number" id="rm-cust-amt" min="1" step="1" placeholder="مثال: 2500"></div>
+            <div><label>تاريخ طلب العهدة</label><input type="date" id="rm-cust-date" value="${today}"></div>
+          </div>
+          <label>ملاحظة / مورد مقترح (اختياري)</label>
+          <input id="rm-cust-sup" placeholder="مثال: شراء عاجل من شارع الجمهورية أو توكيل الطلمبات">
+          <div style="font-size:11px;color:#065f46;margin-top:4px">🔄 بعد الحفظ ستُرسل العهدة تلقائياً لاعتماد مدير الصيانة + مدير الحسابات، وتظهر أزرار واتساب العُهد فوراً، وتتابع حالتها لحظة بلحظة على كارت البلاغ.</div>
+        ` : `<div class="badge b-warn" style="display:block;padding:8px">ℹ️ حسابك غير مفعّل عليه تطبيق «العُهد المالية» — سيتم حفظ الحالة كقطع غيار خارجية فقط (اطلب من الأدمن تفعيل العُهد لحسابك).</div>`}
+      </div>
+
+      <div id="rm-ps-box-int" class="${defSrc==='internal'?'':'hidden'}" style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:11px;padding:10px 12px;margin-bottom:10px">
+        <div style="font-weight:900;font-size:12.5px;color:#5b21b6;margin-bottom:6px">📦 قطع الغيار من المخزن الداخلي</div>
+        <label>بحث سريع عن صنف متاح في المخزن (يعرض الرصيد المتوفر)</label>
+        <input id="rm-int-item" list="dl-rm-stock" placeholder="اكتب اسم الصنف للتحقق من توفره في المخزن...">
+        <datalist id="dl-rm-stock">${stockList.map(b => `<option value="${esc(b.item)}">${esc(b.store)} · متاح: ${b.balance} ${esc(b.unit)}</option>`).join('')}</datalist>
+        ${canInv ? `
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:800;color:#5b21b6;margin:6px 0">
+            <input type="checkbox" id="rm-int-issue-now" style="width:17px;height:17px;margin:0" onchange="document.getElementById('rm-int-issue-fields')?.classList.toggle('hidden',!this.checked)">
+            صرف هذا الصنف من المخزن الآن وخصمه وربطه بهذا البلاغ مباشرة
+          </label>
+          <div id="rm-int-issue-fields" class="hidden g2" style="margin-top:6px">
+            <div><label>المخزن</label><select id="rm-int-store">${stores.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></div>
+            <div><label>الكمية المصروفة</label><input type="number" id="rm-int-qty" min="0.1" step="0.5" value="1"></div>
+          </div>
+        ` : `<div style="font-size:11.5px;color:#5b21b6;margin-top:4px">ℹ️ سيتم تسجيل الحالة كـ <b>محتاج قطع غيار (داخلي — مخزن)</b> لإبلاغ أمين المخزن بالصرف.</div>`}
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
+        <button id="rm-st-save-btn" class="btn btn-grn" onclick="confirmRMStatusModal('${esc(w.id)}','جاري شراء قطع الغيار')">${defSrc==='external'?'💵 حفظ الحالة + بدء طلب العهدة وإرسال للموافقات':'📦 حفظ قطع الغيار الداخلية (المخزن)'}</button>
+      </div>
+    `, true);
+    setTimeout(() => document.getElementById(defSrc==='external' && canCust ? 'rm-cust-amt' : 'rm-st-note')?.focus(), 60);
+    return;
+  }
+
   const titleMap = {
     'مرفوض': '❌ رفض الطلب وإدخال سبب الرفض',
-    'جاري شراء قطع الغيار': '🛒 تحديث إلى: جاري شراء قطع الغيار',
     'تمت الصيانة': '✅ إتمام وإغلاق المهمة',
     'معلق': '⏸️ تعليق المهمة مؤقتاً'
   };
   const lblMap = {
     'مرفوض': 'سبب الرفض (إجباري) *',
-    'جاري شراء قطع الغيار': 'قطع الغيار المطلوبة / ملاحظات الشراء',
     'تمت الصيانة': 'ملخص ما تم تنفيذه (الرأي الفني)',
     'معلق': 'سبب التعليق المؤقت'
   };
@@ -5583,7 +5937,7 @@ function openRMStatusNoteModal(woId, targetStatus) {
     <div class="modal-hd"><h3>${titleMap[targetStatus] || esc(targetStatus)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
     <div style="margin-bottom:10px;font-size:12.5px;color:var(--muted)">الطلب: <b>${fmtWOId(w.id)}</b> — ${esc(w.loc)}</div>
     <label>${lblMap[targetStatus] || 'ملاحظة'}</label>
-    <textarea id="rm-st-note" placeholder="${isRej ? 'اكتب سبب رفض الطلب بوضوح...' : (isParts ? 'مثال: مطلوب كشاف LED 50W + قاطع 16 أمبير...' : 'اكتب ملاحظاتك هنا...')}">${esc(isParts ? (w.partsNote||'') : (isRej ? (w.rejectReason||'') : (w.opinion||'')))}</textarea>
+    <textarea id="rm-st-note" placeholder="${isRej ? 'اكتب سبب رفض الطلب بوضوح...' : 'اكتب ملاحظاتك هنا...'}">${esc(isRej ? (w.rejectReason||'') : (w.opinion||''))}</textarea>
     ${(() => {
       const tm = getTaskTimingInfo(w, 'wo');
       return (isDone && tm.isLate && !tm.isExcused) ? `<div class="excuse-box">
@@ -5604,15 +5958,128 @@ function openRMStatusNoteModal(woId, targetStatus) {
   setTimeout(()=>document.getElementById('rm-st-note')?.focus(), 60);
 }
 
-function confirmRMStatusModal(woId, targetStatus) {
+async function confirmRMStatusModal(woId, targetStatus) {
+  const w = DB.workOrders.find(x => String(x.id)===String(woId));
   const note = (document.getElementById('rm-st-note')?.value || '').trim();
+
+  if (targetStatus === 'جاري شراء قطع الغيار' && w) {
+    const src = document.getElementById('rm-parts-src')?.value || 'internal';
+    if (src === 'external') {
+      const canCust = canAccess('custody') && CURRENT_USER?.role !== 'viewer';
+      const existingCusts = typeof findAllActiveCustodiesForWO === 'function' ? findAllActiveCustodiesForWO(w) : [];
+      const allowExtra = !existingCusts.length || !!document.getElementById('rm-cust-extra')?.checked;
+      const amt = Number(document.getElementById('rm-cust-amt')?.value) || 0;
+      const issueDate = document.getElementById('rm-cust-date')?.value || new Date().toISOString().slice(0, 10);
+      const supNote = (document.getElementById('rm-cust-sup')?.value || '').trim();
+
+      if (canCust && allowExtra) {
+        if (!note) return toast('اكتب تفاصيل قطع الغيار المطلوبة أولاً', false);
+        if (amt <= 0) return toast('أدخل المبلغ المطلوب للعهدة (ج.م) أولاً', false);
+
+        const custId = nextCustodyId();
+        const fullReason = `شراء قطع غيار خارجية لبلاغ ${w.id}${w.loc ? ' — ' + w.loc : ''}: ${note}${supNote ? ' (' + supNote + ')' : ''}`;
+        const c = {
+          id: custId,
+          holder: CURRENT_USER.name,
+          requesterUsername: CURRENT_USER.username,
+          requesterUid: cloudProfile?.uid || '',
+          dept: w.dept || '',
+          woId: String(w.id),
+          reportId: isPureRMReport(w) ? String(w.id) : (w.reportId || ''),
+          reason: fullReason,
+          issueDate,
+          amount: amt,
+          settleDate: '', settledAmt: 0, returnedCash: 0,
+          receiver: CURRENT_USER.name,
+          workflowStatus: 'pending_approval',
+          paidStatus: 'بانتظار الاعتمادين (صيانة + حسابات)',
+          maintApproval: { approved: false, by: '', username: '', at: '', note: '' },
+          acctApproval:  { approved: false, by: '', username: '', at: '', note: '' },
+          expenses: [],
+          notes: supNote,
+          history: []
+        };
+        addCustodyLog(c, 'تقديم طلب عهدة (من بلاغ الصيانة)', `مبلغ ${fmtMoney(amt)} · مرتبط بالبلاغ ${w.id} — ${note}`);
+        DB.custodies.push(c);
+        if (!w.custodyId) w.custodyId = custId;
+        w.partsSource = 'external';
+        w.partsNote = note;
+        pushNotif('admin', `💵 طلب عهدة جديد ${custId} من ${CURRENT_USER.name} بمبلغ ${fmtMoney(amt)} لشراء قطع غيار خارجية لبلاغ ${w.id}`, custId);
+
+        closeModal();
+        if (!cloudCan('workOrders', true)) await saveAll();
+        await updateRMTaskStatus(woId, 'جاري شراء قطع الغيار', `${note} [عهدة خارجية ${custId} بمبلغ ${fmtMoney(amt)}]`, { partsSource: 'external', skipWA: true, silentToast: true });
+        toast(`✅ تم تحديث البلاغ وفتح طلب العهدة ${custId} (${fmtMoney(amt)}) — بانتظار موافقة الصيانة والحسابات`);
+        if (CFG.pageControls.showWhatsApp !== false) {
+          openCustodyWAModal(custId, 'request');
+        }
+        return;
+      }
+      // External parts note update without creating duplicate custody
+      closeModal();
+      await updateRMTaskStatus(woId, 'جاري شراء قطع الغيار', note || w.partsNote || 'قطع غيار خارجية', { partsSource: 'external' });
+      return;
+    }
+
+    // Internal Warehouse Parts Flow
+    const intItem = (document.getElementById('rm-int-item')?.value || '').trim();
+    const issueNow = !!document.getElementById('rm-int-issue-now')?.checked;
+    const partsTxt = [note, intItem ? `صنف مخزن: ${intItem}` : ''].filter(Boolean).join(' · ') || 'قطع غيار داخلية من المخزن';
+    w.partsSource = 'internal';
+    w.partsNote = partsTxt;
+
+    if (issueNow && cloudCan('invTxns', true)) {
+      const store = document.getElementById('rm-int-store')?.value || (DB.lists?.stores?.[0] || 'الإدارة');
+      const qty = Math.abs(Number(document.getElementById('rm-int-qty')?.value) || 0);
+      if (!intItem || qty <= 0) return toast('اختر اسم الصنف والكمية المصروفة من المخزن', false);
+      const stockRec = (typeof computeStockBalances === 'function' ? computeStockBalances() : []).find(b => b.item === intItem && b.store === store) || (typeof computeStockBalances === 'function' ? computeStockBalances() : []).find(b => b.item === intItem);
+      const unit = stockRec?.unit || 'عدد';
+      const unitPrice = Number(stockRec?.avgPrice || stockRec?.lastPrice || 0) || 0;
+      const tot = Math.round(qty * unitPrice * 100) / 100;
+      const today = new Date().toISOString().slice(0, 10);
+      const recName = w.tech || w.assignedName || CURRENT_USER?.name || '';
+      DB.invTxns.push({
+        id: 'ISS-RM-' + Date.now(),
+        cat: w.type || 'أخرى',
+        date: today,
+        item: intItem,
+        unit,
+        qty,
+        unitPrice,
+        cost: tot,
+        movType: 'صرف',
+        store,
+        supplier: '',
+        invoiceNo: '',
+        reason: `صرف مخزن داخلي لبلاغ ${w.id}${w.loc ? ' — ' + w.loc : ''}`,
+        receiver: recName,
+        woId: String(w.id),
+        createdBy: CURRENT_USER ? CURRENT_USER.username : '',
+        notes: note
+      });
+      w.stockDispensations = Array.isArray(w.stockDispensations) ? w.stockDispensations : [];
+      w.stockDispensations.push({ item: intItem, store, unit, cat: w.type || 'أخرى', qty, unitPrice, total: tot });
+      w.issuedItems = Array.isArray(w.issuedItems) ? w.issuedItems : [];
+      w.issuedItems.push({ item: intItem, unit, qty, unitPrice, total: tot, store, receiver: recName, date: today, source: 'stock' });
+      w.materialSource = w.materialSource === 'purchase' ? 'both' : 'stock';
+      if (typeof invalidateStockCache === 'function') invalidateStockCache();
+      closeModal();
+      await updateRMTaskStatus(woId, 'تحت التنفيذ', `صرف داخلي من مخزن ${store}: ${intItem} (${qty} ${unit})`, { partsSource: 'internal', skipWA: true, silentToast: true });
+      toast(`📦 تم صرف ${intItem} (${qty} ${unit}) من مخزن ${store} وربطه بالبلاغ ${w.id}`);
+      return;
+    }
+
+    closeModal();
+    await updateRMTaskStatus(woId, 'محتاج قطع غيار', partsTxt, { partsSource: 'internal' });
+    return;
+  }
+
   const exc = (document.getElementById('rm-st-excuse')?.value || '').trim();
-  if (exc) {
-    const wRec = DB.workOrders.find(x => String(x.id)===String(woId));
-    if (wRec) { wRec.delayExcuse = exc; wRec.excuseStatus = 'pending'; wRec.excuseBy = CURRENT_USER?.name||''; wRec.excuseAt = new Date().toLocaleString('ar-EG'); pushNotif('admin', `⏰ عذر تأخير للطلب ${woId}: ${exc}`, woId); }
+  if (exc && w) {
+    w.delayExcuse = exc; w.excuseStatus = 'pending'; w.excuseBy = CURRENT_USER?.name||''; w.excuseAt = new Date().toLocaleString('ar-EG');
+    pushNotif('admin', `⏰ عذر تأخير للطلب ${woId}: ${exc}`, woId);
   }
   if (targetStatus === 'مرفوض' && !note) return toast('يرجى كتابة سبب الرفض أولاً', false);
-  const w = DB.workOrders.find(x => String(x.id)===String(woId));
   if (w && targetStatus === 'تمت الصيانة') {
     const labEl = document.getElementById('rm-st-lab'), matEl = document.getElementById('rm-st-mat');
     if (labEl && matEl) {
@@ -5649,6 +6116,9 @@ let woF = {q:'', status:'all', type:'all', dept:'all', pri:'all', cat2:'all', so
 function renderWorkOrders() {
   const deptCnt = DB.workOrders.filter(w => !isRMOrder(w)).length;
   const rmCnt = DB.workOrders.filter(isRMOrder).length;
+  const openAllCnt = DB.workOrders.filter(isWOOpen).length;
+  const openDeptCnt = DB.workOrders.filter(w => !isRMOrder(w) && isWOOpen(w)).length;
+  const openRmCnt = DB.workOrders.filter(w => isRMOrder(w) && isWOOpen(w)).length;
   const allCats2 = [...new Set([...(DB.lists.cats2||[]), ...(DB.workOrders||[]).map(w=>w.cat2).filter(Boolean)])];
 
   document.getElementById('ws-shell').innerHTML = `
@@ -5658,6 +6128,13 @@ function renderWorkOrders() {
       <button class="btn btn-teal" onclick="openImportModal('workorders')">📤 استيراد Excel</button>
       <button class="btn btn-out" id="wo-view-toggle" onclick="WO_VIEW=WO_VIEW==='table'?'cards':'table';this.textContent=WO_VIEW==='table'?'عرض كروت':'عرض جدول';drawWOList()">${WO_VIEW==='table'?'عرض كروت':'عرض جدول'}</button>
     `)}
+    ${openAllCnt > 0 ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:12.5px;color:#92400e">
+        <div>⏳ يوجد <b>${openAllCnt}</b> طلبات صيانة مفتوحة حالياً (غير منتهية) — منها <b>${openDeptCnt}</b> في سجل CMR والإدارات و<b>${openRmCnt}</b> في بلاغات RM الجارية.</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm ${woF.status==='__open__'?'btn-teal':'btn-amb'}" onclick="woF.source='all';woF.status=(woF.status==='__open__'?'all':'__open__');WO_PAGE=1;renderWorkOrders()">${woF.status==='__open__'?'↺ عرض جميع الحالات':'👁️ عرض الطلبات المفتوحة فقط ('+openAllCnt+')'}</button>
+        </div>
+      </div>` : ''}
     <div class="card">
       <div class="tabs">
         <button class="tab-btn ${woF.source==='dept_orders'?'act':''}" onclick="woF.source='dept_orders';WO_PAGE=1;renderWorkOrders()">📋 طلبات الصيانة — CMR والإدارات (${deptCnt})</button>
@@ -5671,7 +6148,8 @@ function renderWorkOrders() {
           ${allCats2.map(c=>`<option value="${esc(c)}" ${woF.cat2===c?'selected':''}>${esc(c)}</option>`).join('')}
         </select>
         <select onchange="woF.status=this.value;WO_PAGE=1;drawWOList()">
-          <option value="all">كل الحالات</option>
+          <option value="all" ${woF.status==='all'?'selected':''}>كل الحالات</option>
+          <option value="__open__" ${woF.status==='__open__'?'selected':''}>⏳ الطلبات المفتوحة فقط (غير المنتهية)</option>
           ${WO_STATUSES.map(s=>`<option value="${esc(s)}" ${woF.status===s?'selected':''}>${esc(s)}</option>`).join('')}
         </select>
         <select onchange="woF.pri=this.value;WO_PAGE=1;drawWOList()"><option value="all">كل الأولويات</option><option value="طوارئ" ${woF.pri==='طوارئ'?'selected':''}>طوارئ</option><option value="عادية" ${woF.pri==='عادية'?'selected':''}>عادية</option></select>
@@ -5694,7 +6172,8 @@ function drawWOList() {
     if (woF.source==='dept_orders' && isRMOrder(w)) return false;
     if (woF.source==='rm_orders' && !isRMOrder(w)) return false;
     if (woF.cat2!=='all' && (w.cat2||'الصيانة')!==woF.cat2) return false;
-    if (woF.status!=='all' && w.status!==woF.status) return false;
+    if (woF.status==='__open__' && !isWOOpen(w)) return false;
+    if (woF.status!=='all' && woF.status!=='__open__' && w.status!==woF.status) return false;
     if (woF.pri!=='all' && w.pri!==woF.pri) return false;
     if (woF.type!=='all' && w.type!==woF.type) return false;
     if (woF.dept!=='all' && w.dept!==woF.dept) return false;
@@ -5710,9 +6189,10 @@ function drawWOList() {
   if (WO_VIEW === 'cards') {
     document.getElementById('wo-list-wrap').innerHTML = sl.map(w => {
       const cls = isWODone(w)?'done':(isWOParts(w)?'parts':(w.pri==='طوارئ'?'urg':''));
+      const wCust = typeof findActiveCustodyForWO === 'function' ? findActiveCustodyForWO(w) : null;
       return `<div class="wo-card ${cls}">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:5px">
-          <div><b>${fmtWOId(w.id)}</b>${w.reportId && String(w.reportId)!==String(w.id) ? ` <span class="badge b-inf" style="font-size:10px">بلاغ ${fmtWOId(w.reportId)}</span>` : ''} · <span class="badge ${w.cat2==='الصيانة العامة'?'b-pur':'b-odo'}">${esc(w.cat2||'الصيانة')}</span> <span class="badge b-odo">${esc(w.type)}</span> <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-inf'}">${esc(w.pri)}</span> ${materialSourceBadge(w)}</div>
+          <div><b>${fmtWOId(w.id)}</b>${w.reportId && String(w.reportId)!==String(w.id) ? ` <span class="badge b-inf" style="font-size:10px">بلاغ ${fmtWOId(w.reportId)}</span>` : ''} · <span class="badge ${w.cat2==='الصيانة العامة'?'b-pur':'b-odo'}">${esc(w.cat2||'الصيانة')}</span> <span class="badge b-odo">${esc(w.type)}</span> <span class="badge ${w.pri==='طوارئ'?'b-urg':'b-inf'}">${esc(w.pri)}</span> ${partsSourceBadge(w)} ${materialSourceBadge(w)} ${wCust ? `<span class="badge b-ok">💵 عهدة ${esc(wCust.c.id)}</span>` : ''}</div>
           ${statusBadge(w.status)}
         </div>
         <div style="font-weight:800;font-size:13.5px;margin-bottom:4px">${esc(w.desc)}</div>
@@ -5721,7 +6201,8 @@ function drawWOList() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
           <button class="btn btn-sm btn-teal" onclick="openWODetailModal('${esc(w.id)}')">التفاصيل (${(w.comments||[]).length})</button>
           <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}')">تعديل</button>
-          <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}', 2)">🧾 الفواتير${Array.isArray(w.purchaseInvoices)&&w.purchaseInvoices.length?` (${w.purchaseInvoices.length})`:''}</button>${!isWODone(w)&&!isWORejected(w)?`<button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء${isPureRMReport(w)?' → CMR':''}</button>`:''}
+          <button class="btn btn-sm btn-out" onclick="openWOModal('${esc(w.id)}', 2)">🧾 الفواتير${Array.isArray(w.purchaseInvoices)&&w.purchaseInvoices.length?` (${w.purchaseInvoices.length})`:''}</button>${!isWODone(w)&&!isWORejected(w)?(isCMROrder(w)?`<button class="btn btn-sm btn-grn" onclick="quickStatusWO('${esc(w.id)}','تمت الصيانة')">✅ تأكيد تمام الصيانة</button>`:`<button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء${isPureRMReport(w)?' → CMR':''}</button>`):(isWODone(w)&&isPureRMReport(w)?`<button class="btn btn-sm btn-grn" onclick="convertDoneRMToCMR('${esc(w.id)}')">🔄 تحويل الآن إلى CMR</button>`:'')}
+          ${wCust && canAccess('custody') ? `<button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${wCust.idx})">💵 متابعة العهدة</button>` : ''}
           ${CFG.pageControls.showPrintWO?`<button class="btn btn-sm btn-blu" onclick="printWO('${esc(w.id)}')">🖨️ طباعة A5</button>`:''}
         </div>
       </div>`;
@@ -5780,16 +6261,30 @@ function openWODetailModal(id) {
         ${renderRecordAuthorTag(w, true)}
       </div>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-      <select id="qa-sel" class="qa-sel"><option value="">توجيه لفني...</option>${DB.lists.techs.map(t=>`<option ${w.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
-      <button class="btn btn-sm btn-blu" onclick="quickStatusWO('${esc(w.id)}','تم البدء',document.getElementById('qa-sel').value)">🚀 بدء</button>
-      <button class="btn btn-sm btn-teal" onclick="quickStatusWO('${esc(w.id)}','تحت التنفيذ',document.getElementById('qa-sel').value)">⚙️ تحت التنفيذ</button>
-      <button class="btn btn-sm btn-pur" onclick="openRMStatusNoteModal('${esc(w.id)}','جاري شراء قطع الغيار')">🛒 شراء قطع</button>
-      ${!linkedCust && !isWODone(w) && !isWORejected(w) && canCust ? `<button class="btn btn-sm btn-amb" onclick="openCustodyRequestModal('${esc(w.id)}')">💵 طلب عهدة</button>` : ''}
-      <button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء الصيانة${isPureRMReport(w)?' (تحويل إلى CMR)':''}</button>
-      <button class="btn btn-sm btn-red" onclick="openRMStatusNoteModal('${esc(w.id)}','مرفوض')">❌ مرفوض</button>
-      ${CFG.pageControls.enableRatings&&w.status==='تمت الصيانة'&&(w.tech||w.assignedName)?`<button class="btn btn-sm btn-amb" onclick="openRateModal('${esc(w.id)}','${esc(w.tech||w.assignedName)}')">⭐ تقييم</button>`:''}
-    </div>
+    ${(() => {
+      const isCMR = isCMROrder(w);
+      const isRMFlow = !isCMR && !isWODone(w) && !isWORejected(w);
+      if (isRMFlow) {
+        return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+          <select id="qa-sel" class="qa-sel"><option value="">توجيه لفني...</option>${DB.lists.techs.map(t=>`<option ${w.tech===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+          <button class="btn btn-sm btn-blu" onclick="quickStatusWO('${esc(w.id)}','تم البدء',document.getElementById('qa-sel').value)">🚀 بدء</button>
+          <button class="btn btn-sm btn-teal" onclick="quickStatusWO('${esc(w.id)}','تحت التنفيذ',document.getElementById('qa-sel').value)">⚙️ تحت التنفيذ</button>
+          <button class="btn btn-sm btn-pur" onclick="openRMStatusNoteModal('${esc(w.id)}','جاري شراء قطع الغيار')">🛒 قطع غيار / بدء عهدة</button>
+          ${!linkedCust && canCust ? `<button class="btn btn-sm btn-amb" onclick="openCustodyRequestModal('${esc(w.id)}')">💵 طلب عهدة</button>` : ''}
+          <button class="btn btn-sm btn-grn" onclick="openWOCompleteModal('${esc(w.id)}')">✅ إنهاء الصيانة${isPureRMReport(w)?' (تحويل إلى CMR)':''}</button>
+          <button class="btn btn-sm btn-red" onclick="openRMStatusNoteModal('${esc(w.id)}','مرفوض')">❌ مرفوض</button>
+        </div>`;
+      }
+      return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:8px 10px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0">
+        <span class="badge b-ok" style="font-size:12px">${isWORejected(w) ? '❌ طلب مرفوض' : (isCMR ? '✅ أمر صيانة منتهٍ (CMR)' : '✅ تمت الصيانة')}</span>
+        ${isCMR && !isWODone(w) && !isWORejected(w) ? `<button class="btn btn-sm btn-grn" onclick="quickStatusWO('${esc(w.id)}','تمت الصيانة')">✅ تأكيد تمام الصيانة</button>` : ''}
+        ${isWODone(w) && isPureRMReport(w) ? `<button class="btn btn-sm btn-grn" onclick="closeModal();convertDoneRMToCMR('${esc(w.id)}')">🔄 تحويل الآن إلى CMR</button>` : ''}
+        <button class="btn btn-sm btn-out" onclick="closeModal();openWOModal('${esc(w.id)}', 2)">🧾 الفواتير والتكلفة</button>
+        <button class="btn btn-sm btn-out" onclick="closeModal();openWOModal('${esc(w.id)}')">✏️ تعديل البيانات</button>
+        ${CFG.pageControls.showPrintWO ? `<button class="btn btn-sm btn-blu" onclick="printWO('${esc(w.id)}')">🖨️ طباعة A5</button>` : ''}
+        ${CFG.pageControls.enableRatings && isWODone(w) && (w.tech||w.assignedName) ? `<button class="btn btn-sm btn-amb" onclick="openRateModal('${esc(w.id)}','${esc(w.tech||w.assignedName)}')">⭐ تقييم</button>` : ''}
+      </div>`;
+    })()}
     ${CFG.pageControls.enableComments ? `
       <div style="border-top:1px solid var(--bdr);padding-top:10px">
         <b style="font-size:12.5px;color:var(--p)">التعليقات والمنشن (@username)</b>
@@ -7171,6 +7666,16 @@ function openWOCompleteModal(woId) {
         <span>🔄 سيتم تحويل البلاغ <b>${fmtWOId(w.id)}</b> تلقائياً إلى أمر صيانة رقم: <b id="comp-next-cmr">${fmtWOId(prevInfo ? prevInfo.previewId : nextCMRId(today))}</b> (يُثبّت الرقم التسلسلي نهائياً لحظة الحفظ لمنع أي تكرار)</span>
       </div>` : `<div style="margin-bottom:10px;font-size:12.5px;color:var(--muted)">أمر الصيانة: <b>${fmtWOId(w.id)}</b> — ${esc(w.loc)}</div>`}
 
+    ${(() => {
+      const aCusts = typeof findAllActiveCustodiesForWO === 'function' ? findAllActiveCustodiesForWO(w).filter(x => getCustodyStage(x.c) !== 'verified_settled') : [];
+      if (!aCusts.length) return '';
+      const x = aCusts[0], st = getCustodyStage(x.c);
+      return `<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12px;color:#92400e;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <div>💡 <b>تنبيه عهدة مرتبطة:</b> هذا البلاغ مربوط بالعهدة <b dir="ltr">${esc(x.c.id)}</b> (${fmtMoney(x.c.amount)} — ${esc(x.c.paidStatus || '')}). ${st==='received'?'يُفضّل إنهاؤه عبر «تسوية العهدة وتحويل لـ CMR» لترحيل فواتير العهدة تلقائياً!':''}</div>
+        ${st==='received' ? `<button type="button" class="btn btn-sm btn-teal" onclick="closeModal();openCustodySettlementModal(${x.idx})">🧾 الذهاب لتسوية العهدة وتحويل لـ CMR</button>` : ''}
+      </div>`;
+    })()}
+
     <div style="background:#f8faf9;border:1px solid var(--bdr);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12px">
       <b>${esc(w.desc)}</b>
       <div style="color:var(--muted);margin-top:3px">📍 ${esc(w.loc)} (${esc(w.dept)}) · 🏷️ ${esc(w.type)} ${w.assetId ? `· ⚙️ <span class="badge b-pur">${esc(w.assetId)}</span>` : ''}</div>
@@ -7667,14 +8172,21 @@ function openWOModal(id, startStep=1) {
       <div class="g3">
         <div><label>الأولوية</label><select id="wo-pri"><option value="عادية" ${!w||w.pri==='عادية'?'selected':''}>عادية</option><option value="طوارئ" ${w&&w.pri==='طوارئ'?'selected':''}>طوارئ</option></select></div>
         <div><label>تاريخ الطلب</label><input type="date" id="wo-rdate" value="${esc(w?w.reqDate:today)}" ${!w?`onchange="if(_myDraftLock){_myDraftLock.year=String(this.value||new Date().toISOString().slice(0,10)).slice(0,4);startWODraftLock('cmr',_myDraftLock.year);refreshOpenOrderDraftPreview();}"`:''}></div>
-        <div><label>الحالة</label><select id="wo-status">${WO_STATUSES.map(s=>`<option ${w&&w.status===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+        <div><label>الحالة ${(!w || isCMROrder(w)) ? '<span style="color:var(--green);font-size:10.5px">(أمر CMR منتهٍ تلقائياً)</span>' : ''}</label><select id="wo-status">${(() => {
+          const isCMRMode = !w || isCMROrder(w);
+          const curSt = w ? (w.status || 'تمت الصيانة') : 'تمت الصيانة';
+          const opts = isCMRMode
+            ? [...new Set(['تمت الصيانة', 'مرفوض', curSt])]
+            : WO_STATUSES;
+          return opts.map(s => `<option value="${esc(s)}" ${curSt===s?'selected':''}>${esc(s)}</option>`).join('');
+        })()}</select></div>
       </div>
       <div class="g2">
         <div><label>تكليف لمستخدم ${canAssignTasks(CURRENT_USER)?'(اختياري)':'(من صلاحية المكلفين فقط)'}</label><select id="wo-asg" ${canAssignTasks(CURRENT_USER)?'':'disabled'}><option value="">— غير محدد —</option>${getAssignableUsers(w?w.assignedTo:'').map(u=>`<option value="${esc(u.username)}" ${w&&(w.assignedTo||'').toLowerCase()===u.username.toLowerCase()?'selected':''}>${esc(u.name)} (@${esc(u.username)})</option>`).join('')}</select></div>
         <div><label>سبب الرفض (إن وُجد)</label><input id="wo-rej" value="${esc(w?w.rejectReason||'':'')}" placeholder="يُكتب في حالة رفض الطلب"></div>
       </div>
       <div class="g4">
-        <div><label>تاريخ الإتمام</label><input type="date" id="wo-ddate" value="${esc(w?w.doneDate:'')}"></div>
+        <div><label>تاريخ الإتمام</label><input type="date" id="wo-ddate" value="${esc(w?(w.doneDate||''):today)}"></div>
         <div><label>مصنعية (ج)</label><input type="number" id="wo-labor" value="${w?Number(w.labor)||0:0}" oninput="updateWOStep2Summary()"></div>
         <div><label>قطع غيار وخامات (ج) ${invCount?`<span style="color:var(--teal);font-size:10.5px">(فواتير: ${fmtMoney(invTot)})</span>`:''}</label><input type="number" id="wo-mat" value="${w?Number(w.matCost)||0:0}"></div>
         <div><label>تكاليف أخرى (ج)</label><input type="number" id="wo-other" value="${w?Number(w.otherCost)||0:0}" oninput="updateWOStep2Summary()"></div>
@@ -11796,12 +12308,13 @@ function findLinkedWOForCustody(c) {
   return null;
 }
 
-function findActiveCustodyForWO(w) {
-  if (!w) return null;
+function findAllActiveCustodiesForWO(w) {
+  if (!w) return [];
   const wId = String(w.id || '').trim();
   const wRep = String(w.reportId || '').trim();
   const wCid = String(w.custodyId || '').trim();
   const list = DB.custodies || [];
+  const out = [];
   for (let idx = list.length - 1; idx >= 0; idx--) {
     const c = list[idx];
     if (!c || getCustodyStage(c) === 'rejected') continue;
@@ -11812,10 +12325,37 @@ function findActiveCustodyForWO(w) {
       (cWo && (cWo === wId || (wRep && cWo === wRep))) ||
       (cRep && (cRep === wId || (wRep && cRep === wRep)))
     ) {
-      return { c, idx };
+      out.push({ c, idx });
     }
   }
-  return null;
+  return out;
+}
+
+function findActiveCustodyForWO(w) {
+  const all = findAllActiveCustodiesForWO(w);
+  return all.length ? all[0] : null;
+}
+
+function isCustodyNeedingMyAction(c, u) {
+  if (!c || !u || u.role === 'viewer') return false;
+  const st = getCustodyStage(c);
+  const isAdm = isPrimaryAdmin(u);
+  if (st === 'pending_approval') {
+    const ap = getCustodyApprovals(c);
+    if (!ap.maint.approved && canApproveCustodyMaint(u) && !isAdm) return true;
+    if (ap.maint.approved && !ap.acct.approved && canApproveCustodyAcct(u) && !isAdm) return true;
+  }
+  if (st === 'approved' && canFinanceCustody(u)) return true;
+  if (st === 'disbursed' && isCustodyOwner(c, u)) return true;
+  if (st === 'received' && isCustodyOwner(c, u)) return true;
+  if (st === 'settlement_pending' && canFinanceCustody(u)) return true;
+  return false;
+}
+
+function getPendingCustodyActionCount(u) {
+  if (!u || u.active === false || !canAccess('custody')) return 0;
+  const seeAll = canViewAllCustodies(u);
+  return (DB.custodies || []).filter(c => (seeAll || isCustodyOwner(c, u)) && isCustodyNeedingMyAction(c, u)).length;
 }
 
 const CUSTODY_STAGES = [
@@ -11905,38 +12445,101 @@ function addCustodyLog(c, step, note = '') {
   });
 }
 
+function getCustodyDeepLink(custodyId) {
+  try {
+    const base = (location.origin && location.origin !== 'null')
+      ? (location.origin + location.pathname)
+      : String(location.href || '').split('?')[0].split('#')[0];
+    return base + '?custody=' + encodeURIComponent(String(custodyId || ''));
+  } catch (_e) { return ''; }
+}
+
+function copyCustodyDeepLink(custodyId) {
+  const link = getCustodyDeepLink(custodyId);
+  if (!link) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast('🔗 تم نسخ رابط العهدة المباشر'));
+  else prompt('رابط العهدة المباشر:', link);
+}
+
+function openCustodyFromDeepLink(custodyId) {
+  if (!CURRENT_USER) return;
+  if (!canAccess('custody')) {
+    toast('⛔ ليس لديك صلاحية الدخول لشاشة العُهد المالية', false);
+    openHome();
+    return;
+  }
+  openApp('custody');
+  const idx = (DB.custodies || []).findIndex(x => String(x?.id || '').trim().toLowerCase() === String(custodyId || '').trim().toLowerCase());
+  if (idx < 0) return toast('لم يتم العثور على العهدة رقم: ' + custodyId, false);
+  const c = DB.custodies[idx];
+  const st = getCustodyStage(c);
+  const ap = getCustodyApprovals(c);
+  const isAdm = isPrimaryAdmin(CURRENT_USER);
+
+  if (st === 'pending_approval') {
+    if (!ap.maint.approved && canApproveCustodyMaint(CURRENT_USER) && !isAdm) return openCustodyApproveModal(idx, 'maint');
+    if (ap.maint.approved && !ap.acct.approved && canApproveCustodyAcct(CURRENT_USER) && !isAdm) return openCustodyApproveModal(idx, 'acct');
+    return openCustodyDetailModal(idx);
+  }
+  if (st === 'approved' && canFinanceCustody(CURRENT_USER)) return openCustodyDisburseModal(idx);
+  if (st === 'settlement_pending' && canFinanceCustody(CURRENT_USER)) return openCustodyVerifyModal(idx);
+  if (st === 'received' && isCustodyOwner(c, CURRENT_USER)) return openCustodySettlementModal(idx);
+  return openCustodyDetailModal(idx);
+}
+
+function getCustodyStageWARecipients(eventKind = 'request') {
+  const s1 = getWANotifyRecipients(CFG.custodyWAStage1);
+  const s2 = getWANotifyRecipients(CFG.custodyWAStage2);
+  const s3 = getWANotifyRecipients(CFG.custodyWAStage3);
+  const legacyCust = getWANotifyRecipients(CFG.custodyWhatsapp);
+  const fallbackAll = getWANotifyRecipients(CFG.whatsapp);
+
+  if (eventKind === 'request') {
+    if (s1.length) return { recs: s1, source: 'stage1', hint: 'المرحلة 1 — اعتماد الصيانة (كابتن رامي):' };
+  } else if (eventKind === 'maint_approved') {
+    if (s2.length) return { recs: s2, source: 'stage2', hint: 'المرحلة 2 — اعتماد مدير الحسابات (مستر شادي):' };
+  } else if (eventKind === 'approved' || eventKind === 'settlement' || eventKind === 'disbursed') {
+    if (s3.length) return { recs: s3, source: 'stage3', hint: 'المرحلة 3 — قسم الحسابات (الصرف والتسوية):' };
+  }
+  if (legacyCust.length) return { recs: legacyCust, source: 'legacy', hint: 'أرقام واتساب العُهد والاعتمادات المسجّلة:' };
+  return { recs: fallbackAll, source: 'fallback', hint: 'لم تُسجّل أرقام خاصة لهذه المرحلة بعد — يُعرض أرقام الواتساب العامة (يمكنك تخصيص أرقام كل مرحلة من الإعدادات ← الهوية):' };
+}
+
 function buildCustodyWAText(c, eventKind = 'request') {
   const amt = fmtMoney(c.amount);
   const expTot = calcCustodyExpensesTotal(c);
   const rem = Math.round(((Number(c.amount) || 0) - expTot) * 100) / 100;
   const ap = getCustodyApprovals(c);
   const woLine = c.woId ? `\n🔧 طلب الصيانة: ${c.woId}${c.reportId && c.reportId !== c.woId ? ' (أصل البلاغ ' + c.reportId + ')' : ''}` : '';
+  const link = getCustodyDeepLink(c.id);
+  const linkLine = link ? `\n🔗 رابط الموافقة / المتابعة المباشر:\n${link}` : '';
+
+  if (eventKind === 'maint_approved') {
+    return `*✅ تم اعتماد الصيانة (${ap.maint.by || 'الصيانة'}) — عهدة ${c.id}*\n👤 الموظف: ${c.holder}${c.dept ? '\n🏢 الإدارة: ' + c.dept : ''}\n💰 المبلغ المعتمد: ${amt}\n📝 الغرض: ${c.reason || '—'}${woLine}\n⏳ بانتظار موافقة أو رفض مدير الحسابات (المرحلة 2)${linkLine}`;
+  }
   if (eventKind === 'approved') {
-    return `*✅ اكتمل اعتماد العهدة المالية — ${c.id}*\n👤 الموظف: ${c.holder}\n💰 المبلغ المعتمد: ${amt}\n📝 الغرض: ${c.reason || '—'}${woLine}\n🔧 اعتماد الصيانة: ${ap.maint.by || '—'}\n✅ اعتماد الحسابات: ${ap.acct.by || '—'}\n💵 الحالة: جاهزة للصرف من قسم الحسابات`;
+    return `*✅ اكتمل الاعتمادان للعهدة المالية — ${c.id}*\n👤 الموظف: ${c.holder}\n💰 المبلغ المعتمد: ${amt}\n📝 الغرض: ${c.reason || '—'}${woLine}\n🔧 اعتماد الصيانة: ${ap.maint.by || '—'}\n✅ اعتماد الحسابات: ${ap.acct.by || '—'}\n💵 الحالة: جاهزة للصرف من قسم الحسابات${linkLine}`;
   }
   if (eventKind === 'disbursed') {
-    return `*💵 تم صرف عهدة مالية — ${c.id}*\n👤 الموظف: ${c.holder}\n💰 المبلغ المصروف: ${amt}\n🧾 رقم السند: ${c.voucherNo || '—'}${woLine}\n🏦 بواسطة الحسابات: ${c.disbursedBy || 'الحسابات'}\n🤝 يُرجى الدخول على النظام لتأكيد استلام العهدة`;
+    return `*💵 تم صرف عهدة مالية — ${c.id}*\n👤 الموظف: ${c.holder}\n💰 المبلغ المصروف: ${amt}\n🧾 رقم السند: ${c.voucherNo || '—'}${woLine}\n🏦 بواسطة الحسابات: ${c.disbursedBy || 'الحسابات'}\n🤝 يُرجى الدخول لتأكيد استلام العهدة${linkLine}`;
   }
   if (eventKind === 'settlement') {
-    return `*📋 تم تقديم تسوية عهدة للحسابات — ${c.id}*\n👤 الموظف: ${c.holder}\n💰 قيمة العهدة: ${amt}\n🧾 إجمالي الفواتير: ${fmtMoney(expTot)}${woLine}\n💵 ${rem >= 0 ? 'المتبقي المرتجع للحسابات' : 'فرق مستحق للموظف'}: ${fmtMoney(Math.abs(rem))}\n⏳ بانتظار تصديق قسم الحسابات`;
+    return `*📋 تم تقديم تسوية عهدة للحسابات — ${c.id}*\n👤 الموظف: ${c.holder}\n💰 قيمة العهدة: ${amt}\n🧾 إجمالي الفواتير: ${fmtMoney(expTot)}${woLine}\n💵 ${rem >= 0 ? 'المتبقي المرتجع للحسابات' : 'فرق مستحق للموظف'}: ${fmtMoney(Math.abs(rem))}\n⏳ بانتظار تصديق قسم الحسابات${linkLine}`;
   }
-  const apprState = (ap.maint.approved && !ap.acct.approved)
-    ? `تم اعتماد الصيانة (${ap.maint.by}) — بانتظار اعتماد مدير الحسابات`
-    : ((!ap.maint.approved && ap.acct.approved) ? `تم اعتماد الحسابات (${ap.acct.by}) — بانتظار اعتماد مدير الصيانة` : 'بانتظار اعتماد مدير الصيانة ومدير الحسابات');
-  return `*💵 طلب عهدة مالية جديد — ${c.id}*\n👤 الموظف: ${c.holder}${c.dept ? '\n🏢 الإدارة: ' + c.dept : ''}\n💰 المبلغ المطلوب: ${amt}\n📝 الغرض: ${c.reason || '—'}${woLine}\n📅 التاريخ: ${c.issueDate || '—'}\n⏳ الحالة: ${apprState}`;
+  return `*💵 طلب عهدة مالية جديد — ${c.id}*\n👤 الموظف: ${c.holder}${c.dept ? '\n🏢 الإدارة: ' + c.dept : ''}\n💰 المبلغ المطلوب: ${amt}\n📝 الغرض: ${c.reason || '—'}${woLine}\n📅 التاريخ: ${c.issueDate || '—'}\n⏳ المرحلة 1: بانتظار اعتماد الصيانة أولاً${linkLine}`;
 }
 
 function openCustodyWAModal(custodyId, eventKind = 'request') {
   const c = (DB.custodies || []).find(x => String(x.id) === String(custodyId));
   if (!c) return;
   const text = buildCustodyWAText(c, eventKind);
-  const custRecs = getWANotifyRecipients(CFG.custodyWhatsapp);
-  const recs = custRecs.length ? custRecs : getWANotifyRecipients(CFG.whatsapp);
+  const { recs, hint } = getCustodyStageWARecipients(eventKind);
   const titleMap = {
-    request: '📲 إرسال طلب العهدة عبر واتساب للمسؤولين',
-    approved: '📲 إرسال إشعار اكتمال الاعتمادين لقسم الحسابات',
+    request: '📲 المرحلة 1: إرسال طلب العهدة عبر واتساب لاعتماد الصيانة',
+    maint_approved: '📲 المرحلة 2: إرسال العهدة عبر واتساب لاعتماد مدير الحسابات',
+    approved: '📲 المرحلة 3: إرسال العهدة المعتمدة لقسم الحسابات للصرف',
     disbursed: '📲 إرسال إشعار صرف العهدة عبر واتساب',
-    settlement: '📲 إرسال إشعار تقديم التسوية للحسابات'
+    settlement: '📲 إرسال إشعار تقديم التسوية لقسم الحسابات للتصديق'
   };
   const enc = encodeURIComponent(text);
   window._lastWAFaultText = text;
@@ -11944,14 +12547,13 @@ function openCustodyWAModal(custodyId, eventKind = 'request') {
     <div class="modal-hd"><h3>${titleMap[eventKind] || '📲 إشعار واتساب للعُهد'}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
     <div style="background:#f8faf9;border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;white-space:pre-line;line-height:1.8">${esc(text)}</div>
     ${recs.length ? `
-      <div style="font-size:12px;font-weight:900;color:var(--p);margin-bottom:8px">
-        ${custRecs.length ? 'اضغط لإرسال الرسالة إلى أرقام العُهد والاعتمادات المسجّلة:' : 'لم تُسجّل أرقام خاصة بالعُهد بعد — يُعرض أرقام الواتساب العامة (يمكنك تخصيص أرقام العُهد من الإعدادات ← الهوية):'}
-      </div>
+      <div style="font-size:12px;font-weight:900;color:var(--p);margin-bottom:8px">${esc(hint)}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        ${recs.map((r, i) => `<a class="btn btn-grn" href="https://wa.me/${r.phone}?text=${enc}" target="_blank" rel="noopener">📲 ${esc(r.label || ('مسؤول العُهد ' + (i + 1)))} <span dir="ltr" style="opacity:.85;font-size:11px">(${esc(r.rawPhone || r.phone)})</span></a>`).join('')}
+        ${recs.map((r, i) => `<a class="btn btn-grn" href="https://wa.me/${r.phone}?text=${enc}" target="_blank" rel="noopener">📲 ${esc(r.label || ('مسؤول المرحلة ' + (i + 1)))} <span dir="ltr" style="opacity:.85;font-size:11px">(${esc(r.rawPhone || r.phone)})</span></a>`).join('')}
       </div>
-    ` : `<div class="badge b-warn" style="display:block;padding:10px;margin-bottom:12px">⚠️ لم يتم إضافة أرقام واتساب للعُهد بعد — أضفها من الإعدادات ← الهوية والخلفية والسيرفر</div>`}
+    ` : `<div class="badge b-warn" style="display:block;padding:10px;margin-bottom:12px">⚠️ لم يتم إضافة أرقام واتساب لهذه المرحلة بعد — أضفها من الإعدادات ← الهوية والخلفية والسيرفر</div>`}
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" class="btn btn-out" onclick="copyCustodyDeepLink('${esc(c.id)}')">🔗 نسخ رابط الموافقة المباشر</button>
       <button type="button" class="btn btn-out" onclick="copyWAFaultText()">📋 نسخ نص الرسالة</button>
       <button type="button" class="btn btn-teal" onclick="closeModal()">تم</button>
     </div>
@@ -12011,10 +12613,14 @@ function renderCustody() {
   const totExp = activeList.reduce((s, { c }) => s + calcCustodyExpensesTotal(c), 0);
   const openAmt = activeList.filter(({ c }) => ['disbursed', 'received', 'settlement_pending'].includes(getCustodyStage(c))).reduce((s, { c }) => s + (Number(c.amount) || 0), 0);
 
+  const myActionCnt  = allVisible.filter(({ c }) => isCustodyNeedingMyAction(c, CURRENT_USER)).length;
+  const cDisbInHand  = cDisbursed + cReceived;
   const q = (custF.q || '').trim().toLowerCase();
   const shown = allVisible.filter(({ c }) => {
     const st = getCustodyStage(c);
-    if (custTab !== 'all' && st !== custTab) return false;
+    if (custTab === 'my_action' && !isCustodyNeedingMyAction(c, CURRENT_USER)) return false;
+    else if (custTab === 'disbursed_all' && !(st === 'disbursed' || st === 'received')) return false;
+    else if (custTab !== 'all' && custTab !== 'my_action' && custTab !== 'disbursed_all' && st !== custTab) return false;
     if (q && !`${c.id || ''} ${c.holder || ''} ${c.reason || ''} ${c.dept || ''} ${c.voucherNo || ''} ${c.woId || ''} ${c.reportId || ''} ${c.approvedBy || ''} ${c.disbursedBy || ''}`.toLowerCase().includes(q)) return false;
     return true;
   }).slice().reverse();
@@ -12029,6 +12635,8 @@ function renderCustody() {
       roleBanner = `<div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:11px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;color:#065f46;font-weight:800">✅ وضع اعتماد مدير الحسابات: يوجد (${cNeedAcct}) طلب عهدة بانتظار اعتمادك لتكتمل الموافقات قبل الصرف.</div>`;
     } else if (canApprMaint && !canApprAcct) {
       roleBanner = `<div style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:11px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;color:#115e59;font-weight:800">🔧 وضع اعتماد مدير الصيانة: يوجد (${cNeedMaint}) طلب عهدة بانتظار اعتمادك الفني قبل اعتماد وصرف الحسابات.</div>`;
+    } else if (!seeAll) {
+      roleBanner = `<div style="background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:11px;padding:9px 13px;margin-bottom:12px;font-size:12.5px;color:#115e59;font-weight:800">📌 متابعة طلبات عُهدك: ⏳ بانتظار الموافقات (${cPendingAppr}) · ✅ اتوافقت للصرف (${cApproved}) · 💵 اتصرفت (${cDisbInHand}) · 📋 بانتظار التصديق (${cSetPend}) · 🔒 اتسوّت (${cSettled})</div>`;
     }
   }
 
@@ -12042,23 +12650,24 @@ function renderCustody() {
     ${roleBanner}
 
     <div class="kpi-strip">
-      <div class="kpi-box k-amb" style="cursor:pointer" onclick="custTab='pending_approval';renderCustody()"><small>⏳ بانتظار الاعتمادين</small><b>${cPendingAppr}</b></div>
-      <div class="kpi-box k-blu" style="cursor:pointer" onclick="custTab='approved';renderCustody()"><small>💵 معتمدة للصرف (حسابات)</small><b>${cApproved}</b></div>
-      <div class="kpi-box k-pur" style="cursor:pointer" onclick="custTab='settlement_pending';renderCustody()"><small>📋 تسويات بانتظار التصديق</small><b>${cSetPend}</b></div>
-      <div class="kpi-box k-teal"><small>إجمالي العُهد المفتوحة</small><b style="font-size:15px">${fmtMoney(openAmt)}</b></div>
-      <div class="kpi-box k-grn"><small>إجمالي الفواتير المسوّاة</small><b style="font-size:15px">${fmtMoney(totExp)}</b></div>
-      <div class="kpi-box"><small>إجمالي العُهد (${activeList.length})</small><b style="font-size:15px">${fmtMoney(totAmt)}</b></div>
+      <div class="kpi-box k-amb" style="cursor:pointer" onclick="custTab='pending_approval';renderCustody()"><small>⏳ بانتظار الموافقات</small><b>${cPendingAppr}</b></div>
+      <div class="kpi-box k-blu" style="cursor:pointer" onclick="custTab='approved';renderCustody()"><small>✅ اتوافقت — جاهزة للصرف</small><b>${cApproved}</b></div>
+      <div class="kpi-box k-pur" style="cursor:pointer" onclick="custTab='disbursed_all';renderCustody()"><small>💵 اتصرفت (في يد الموظف)</small><b>${cDisbInHand}</b></div>
+      <div class="kpi-box k-teal" style="cursor:pointer" onclick="custTab='settlement_pending';renderCustody()"><small>📋 تسويات بانتظار التصديق</small><b>${cSetPend}</b></div>
+      <div class="kpi-box k-grn" style="cursor:pointer" onclick="custTab='verified_settled';renderCustody()"><small>🔒 اتسوّت واتصدّقت</small><b>${cSettled}</b></div>
+      <div class="kpi-box"><small>💰 المفتوحة (${fmtMoney(openAmt)}) · الكل (${activeList.length})</small><b style="font-size:15px">${fmtMoney(totAmt)}</b></div>
     </div>
 
     <div class="card">
       <div class="tabs">
+        ${myActionCnt > 0 ? `<button class="tab-btn ${custTab==='my_action'?'act':''}" onclick="custTab='my_action';renderCustody()" style="${custTab==='my_action'?'':'background:#fef2f2;color:#b91c1c;border-color:#fecaca'}">📌 تحتاج إجراء مني (${myActionCnt})</button>` : ''}
         <button class="tab-btn ${custTab==='all'?'act':''}" onclick="custTab='all';renderCustody()">الكل (${allVisible.length})</button>
-        <button class="tab-btn ${custTab==='pending_approval'?'act':''}" onclick="custTab='pending_approval';renderCustody()">⏳ بانتظار الاعتماد (${cPendingAppr})</button>
-        <button class="tab-btn ${custTab==='approved'?'act':''}" onclick="custTab='approved';renderCustody()">✅ معتمدة للصرف (${cApproved})</button>
-        <button class="tab-btn ${custTab==='disbursed'?'act':''}" onclick="custTab='disbursed';renderCustody()">💵 بانتظار الاستلام (${cDisbursed})</button>
-        <button class="tab-btn ${custTab==='received'?'act':''}" onclick="custTab='received';renderCustody()">🤝 مفتوحة للتسوية (${cReceived})</button>
+        <button class="tab-btn ${custTab==='pending_approval'?'act':''}" onclick="custTab='pending_approval';renderCustody()">⏳ بانتظار الموافقات (${cPendingAppr})</button>
+        <button class="tab-btn ${custTab==='approved'?'act':''}" onclick="custTab='approved';renderCustody()">✅ اتوافقت للصرف (${cApproved})</button>
+        <button class="tab-btn ${custTab==='disbursed'?'act':''}" onclick="custTab='disbursed';renderCustody()">💵 اتصرفت — بانتظار الاستلام (${cDisbursed})</button>
+        <button class="tab-btn ${custTab==='received'?'act':''}" onclick="custTab='received';renderCustody()">🤝 مستلمة — مفتوحة للتسوية (${cReceived})</button>
         <button class="tab-btn ${custTab==='settlement_pending'?'act':''}" onclick="custTab='settlement_pending';renderCustody()">📋 بانتظار تصديق الحسابات (${cSetPend})</button>
-        <button class="tab-btn ${custTab==='verified_settled'?'act':''}" onclick="custTab='verified_settled';renderCustody()">🔒 مُسوّاة ومُصدّق عليها (${cSettled})</button>
+        <button class="tab-btn ${custTab==='verified_settled'?'act':''}" onclick="custTab='verified_settled';renderCustody()">🔒 اتسوّت واتصدّقت (${cSettled})</button>
         ${cRejected ? `<button class="tab-btn ${custTab==='rejected'?'act':''}" onclick="custTab='rejected';renderCustody()">❌ مرفوضة (${cRejected})</button>` : ''}
       </div>
 
@@ -12114,10 +12723,10 @@ function renderCustody() {
 
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--bdr)">
               ${st === 'pending_approval' ? `
-                ${!ap.maint.approved && canApprMaint ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${idx},'maint')">🔧 اعتماد (مدير الصيانة)</button>` : ''}
-                ${!ap.acct.approved && canApprAcct ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'acct')">✅ اعتماد (مدير الحسابات)</button>` : ''}
-                ${isAdmin && !ap.bothDone ? `<button class="btn btn-sm btn-blu" onclick="openCustodyApproveModal(${idx},'both')">⚡ اعتماد نهائي (الطرفين)</button>` : ''}
-                ${canAppr ? `<button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>` : ''}
+                ${!ap.maint.approved && canApprMaint && !isAdmin ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${idx},'maint')">🔧 اعتماد (مدير الصيانة)</button>` : ''}
+                ${ap.maint.approved && !ap.acct.approved && canApprAcct && !isAdmin ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'acct')">✅ اعتماد (مدير الحسابات)</button>` : ''}
+                ${!ap.maint.approved && canApprAcct && !canApprMaint && !isAdmin ? `<span class="badge b-warn">⏳ بانتظار اعتماد الصيانة أولاً</span>` : ''}
+                ${((!ap.maint.approved && canApprMaint) || (ap.maint.approved && !ap.acct.approved && canApprAcct)) && !isAdmin ? `<button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>` : ''}
               ` : ''}
               ${st === 'approved' && canFin ? `
                 <button class="btn btn-sm btn-blu" onclick="openCustodyDisburseModal(${idx})">💵 تأكيد صرف العهدة (حسابات)</button>
@@ -12133,7 +12742,7 @@ function renderCustody() {
               ` : ''}
               <button class="btn btn-sm btn-out" onclick="openCustodyDetailModal(${idx})">👁️ التفاصيل والسجل (${(c.history || []).length})</button>
               <button class="btn btn-sm btn-out" onclick="printCustodyVoucherA5(${idx})">🖨️ سند PDF</button>
-              ${st === 'pending_approval' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','request')">📲 واتساب للاعتماد</button>` : ''}
+              ${st === 'pending_approval' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','${ap.maint.approved ? 'maint_approved' : 'request'}')">📲 ${ap.maint.approved ? 'واتساب لمدير الحسابات' : 'واتساب لاعتماد الصيانة'}</button>` : ''}
               ${st === 'approved' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','approved')">📲 واتساب للحسابات</button>` : ''}
               ${st === 'settlement_pending' ? `<button class="btn btn-sm btn-out" onclick="openCustodyWAModal('${esc(c.id)}','settlement')">📲 واتساب للتصديق</button>` : ''}
               ${isAdmin ? `<button class="btn btn-sm btn-red" onclick="deleteCustodyRecord(${idx})" title="حذف العهدة (تُحفظ في سلة المحذوفات)">🗑️</button>` : ''}
@@ -12233,23 +12842,28 @@ function submitCustodyRequest() {
   }
 }
 
-// 2) Dual Approval: Maintenance Manager (maint) + Accounts Manager / Mr. Shady (acct)
-function openCustodyApproveModal(idx, side = '') {
+// 2) Sequential Dual Approval: Stage 1 Maintenance (Captain Ramy) FIRST -> Stage 2 Accounting Manager (Mr. Shady) SECOND
+// Primary Admin retains a hidden emergency override inside openCustodyDetailModal only.
+function openCustodyApproveModal(idx, side = '', isAdminOverride = false) {
   const c = DB.custodies[idx]; if (!c) return;
   const ap = getCustodyApprovals(c);
+  const isAdm = isPrimaryAdmin(CURRENT_USER);
   if (!side) {
     if (!ap.maint.approved && canApproveCustodyMaint(CURRENT_USER)) side = 'maint';
-    else if (!ap.acct.approved && canApproveCustodyAcct(CURRENT_USER)) side = 'acct';
-    else if (isPrimaryAdmin(CURRENT_USER)) side = 'both';
+    else if (ap.maint.approved && !ap.acct.approved && canApproveCustodyAcct(CURRENT_USER)) side = 'acct';
+    else if (isAdm) side = 'both';
   }
   if (side === 'maint' && !canApproveCustodyMaint(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية اعتماد العُهد (مدير الصيانة)', false);
   if (side === 'acct' && !canApproveCustodyAcct(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية اعتماد العُهد (مدير الحسابات)', false);
-  if (side === 'both' && !isPrimaryAdmin(CURRENT_USER)) return toast('⛔ الاعتماد النهائي للطرفين متاح للأدمن الرئيسي فقط', false);
-  if (!side) return toast('⛔ ليس لديك صلاحية اعتماد هذه العهدة أو تم اعتمادها بالفعل', false);
+  if (side === 'acct' && !ap.maint.approved && !(isAdm && isAdminOverride)) return toast('⛔ يجب موافقة مدير الصيانة (المرحلة 1) أولاً قبل اعتماد مدير الحسابات', false);
+  if (side === 'both' && !isAdm) return toast('⛔ هذا الإجراء متاح للأدمن الرئيسي فقط', false);
+  if (!side) return toast('⛔ ليس لديك صلاحية اعتماد هذه العهدة أو لم يحن دورها بعد', false);
 
   const sideTitle = side === 'maint'
-    ? '🔧 اعتماد مدير الصيانة'
-    : (side === 'acct' ? '✅ اعتماد مدير الحسابات' : '⚡ اعتماد نهائي (الصيانة + الحسابات)');
+    ? (isAdminOverride && isAdm ? '🔧 اعتماد بالنيابة (الصيانة)' : '🔧 اعتماد مدير الصيانة (المرحلة 1)')
+    : (side === 'acct'
+      ? (isAdminOverride && isAdm ? '✅ اعتماد بالنيابة (مدير الحسابات)' : '✅ اعتماد مدير الحسابات (المرحلة 2)')
+      : '⚡ اعتماد الطرفين (طوارئ)');
   const willComplete = (side === 'both') || (side === 'maint' && ap.acct.approved) || (side === 'acct' && ap.maint.approved);
 
   showModal(`
@@ -12262,36 +12876,42 @@ function openCustodyApproveModal(idx, side = '') {
     </div>
     <div style="background:${willComplete ? '#ecfdf5' : '#fffbeb'};border:1px solid ${willComplete ? '#a7f3d0' : '#fde68a'};border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:${willComplete ? '#065f46' : '#92400e'}">
       ${willComplete
-        ? '✅ بتأكيد هذا الاعتماد ستكتمل الموافقات وتنتقل العهدة مباشرة لقسم الحسابات للصرف.'
-        : (side === 'maint' ? '⏳ بعد اعتمادك ستنتقل العهدة لانتظار اعتماد <b>مدير الحسابات</b> قبل الصرف.' : '⏳ بعد اعتمادك ستنتقل العهدة لانتظار اعتماد <b>مدير الصيانة</b> قبل الصرف.')}
+        ? '✅ بتأكيد هذا الاعتماد ستكتمل الموافقات وتنتقل العهدة مباشرة لقسم الحسابات للصرف (مع زر إرسال واتساب للحسابات).'
+        : '📲 بعد اعتمادك ستظهر فوراً رسالة واتساب جاهزة بلينك الموافقة لإرسالها لمدير الحسابات (المرحلة 2).'}
     </div>
     <label>المبلغ المعتمد للصرف (ج.م) *</label>
     <input type="number" id="ca-amt" value="${Number(c.amount) || 0}" min="1" step="1">
     <label>ملاحظة الاعتماد (اختياري)</label>
     <input id="ca-note" placeholder="مثال: معتمد للصرف حسب المراجعة">
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-      <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
-      <button class="btn btn-grn" onclick="confirmCustodyApproval(${idx},'${side}')">✅ تأكيد ${sideTitle}</button>
+    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض الطلب</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
+        <button class="btn btn-grn" onclick="confirmCustodyApproval(${idx},'${side}',${isAdminOverride?'true':'false'})">✅ تأكيد الاعتماد</button>
+      </div>
     </div>
   `);
 }
 
-function confirmCustodyApproval(idx, side = 'both') {
+function confirmCustodyApproval(idx, side = 'both', isAdminOverride = false) {
   const c = DB.custodies[idx]; if (!c) return;
+  const isAdm = isPrimaryAdmin(CURRENT_USER);
+  const prevAp = getCustodyApprovals(c);
   if (side === 'maint' && !canApproveCustodyMaint(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية اعتماد العُهد (مدير الصيانة)', false);
   if (side === 'acct' && !canApproveCustodyAcct(CURRENT_USER)) return toast('⛔ ليس لديك صلاحية اعتماد العُهد (مدير الحسابات)', false);
-  if (side === 'both' && !isPrimaryAdmin(CURRENT_USER)) return toast('⛔ الاعتماد النهائي للطرفين متاح للأدمن الرئيسي فقط', false);
+  if (side === 'acct' && !prevAp.maint.approved && !(isAdm && isAdminOverride)) return toast('⛔ يجب موافقة مدير الصيانة أولاً قبل اعتماد مدير الحسابات', false);
+  if (side === 'both' && !isAdm) return toast('⛔ هذا الإجراء متاح للأدمن الرئيسي فقط', false);
 
   const amt = Number(document.getElementById('ca-amt')?.value) || 0;
   if (amt <= 0) return toast('أدخل مبلغاً معتمداً صحيحاً', false);
   const note = (document.getElementById('ca-note')?.value || '').trim();
   const nowStr = new Date().toLocaleString('ar-EG');
-  const prevAp = getCustodyApprovals(c);
   c.maintApproval = prevAp.maint;
   c.acctApproval  = prevAp.acct;
   c.amount = amt;
 
-  const stamp = { approved: true, by: CURRENT_USER.name, username: CURRENT_USER.username, at: nowStr, note };
+  const byName = CURRENT_USER.name + (isAdminOverride && isAdm ? ' (اعتماد إدارة)' : '');
+  const stamp = { approved: true, by: byName, username: CURRENT_USER.username, at: nowStr, note };
   if (side === 'maint' || side === 'both') c.maintApproval = { ...stamp };
   if (side === 'acct'  || side === 'both') c.acctApproval  = { ...stamp };
 
@@ -12307,23 +12927,29 @@ function confirmCustodyApproval(idx, side = 'both') {
   if (ap.bothDone) {
     c.workflowStatus = 'approved';
     syncCustodyLegacyFields(c);
-    addCustodyLog(c, side === 'both' ? 'اعتماد نهائي (الطرفين)' : (side === 'maint' ? 'اعتماد مدير الصيانة (اكتمل الاعتمادان)' : 'اعتماد مدير الحسابات (اكتمل الاعتمادان)'), `تم اعتماد ${fmtMoney(amt)} وأصبحت جاهزة للصرف من الحسابات${note ? ' — ' + note : ''}`);
+    addCustodyLog(c, side === 'both' ? 'اعتماد نهائي (إدارة)' : 'اعتماد مدير الحسابات (اكتمل الاعتمادان)', `تم اعتماد ${fmtMoney(amt)} وأصبحت جاهزة للصرف من الحسابات${note ? ' — ' + note : ''}`);
     if (c.requesterUsername) pushNotif(c.requesterUsername, `✅ اكتمل اعتماد العهدة ${c.id} (${fmtMoney(amt)}) — جاهزة للصرف من الحسابات`, c.id);
     saveAll();
     closeModal();
     refreshAfterCustodyChange();
     toast(`✅ اكتمل الاعتمادان للعهدة ${c.id} وأصبحت جاهزة للصرف من قسم الحسابات`);
+    if (CFG.pageControls.showWhatsApp !== false) {
+      openCustodyWAModal(c.id, 'approved');
+    }
   } else {
     c.workflowStatus = 'pending_approval';
     syncCustodyLegacyFields(c);
-    const stepLbl = side === 'maint' ? 'اعتماد مدير الصيانة' : 'اعتماد مدير الحسابات';
-    const waitLbl = side === 'maint' ? 'بانتظار اعتماد مدير الحسابات' : 'بانتظار اعتماد مدير الصيانة';
+    const stepLbl = side === 'maint' ? 'اعتماد مدير الصيانة (المرحلة 1)' : 'اعتماد مدير الحسابات';
+    const waitLbl = side === 'maint' ? 'بانتظار اعتماد مدير الحسابات (المرحلة 2)' : 'بانتظار اعتماد مدير الصيانة';
     addCustodyLog(c, stepLbl, `تم اعتماد ${fmtMoney(amt)} (${waitLbl})${note ? ' — ' + note : ''}`);
     if (c.requesterUsername) pushNotif(c.requesterUsername, `✔️ تم ${stepLbl} على العهدة ${c.id} (${fmtMoney(amt)}) — ${waitLbl}`, c.id);
     saveAll();
     closeModal();
     refreshAfterCustodyChange();
     toast(`✅ تم تسجيل ${stepLbl} — ${waitLbl}`);
+    if (side === 'maint' && CFG.pageControls.showWhatsApp !== false) {
+      openCustodyWAModal(c.id, 'maint_approved');
+    }
   }
 }
 
@@ -12456,6 +13082,7 @@ function renderCustodySettlementModalBody() {
       <div class="kpi-box k-teal"><small>إجمالي الفواتير (${exps.length})</small><b>${fmtMoney(expTot)}</b></div>
       <div class="kpi-box ${rem === 0 ? 'k-grn' : (rem > 0 ? 'k-amb' : 'k-red')}"><small>${rem >= 0 ? 'المتبقي المرتجع للحسابات' : 'فرق مستحق للموظف'}</small><b>${fmtMoney(Math.abs(rem))}</b></div>
     </div>
+    ${rem < 0 ? `<div style="background:var(--red-bg);border:1.5px solid #fca5a5;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;color:#991b1b;font-weight:800">⚠️ تنبيه مالي: إجمالي الفواتير (${fmtMoney(expTot)}) أكبر من مبلغ العهدة المصروف (${fmtMoney(c.amount)}) بفارق <b>${fmtMoney(Math.abs(rem))}</b> مستحق للموظف من قسم الحسابات.</div>` : ''}
 
     ${linkedWO ? `
       <div style="background:${isLinkedRM ? '#ecfdf5' : '#eff6ff'};border:1.5px solid ${isLinkedRM ? '#6ee7b7' : '#93c5fd'};border-radius:11px;padding:10px 12px;margin-bottom:10px">
@@ -12708,6 +13335,7 @@ function openCustodyVerifyModal(idx) {
       <div class="kpi-box k-amb"><small>المرتجع النقدي المسجّل</small><b>${fmtMoney(c.returnedCash || 0)}</b></div>
       <div class="kpi-box ${rem === (Number(c.returnedCash) || 0) ? 'k-grn' : 'k-red'}"><small>صافي الفرق</small><b>${fmtMoney(Math.round((rem - (Number(c.returnedCash) || 0)) * 100) / 100)}</b></div>
     </div>
+    ${rem < 0 ? `<div style="background:var(--red-bg);border:1.5px solid #fca5a5;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;color:#991b1b;font-weight:800">⚠️ تنبيه للحسابات: إجمالي الفواتير (${fmtMoney(expTot)}) يتجاوز قيمة العهدة المصروفة (${fmtMoney(c.amount)}) بفارق <b>${fmtMoney(Math.abs(rem))}</b> مستحق للموظف.</div>` : ''}
     ${c.woId ? `<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;padding:7px 10px;margin-bottom:10px;font-size:12px;color:#065f46">🔧 <b>أمر الصيانة المرتبط:</b> <span dir="ltr"><b>${esc(c.woId)}</b></span>${c.reportId && c.reportId !== c.woId ? ` (تحوّل من <span dir="ltr">${esc(c.reportId)}</span>)` : ''}</div>` : ''}
 
     <div class="tbl-wrap" style="max-height:200px;overflow-y:auto;margin-bottom:10px">
@@ -12767,13 +13395,16 @@ function openCustodyDetailModal(idx) {
   const exps = Array.isArray(c.expenses) ? c.expenses : [];
   const hist = Array.isArray(c.history) ? c.history : [];
   const expTot = calcCustodyExpensesTotal(c);
+  const st = getCustodyStage(c);
+  const ap = getCustodyApprovals(c);
+  const isAdm = isPrimaryAdmin(CURRENT_USER);
   showModal(`
     <div class="modal-hd"><h3>👁️ تفاصيل وسجل العهدة — ${esc(c.id)}</h3><button class="btn btn-sm btn-out" onclick="closeModal()">✕</button></div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
       <div><b>👤 ${esc(c.holder)}</b> ${c.dept ? `· ${esc(c.dept)}` : ''} · 💰 <b>${fmtMoney(c.amount)}</b>${c.woId ? ` · 🔧 <span dir="ltr"><b>${esc(c.woId)}</b></span>` : ''}</div>
       ${custodyStageBadge(c)}
     </div>
-    ${getCustodyStage(c) !== 'rejected' ? renderDualApprovalPills(c) : ''}
+    ${st !== 'rejected' ? renderDualApprovalPills(c) : ''}
     ${renderCustodyStepperHtml(c)}
     <div style="font-size:13px;margin-bottom:10px"><b>📝 الغرض:</b> ${esc(c.reason || '—')}</div>
     ${exps.length ? `
@@ -12790,9 +13421,25 @@ function openCustodyDetailModal(idx) {
         ${h.note ? `<div style="margin-top:2px">${esc(h.note)}</div>` : ''}
       </div>`).join('') || '<div style="color:var(--muted);font-size:12px">لا يوجد سجل حركات بعد</div>'}
     </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-      <button class="btn btn-blu" onclick="printCustodyVoucherA5(${idx})">🖨️ سند العهدة (PDF / A5)</button>
-      <button class="btn btn-out" onclick="closeModal()">إغلاق</button>
+    <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:10px">
+      <div>
+        ${isAdm && st === 'pending_approval' ? `
+          <details id="admin-cust-override-box" style="font-size:11px;color:var(--muted)">
+            <summary style="cursor:pointer;list-style:none;user-select:none;opacity:.55;padding:3px 6px">⚙️</summary>
+            <div style="margin-top:6px;padding:8px;border-radius:9px;background:#f8fafc;border:1px dashed #cbd5e1;display:flex;gap:6px;flex-wrap:wrap">
+              ${!ap.maint.approved ? `<button class="btn btn-sm btn-teal" onclick="openCustodyApproveModal(${idx},'maint',true)">🔧 اعتماد بالنيابة (الصيانة)</button>` : ''}
+              ${!ap.acct.approved ? `<button class="btn btn-sm btn-grn" onclick="openCustodyApproveModal(${idx},'acct',true)">✅ اعتماد بالنيابة (مدير الحسابات)</button>` : ''}
+              ${!ap.bothDone ? `<button class="btn btn-sm btn-blu" onclick="openCustodyApproveModal(${idx},'both',true)">⚡ اعتماد الطرفين (طوارئ)</button>` : ''}
+              <button class="btn btn-sm btn-red" onclick="openCustodyRejectModal(${idx})">❌ رفض</button>
+            </div>
+          </details>
+        ` : ''}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-out" onclick="copyCustodyDeepLink('${esc(c.id)}')">🔗 نسخ رابط العهدة</button>
+        <button class="btn btn-blu" onclick="printCustodyVoucherA5(${idx})">🖨️ سند العهدة (PDF / A5)</button>
+        <button class="btn btn-out" onclick="closeModal()">إغلاق</button>
+      </div>
     </div>
   `, true);
 }
@@ -12970,9 +13617,12 @@ const EXCEL_TEMPLATES = {
   custody: {
     sheet: 'العُهد_المالية',
     title: 'العُهد المالية والتسويات',
-    headers: ['اسم مستلم العهدة','سبب العهدة','تاريخ الصرف (YYYY-MM-DD)','قيمة العهدة','تاريخ التسوية','قيمة التسوية','المستلم','الحالة (معلق / تم التسوية / تم سداد الفرق)','ملاحظات'],
-    sample: ['يحيى','شراء خامات سباكة',new Date().toISOString().slice(0,10),2000,'',0,'','معلق','مثال - يمكنك حذفه'],
-    getRows: () => (DB.custodies||[]).map(c => [c.holder||'', c.reason||'', c.issueDate||'', Number(c.amount)||0, c.settleDate||'', Number(c.settledAmt)||0, c.receiver||'', c.paidStatus||'معلق', c.notes||''])
+    headers: ['اسم مستلم العهدة','سبب العهدة','تاريخ الصرف (YYYY-MM-DD)','قيمة العهدة','تاريخ التسوية','قيمة التسوية','المستلم','الحالة','ملاحظات','رقم العهدة','طلب الصيانة','اعتماد الصيانة','اعتماد الحسابات','رقم سند الصرف','المرتجع النقدي','تصديق الحسابات'],
+    sample: ['يحيى','شراء خامات سباكة',new Date().toISOString().slice(0,10),2000,'',0,'','بانتظار الاعتمادين','مثال - يمكنك حذفه','CUST-0001/2027','RM-0001/2027','','','',0,''],
+    getRows: () => (DB.custodies||[]).map(c => {
+      const ap = typeof getCustodyApprovals === 'function' ? getCustodyApprovals(c) : { maint:{}, acct:{} };
+      return [c.holder||'', c.reason||'', c.issueDate||'', Number(c.amount)||0, c.settleDate||'', Number(c.settledAmt)||0, c.receiver||c.receivedBy||'', c.paidStatus||'معلق', c.notes||c.settlementNote||'', c.id||'', c.woId||'', ap.maint?.by||'', ap.acct?.by||'', c.voucherNo||'', Number(c.returnedCash)||0, c.verifiedBy||''];
+    })
   },
   preventive: {
     sheet: 'الصيانة_الوقائية',
@@ -14322,6 +14972,11 @@ function renderSettings() {
     const cwaList = getWANotifyRecipients(CFG.custodyWhatsapp);
     if (!cwaList.length) cwaList.push({ label: '', rawPhone: '', phone: '' });
     window._brandCustodyWARows = cwaList.map(r => ({ label: r.label || '', rawPhone: r.rawPhone || '' }));
+    [1,2,3].forEach(st => {
+      const lst = getWANotifyRecipients(CFG['custodyWAStage' + st]);
+      if (!lst.length) lst.push({ label: '', rawPhone: '', phone: '' });
+      window['_brandCWAStage' + st] = lst.map(r => ({ label: r.label || '', rawPhone: r.rawPhone || '' }));
+    });
     const rl = CFG.roleLabels || DEFAULT_CONFIG.roleLabels;
     const roleMeta = [
       { k:'manager',    hint:'الدور الإداري الأعلى (manager)' },
@@ -14346,12 +15001,39 @@ function renderSettings() {
           </div>
 
           <div style="margin:8px 0 10px;padding:10px;border-radius:10px;background:#fff;border:1.5px solid #a7f3d0">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-              <label style="margin:0;color:var(--green);font-weight:900">💵 أرقام واتساب طلبات واعتمادات العُهد المالية (يدعم أكثر من رقم)</label>
-              <button type="button" class="btn btn-sm btn-grn" onclick="addBrandCustodyWARow()">+ إضافة رقم للعُهد</button>
+            <div style="color:var(--green);font-weight:900;font-size:12.5px;margin-bottom:8px">💵 أرقام واتساب العُهد المالية (بالتسلسل الإلزامي + لينك موافقة مباشر)</div>
+
+            <div style="padding:8px;border-radius:8px;background:#f0fdfa;border:1px solid #99f6e4;margin-bottom:7px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+                <span style="font-size:11.5px;font-weight:900;color:#115e59">🔧 المرحلة 1 — اعتماد الصيانة أولاً (كابتن رامي)</span>
+                <button type="button" class="btn btn-sm btn-teal" style="padding:2px 8px;font-size:11px" onclick="addBrandCWAStageRow(1)">+ رقم</button>
+              </div>
+              <div id="br-cwa-s1"></div>
             </div>
-            <div id="br-cwa-list"></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:4px">أضف أرقام مدير الحسابات، مستر شادي، وقسم الحسابات — وعند تقديم أي موظف لطلب عهدة ستظهر رسائل واتساب جاهزة لإرسالها لهم فوراً.</div>
+
+            <div style="padding:8px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;margin-bottom:7px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+                <span style="font-size:11.5px;font-weight:900;color:#065f46">✅ المرحلة 2 — اعتماد مدير الحسابات (مستر شادي)</span>
+                <button type="button" class="btn btn-sm btn-grn" style="padding:2px 8px;font-size:11px" onclick="addBrandCWAStageRow(2)">+ رقم</button>
+              </div>
+              <div id="br-cwa-s2"></div>
+            </div>
+
+            <div style="padding:8px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;margin-bottom:7px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">
+                <span style="font-size:11.5px;font-weight:900;color:#1e40af">💰 المرحلة 3 — قسم الحسابات (الصرف والتسوية)</span>
+                <button type="button" class="btn btn-sm btn-blu" style="padding:2px 8px;font-size:11px" onclick="addBrandCWAStageRow(3)">+ رقم</button>
+              </div>
+              <div id="br-cwa-s3"></div>
+            </div>
+
+            <details style="margin-top:4px;font-size:11px;color:var(--muted)">
+              <summary style="cursor:pointer;font-weight:700">📋 أرقام عامة احتياطية للعُهد (تُستخدم لو أي مرحلة أعلاه فارغة)</summary>
+              <div style="margin-top:6px">
+                <div style="display:flex;justify-content:flex-end;margin-bottom:5px"><button type="button" class="btn btn-sm btn-out" style="padding:2px 8px;font-size:11px" onclick="addBrandCustodyWARow()">+ رقم احتياطي</button></div>
+                <div id="br-cwa-list"></div>
+              </div>
+            </details>
           </div>
 
           <label>تغيير اللوجو (اختياري)</label><input type="file" accept="image/*" onchange="uploadImgSetting(this.files[0],'logo')">
@@ -14382,6 +15064,9 @@ function renderSettings() {
         <button class="btn btn-grn" onclick="saveRoleLabelsSettings()">💾 حفظ مسميات الأدوار الوظيفية</button>
       </div>`;
     renderBrandWARows();
+    renderBrandCWAStageRows(1);
+    renderBrandCWAStageRows(2);
+    renderBrandCWAStageRows(3);
     renderBrandCustodyWARows();
   }
 
@@ -14429,11 +15114,13 @@ async function loadAdminVault(force = false) {
 }
 
 function toggleVaultPw(uid) {
+  if (!isPrimaryAdmin(CURRENT_USER)) return;
   _vaultRevealed[uid] = !_vaultRevealed[uid];
   renderSettings();
 }
 
 function copyVaultPw(uid) {
+  if (!isPrimaryAdmin(CURRENT_USER)) return;
   const pw = cloudAdminVault?.[uid]?.password || '';
   if (!pw) return toast('لا توجد كلمة مرور مسجّلة لهذا الحساب بعد', false);
   if (navigator.clipboard) navigator.clipboard.writeText(pw).then(() => toast('✅ تم نسخ كلمة المرور'));
@@ -14650,9 +15337,9 @@ function renderBrandWARows() {
   if (!wrap) return;
   const rows = window._brandWARows || [];
   wrap.innerHTML = rows.map((r, i) => `
-    <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;margin-bottom:6px">
-      <input style="margin:0" value="${esc(r.label||'')}" placeholder="الاسم / الصفة (مثال: مدير الصيانة)" oninput="if(window._brandWARows&&window._brandWARows[${i}])window._brandWARows[${i}].label=this.value">
-      <input style="margin:0" dir="ltr" value="${esc(r.rawPhone||'')}" placeholder="010XXXXXXXX أو 2010XXXXXXXX" oninput="if(window._brandWARows&&window._brandWARows[${i}])window._brandWARows[${i}].rawPhone=this.value">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:6px;align-items:center;margin-bottom:6px">
+      <input style="margin:0;min-width:0;width:100%" value="${esc(r.label||'')}" placeholder="الاسم / الصفة (مثال: مدير الصيانة)" oninput="if(window._brandWARows&&window._brandWARows[${i}])window._brandWARows[${i}].label=this.value">
+      <input style="margin:0;min-width:0;width:100%" dir="ltr" value="${esc(r.rawPhone||'')}" placeholder="010XXXXXXXX أو 2010XXXXXXXX" oninput="if(window._brandWARows&&window._brandWARows[${i}])window._brandWARows[${i}].rawPhone=this.value">
       <button type="button" class="inv-rm-btn" title="حذف الرقم" onclick="removeBrandWARow(${i})">✕</button>
     </div>
   `).join('');
@@ -14668,14 +15355,41 @@ function removeBrandWARow(idx) {
   if (!window._brandWARows.length) window._brandWARows.push({ label: '', rawPhone: '' });
   renderBrandWARows();
 }
+function renderBrandCWAStageRows(stage) {
+  const wrap = document.getElementById('br-cwa-s' + stage);
+  if (!wrap) return;
+  const key = '_brandCWAStage' + stage;
+  const rows = window[key] || [];
+  const phLbl = stage === 1 ? 'مثال: كابتن رامي (الصيانة)' : (stage === 2 ? 'مثال: مستر شادي (الحسابات)' : 'مثال: قسم الحسابات / الخزينة');
+  wrap.innerHTML = rows.map((r, i) => `
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:6px;align-items:center;margin-bottom:5px">
+      <input style="margin:0;padding:6px 8px;font-size:12px;min-width:0;width:100%" value="${esc(r.label||'')}" placeholder="${phLbl}" oninput="if(window['${key}']&&window['${key}'][${i}])window['${key}'][${i}].label=this.value">
+      <input style="margin:0;padding:6px 8px;font-size:12px;min-width:0;width:100%" dir="ltr" value="${esc(r.rawPhone||'')}" placeholder="010XXXXXXXX" oninput="if(window['${key}']&&window['${key}'][${i}])window['${key}'][${i}].rawPhone=this.value">
+      <button type="button" class="inv-rm-btn" title="حذف الرقم" onclick="removeBrandCWAStageRow(${stage},${i})">✕</button>
+    </div>
+  `).join('');
+}
+function addBrandCWAStageRow(stage) {
+  const key = '_brandCWAStage' + stage;
+  window[key] = window[key] || [];
+  window[key].push({ label: '', rawPhone: '' });
+  renderBrandCWAStageRows(stage);
+}
+function removeBrandCWAStageRow(stage, idx) {
+  const key = '_brandCWAStage' + stage;
+  if (!Array.isArray(window[key])) return;
+  window[key].splice(idx, 1);
+  if (!window[key].length) window[key].push({ label: '', rawPhone: '' });
+  renderBrandCWAStageRows(stage);
+}
 function renderBrandCustodyWARows() {
   const wrap = document.getElementById('br-cwa-list');
   if (!wrap) return;
   const rows = window._brandCustodyWARows || [];
   wrap.innerHTML = rows.map((r, i) => `
-    <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;align-items:center;margin-bottom:6px">
-      <input style="margin:0" value="${esc(r.label||'')}" placeholder="الاسم / الصفة (مثال: مستر شادي / الحسابات)" oninput="if(window._brandCustodyWARows&&window._brandCustodyWARows[${i}])window._brandCustodyWARows[${i}].label=this.value">
-      <input style="margin:0" dir="ltr" value="${esc(r.rawPhone||'')}" placeholder="010XXXXXXXX أو 2010XXXXXXXX" oninput="if(window._brandCustodyWARows&&window._brandCustodyWARows[${i}])window._brandCustodyWARows[${i}].rawPhone=this.value">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:6px;align-items:center;margin-bottom:6px">
+      <input style="margin:0;min-width:0;width:100%" value="${esc(r.label||'')}" placeholder="الاسم / الصفة (مثال: مستر شادي / الحسابات)" oninput="if(window._brandCustodyWARows&&window._brandCustodyWARows[${i}])window._brandCustodyWARows[${i}].label=this.value">
+      <input style="margin:0;min-width:0;width:100%" dir="ltr" value="${esc(r.rawPhone||'')}" placeholder="010XXXXXXXX أو 2010XXXXXXXX" oninput="if(window._brandCustodyWARows&&window._brandCustodyWARows[${i}])window._brandCustodyWARows[${i}].rawPhone=this.value">
       <button type="button" class="inv-rm-btn" title="حذف الرقم" onclick="removeBrandCustodyWARow(${i})">✕</button>
     </div>
   `).join('');
@@ -14696,12 +15410,18 @@ function saveBrandIdentitySettings() {
   CFG.clubName = document.getElementById('br-nm')?.value.trim() || 'إدارة الصيانة';
   const validRows = (window._brandWARows || []).filter(r => formatWAPhone(r.rawPhone));
   CFG.whatsapp = serializeWARecipients(validRows);
+  const s1 = (window._brandCWAStage1 || []).filter(r => formatWAPhone(r.rawPhone));
+  const s2 = (window._brandCWAStage2 || []).filter(r => formatWAPhone(r.rawPhone));
+  const s3 = (window._brandCWAStage3 || []).filter(r => formatWAPhone(r.rawPhone));
   const validCustRows = (window._brandCustodyWARows || []).filter(r => formatWAPhone(r.rawPhone));
+  CFG.custodyWAStage1 = serializeWARecipients(s1);
+  CFG.custodyWAStage2 = serializeWARecipients(s2);
+  CFG.custodyWAStage3 = serializeWARecipients(s3);
   CFG.custodyWhatsapp = serializeWARecipients(validCustRows);
   saveAll();
   applyVisuals();
   renderSettings();
-  toast(`✅ تم حفظ الهوية وأرقام الواتساب (${validRows.length} للبلاغات · ${validCustRows.length} للعُهد)`);
+  toast(`✅ تم حفظ الهوية وأرقام الواتساب (${validRows.length} للبلاغات · ${s1.length}/${s2.length}/${s3.length} لمراحل العُهد)`);
 }
 function saveRoleLabelsSettings() {
   if (!canManageSettings(CURRENT_USER)) return toast('⛔ غير مصرح بتعديل الإعدادات', false);
@@ -15078,12 +15798,19 @@ if (document.readyState === 'loading') {
 } else {
   loadAll();
 }
-const qrAsset = new URLSearchParams(location.search).get('asset');
-if (qrAsset) {
+const _initParams = new URLSearchParams(location.search);
+const qrAsset = _initParams.get('asset');
+const deepCustody = _initParams.get('custody');
+if (deepCustody) {
+  PENDING_CUSTODY_LINK = deepCustody;
+  const qh = document.getElementById('login-qr-hint');
+  if (qh) { qh.textContent = '🔒 سجّل الدخول أولاً لمراجعة / اعتماد العهدة: ' + deepCustody; qh.classList.remove('hidden'); }
+} else if (qrAsset) {
   PENDING_QR_ASSET = qrAsset;
   const qh = document.getElementById('login-qr-hint');
   if (qh) { qh.textContent = '🔒 سجّل الدخول أولاً لتقديم بلاغ على المعدة: ' + qrAsset; qh.classList.remove('hidden'); }
 }
+if (typeof updateMobileNotifBtn === 'function') updateMobileNotifBtn();
 if (window.innerWidth > 768) setTimeout(()=>document.getElementById('l-user')?.focus(), 80);
 </script>
 </body>
